@@ -1,0 +1,75 @@
+.env
+.env.*
+!.env.example
+
+# Gizli Anahtarlar ve Sertifikalar (ASLA GitHub'a gönderilmez)
+*.pem
+*.key
+*.crt
+secrets/
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node.js / Next.js / Web
+node_modules/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# React Native / Expo / Mobil
+.expo/
+.expo-shared/
+web-build/
+android/build/
+android/.gradle/
+android/app/build/
+ios/Pods/
+ios/build/
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+*.ipa
+
+# Veritabanı, Yüklenen Medya ve Geçici Dosyalar
+*.db
+*.sqlite3
+*.sqlite3-journal
+uploads/
+media/
+tmp/
+*.log
+
+# Test Çıktıları
+playwright-report/
+test-results/
+
+# İşletim Sistemi ve IDE Dosyaları
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
