@@ -1,46 +1,49 @@
-# Faz 1 — Çekirdek Altyapı, İlişkisel Veritabanı ve Kimlik Doğrulama (Auth & RBAC)
+# Faz 1 — Proje İskeleti, Veritabanı Şeması, İndeksleme ve Güvenlik Altyapısı
 
-> **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.agent/rules/pazarist-rules.md`](../../.agent/rules/pazarist-rules.md) | **Sonraki:** [`faz-2.md`](./faz-2.md)
+> **Genel Dizin:** [`TODO.md`](../../TODO.md) | **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](../../.antigravity/rules.md) | **Sonraki:** [`faz-2.md`](./faz-2.md)
+>
+> **Sohbet İzolasyon Kuralı:** Bu faz yalnızca kendi ayrı sohbet (chat) oturumunda çalıştırılır. Tüm `[ ]` maddeleri tamamlanıp doğrulandıktan ve GitHub'a push edildikten sonra yeni bir sohbette Faz 2'ye geçilir.
 
-**Faz Hedefi:** Pazarist platformunun sürdürülebilir klasör yapısını, `PostgreSQL 16.6` ilişkisel veritabanı şemasını, `FastAPI 0.115.6` güvenli kimlik doğrulama/RBAC servislerini ve `Next.js 15.1.3` tabanlı temel tasarım sistemini çalışır hâle getirmek.
+**Faz Hedefi:** Pazarist platformunun modüler klasör iskeletini, `.env`/`.gitignore` güvenlik temelini, `MySQL 8.0 / MariaDB 10.4.32` bağlantı ve `SQLAlchemy 2.0.36` çekirdek veritabanı şemasını (indeksler dâhil) ile `FastAPI 0.115.6` temel uygulama çatısını çalışır hâle getirmek.
 
 ---
 
-## 1. Proje İskeleti ve Geliştirme Ortamı
+## Kullanılan Teknolojiler ve Sabit Sürümler
 
-- [ ] Kök proje yapısını oluştur (`backend/`, `web/`, `mobile/` iskeleti, `docs/`) ve `.env.example` şablon dosyalarını tanımla.
-- [ ] Python `3.12.7` + `uv 0.5.11` ile `backend/pyproject.toml` bağımlılıklarını (`FastAPI 0.115.6`, `Uvicorn 0.32.1`, `SQLAlchemy 2.0.36`, `asyncpg 0.30.0`, `Alembic 1.14.0`, `Pydantic 2.10.3`, `PyJWT 2.10.1`, `argon2-cffi 23.1.0`) sabitle.
-- [ ] `Docker Compose 2.30.3` ile `PostgreSQL 16.6` ve `FastAPI` yerel geliştirme servislerini tek komutla çalışır hâle getir.
-- [ ] Sağlık kontrolü uç noktasını (`GET /api/v1/health`) ve `pydantic-settings` tabanlı ortam yapılandırmasını yaz.
+- **Backend & Sunucu:** `Python 3.11+` (önerilen `3.12.7`), `FastAPI 0.115.6`, `Uvicorn 0.32.1`, `Pydantic 2.10.3`, `pydantic-settings 2.6.1`
+- **Veritabanı & ORM:** `MySQL 8.0` / `MariaDB 10.4.32`, `SQLAlchemy 2.0.36`, `Alembic 1.14.0`, `PyMySQL 1.1.1` (`cryptography 44.0.0`)
+- **Front-End İskeleti:** `HTML5`, `CSS3`, `JavaScript ES2023+`
+- **Test:** `pytest 8.3.4`, `httpx 0.28.1`
 
-## 2. İlişkisel SQL Veritabanı Şeması (`PostgreSQL 16.6` + `Alembic 1.14.0`)
+---
 
-- [ ] `users` tablosunu tanımla (`id`, `email` unique, `password_hash`, `full_name`, `role`: `esnaf | alici | admin`, `is_active`, `created_at`).
-- [ ] `stores` tablosunu tanımla (`id`, `owner_id` FK, `name`, `slug` unique, `tagline`, `description`, `district`, `address`, `phone`, `logo_url`, `cover_url`, `is_published`, `created_at`).
-- [ ] `categories`, `products` (`price NUMERIC(10,2)`, `stock_quantity`, `visibility_status`: `vitrin | arka_raf | depo_gizli | taslak`, `shelf_note`) ve `product_images` tablolarını tanımla.
-- [ ] Sık sorgulanacak alanlara indeks ekle (`stores.slug`, `products.store_id`, `products.category_id`, `(store_id, visibility_status)`).
-- [ ] İlk `Alembic 1.14.0` migration dosyasını üret ve temel kategori tohumlama (`seed`) betiğini hazırla.
+## 1. Proje İskeleti ve Ortam Güvenliği (`.env` & `.gitignore`)
 
-## 3. Kimlik Doğrulama ve Rol Bazlı Yetkilendirme (Auth & RBAC)
+- [ ] Kök klasör yapısını oluştur (`backend/app/{core,db,models,schemas,routers,services,utils}`, `backend/tests/`, `frontend/{assets,css,js,pages}/`, `uploads/`).
+- [ ] `.gitignore` dosyasının en üstünde `.env` ve `.env.*` satırlarının yer aldığını doğrula; şablon olarak `.env.example` dosyasını (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET_KEY`, `CORS_ORIGINS`) oluştur.
+- [ ] `backend/requirements.txt` (veya `pyproject.toml`) dosyasında sabit teknoloji sürümlerini (`FastAPI 0.115.6`, `Uvicorn 0.32.1`, `SQLAlchemy 2.0.36`, `Alembic 1.14.0`, `Pydantic 2.10.3`, `pydantic-settings 2.6.1`, `PyMySQL 1.1.1`, `pytest 8.3.4`, `httpx 0.28.1`) tanımla.
+- [ ] `backend/app/core/config.py` içinde `pydantic-settings 2.6.1` ile `.env` değerlerini doğrulayan `Settings` sınıfını yaz; eksik gizli anahtarlarda uygulamanın güvenli şekilde hata vermesini sağla.
 
-- [ ] `argon2-cffi 23.1.0` ile parola özetleme/doğrulama ve `PyJWT 2.10.1` ile kısa ömürlü Access Token (15 dk) + Refresh Token (7 gün) servisini geliştir.
-- [ ] `/api/v1/auth/register`, `/login`, `/refresh`, `/logout` ve `/me` uç noktalarını `Pydantic 2.10.3` (`extra="forbid"`) doğrulamasıyla uygula.
-- [ ] Web istemcisi için Refresh Token'ı `HttpOnly`, `Secure`, `SameSite=Lax` çerezinde döndür ve CSRF/CORS kurallarını yapılandır.
-- [ ] `require_role("esnaf")` ve sahiplik doğrulama bağımlılıklarını (`Depends`) oluştur (endpoint & veri katmanı RBAC/RLS temeli).
+## 2. Veritabanı Bağlantısı ve Çekirdek Şema (`SQLAlchemy 2.0.36` + `MySQL 8.0 / MariaDB 10.4.32`)
 
-## 4. Web İskeleti, Tasarım Sistemi ve Giriş/Kayıt Arayüzü (`Next.js 15.1.3`)
+- [ ] `backend/app/db/session.py` ve `base.py` dosyalarında bağlantı havuzu (`pool_pre_ping=True`, `pool_recycle=1800`) ve parametreli ORM session bağımlılığını (`get_db`) oluştur.
+- [ ] Çekirdek veritabanı tablolarının `SQLAlchemy 2.0.36` modellerini tanımla: `users`, `stores`, `categories`, `products`, `product_images`, `smart_filter_scores`, `waitlist_items`, `carts`, `cart_items`, `orders`, `order_items`, `questions`, `reviews`, `notifications`.
+- [ ] Tüm kritik sorgu sütunlarına tekil ve bileşik `INDEX` tanımları ekle (`users.email` unique, `stores.slug` unique, `stores(city, district, neighborhood)`, `products(store_id, visibility_status)`, `products.category_id`, `products.price`, `orders(user_id, status)`, `waitlist_items(user_id, unlock_at)`).
+- [ ] `Alembic 1.14.0` yapılandırmasını tamamla, ilk migration dosyasını üret ve yerel `MySQL 8.0 / MariaDB 10.4.32` veritabanına uygula.
+- [ ] Temel kategori ve örnek il/ilçe verilerini ekleyen tekrar çalıştırılabilir (idempotent) `seed.py` betiğini hazırla.
 
-- [ ] `Node.js 22.12.0 LTS` + `npm 10.9.2` ile `Next.js 15.1.3`, `React 19.0.0`, `TypeScript 5.7.2`, `Tailwind CSS 3.4.17`, `TanStack Query 5.62.7` ve `Zod 3.24.1` kurulumunu yap.
-- [ ] `tailwind.config.ts` içinde Pazarist tasarım sistemi token'larını (yerel çarşı/butik renk paleti, tipografi ölçeği, `8px` spacing, radius/gölge) tanımla.
-- [ ] Modüler çekirdek UI bileşenlerini oluştur (`Button`, `Input`, `Card`, `Badge`, `Toast`, `Skeleton`) — Mobile-First ve `WCAG 2.1 AA` odak/kontrast uyumlu.
-- [ ] Esnaf ve Alıcı rol seçimi destekli `/giris` ve `/kayit` sayfalarını, anlık `Zod` doğrulaması, yükleme (loading) ve anlaşılır Türkçe hata mesajlarıyla tamamla.
+## 3. FastAPI Çekirdek Çatısı, Güvenlik Başlıkları ve Türkçe Hata Yönetimi
 
-## 5. Faz 1 — 4 Temel İlke Doğrulaması ve GitHub Kapanışı
+- [ ] `backend/app/main.py` içinde `FastAPI 0.115.6` uygulamasını, sıkı CORS ayarlarını ve güvenlik başlıklarını (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy`) middleware olarak ekle.
+- [ ] Merkezi Türkçe hata yakalayıcılarını (`RequestValidationError`, `HTTPException`, genel istisnalar) yaz; son kullanıcıya teknik stack trace veya İngilizce hata metni yerine standart JSON Türkçe hata formatı döndür.
+- [ ] `GET /api/v1/health` sağlık kontrolü uç noktasını (DB bağlantısını `SELECT 1` ile parametreli test eden) oluştur.
+- [ ] Ortak sayfalama (`PaginationParams`: `page`, `limit` varsayılan `20`, maks. `50`) ve standart yanıt zarfı şemalarını (`Pydantic 2.10.3`) `backend/app/schemas/common.py` içinde tanımla.
 
-- [ ] **(i) Güvenlik:** Gizli anahtarlar/parolalar yalnızca `.env` dosyasında; tüm sorgular SQL Injection'a karşı parametreli `SQLAlchemy 2.0.36` ORM (prepared statements) ve tüm girdiler sunucu tarafında `Pydantic 2.10.3` ile doğrulanmış durumda.
-- [ ] **(ii) Performans ve Hız:** Sık sorgulanan sütunlarda indeksler tanımlı; `SELECT *` yerine yalnızca gerekli sütunlar çekiliyor (`load_only` / açık kolon seçimi) ve listelerde sayfalama altyapısı hazır.
-- [ ] **(iii) Kullanıcı Deneyimi (UX):** Tüm hata mesajları anlaşılır Türkçe; yükleniyor (`loading`/`skeleton`), başarılı (`toast`) ve boş durum (`empty state`) geri bildirimleri eksiksiz çalışıyor.
-- [ ] **(iv) Front-End Tasarım Kalitesi:** `HTML5/CSS3/ES2023+`, `Next.js 15.1.3`, `Tailwind CSS 3.4.17` arayüzü mobil ve masaüstü uyumlu (`responsive`), tutarlı renk/tipografi hiyerarşili ve modüler bileşenlerle temiz kodlanmış durumda.
-- [ ] `pytest 8.3.4` + `httpx 0.28.1` ile Auth, RBAC ve yetkisiz erişim (`401/403`) testlerini yaz ve geçir.
-- [ ] `.env` ve `.env.*` dosyalarının `.gitignore` kapsamında kaldığını doğrula ve tüm faz adımlarını `[x]` ile işaretle.
-- [ ] Conventional Commits (`feat(core): ...`, `feat(auth): ...`, `feat(web): ...`) ile GitHub'a commit ve push yap.
+## 4. 4 Temel İlke Doğrulaması ve Faz 1 Kapanışı
+
+- [ ] **(i) Güvenlik:** Tüm sırlar yalnızca `.env` dosyasında; `.gitignore` doğrulandı; DB erişimi tamamen parametreli `SQLAlchemy 2.0.36` ORM üzerinden; `Pydantic 2.10.3` ile `extra="forbid"` doğrulama aktif; güvenlik HTTP başlıkları eklendi.
+- [ ] **(ii) Performans ve Hız:** Tüm çekirdek tablolarda `INDEX` tanımları tamamlandı; `SELECT *` kullanılmıyor; ortak sayfalama (`pagination`) ve DB bağlantı havuzu yapılandırıldı.
+- [ ] **(iii) Kullanıcı Deneyimi (UX):** Merkezi hata yakalayıcı tüm doğrulama ve sunucu hatalarını sade, yönlendirici Türkçe mesajlara dönüştürüyor.
+- [ ] **(iv) Front-End Tasarım Kalitesi:** `frontend/` altında `HTML5`, `CSS3`, `JavaScript ES2023+` modüler klasör yapısı ve başlangıç `index.html` iskeleti hazırlandı.
+- [ ] `pytest 8.3.4` + `httpx 0.28.1` ile sağlık kontrolü, Türkçe hata formatı ve DB bağlantı testlerini yazıp çalıştır.
+- [ ] Tamamlanan maddeleri `[x]` ile işaretle, `.env` dosyasının `git status` içinde görünmediğini doğrula ve `feat(core): setup project skeleton, db schema, indexes and security base` mesajıyla GitHub'a commit/push yap.

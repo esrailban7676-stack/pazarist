@@ -1,51 +1,49 @@
 # Pazarist — Ana Yol Haritası ve Teknoloji Standartları
 
-> **Proje Özeti Belgesi:** [`../../PROJE_MAKALESI.md`](../../PROJE_MAKALESI.md) | **Zorunlu Kurallar:** [`../../.agent/rules/pazarist-rules.md`](../../.agent/rules/pazarist-rules.md)
+> **Proje Makalesi:** [`../../PROJE_MAKALESI.md`](../../PROJE_MAKALESI.md) | **Genel Dizin:** [`../../TODO.md`](../../TODO.md) | **AI Kuralları:** [`../../.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`../../.antigravity/rules.md`](../../.antigravity/rules.md)
 
-**Pazarist**, küçük esnaflara kendine ait dijital mağaza/mini web sitesi ve mobil uygulama alanı sunarak dükkânda arka raflarda/depoda kalan veya fiziksel vitrine çıkmayan ürünleri dâhil tüm envanterini görünür kılan çok platformlu bir pazar yeri ve vitrin platformudur.
+**Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)**, yerel esnafları dijital vitrinlerle müşterilere ulaştıran; arka raflarda kalan ürünleri görünür kılan ve tüketicileri Akıllı Ürün Süzgeci + 72 Saat Bekleme Listesi ile dürtüsel harcamalardan koruyan modüler bir web platformudur.
 
 ---
 
 ## 1. Sabitlenmiş Teknoloji Yığını ve Net Sürüm Numaraları
 
-Bağlam tutarlılığı, tekrarlanabilir kurulum ve sürdürülebilirlik için projede kullanılacak tüm teknolojiler aşağıdaki **kesin sürümlerle** sabitlenmiştir:
-
 | Kategori | Teknoloji | Sabit Sürüm | Kullanım Amacı |
 | :--- | :--- | :--- | :--- |
-| **Dil (Backend)** | Python | `3.12.7` | Sunucu tarafı API, iş mantığı ve görsel işleme servisleri |
-| **Dil (Frontend & Mobil)** | TypeScript | `5.7.2` | Web ve mobil istemcilerde ortak tip güvenliği |
-| **Dil (İşaretleme & Sorgu)** | HTML5 / CSS3 / SQL | Standart / `PostgreSQL 16` | Semantik web arayüzü ve ilişkisel veri sorgulama |
-| **Framework (Backend)** | FastAPI + Uvicorn | `0.115.6` / `0.32.1` | Asenkron REST API, otomatik OpenAPI (`/docs`) ve ASGI sunucu |
-| **Framework (Web Frontend)** | Next.js (App Router) + React | `15.1.3` / `19.0.0` | SEO dostu SSR esnaf mini web siteleri (`/magaza/[slug]`) ve yönetim paneli |
-| **Framework (Mobil Uygulama)** | React Native + Expo SDK + Expo Router | `0.76.5` / `52.0.0` / `4.0.15` | Android & iOS ortak kod tabanlı esnaf ve alıcı mobil uygulaması |
-| **Veritabanı (İlişkisel SQL)** | PostgreSQL (`pg_trgm`, `unaccent`) | `16.6` | Ana ilişkisel veritabanı ve Türkçe toleranslı tam metin arama |
-| **ORM & Migration** | SQLAlchemy + asyncpg + Alembic | `2.0.36` / `0.30.0` / `1.14.0` | Asenkron SQL erişimi, N+1 kontrolü ve şema sürümleme |
-| **Önbellek & Hız Sınırı** | Redis + `redis-py` | `7.4.1` / `5.2.1` | Sıcak vitrin verisi önbellekleme, rate limiting ve token iptal listesi |
-| **Auth & Güvenlik** | PyJWT + `argon2-cffi` + Pydantic + Expo SecureStore | `2.10.1` / `23.1.0` / `2.10.3` / `14.0.0` | Access/Refresh JWT, Argon2id parola özetleme, girdi doğrulama ve mobil güvenli depolama |
-| **UI / Styling (Web & Mobil)** | Tailwind CSS + NativeWind + Lucide React | `3.4.17` / `4.1.23` / `0.468.0` | Web ve mobilde ortak tasarım sistemi token'ları, responsive düzen ve ikon seti |
-| **Veri & Medya Yardımcıları** | TanStack Query + Zod + Pillow + `@shopify/flash-list` | `5.62.7` / `3.24.1` / `11.0.0` / `1.7.2` | İstemci önbelleği, form doğrulama, WebP/EXIF görsel işleme ve 60 FPS mobil liste |
-| **Paket Yöneticisi (Python)** | `uv` (yedek: `pip`) | `0.5.11` (`pip 24.3.1`) | Hızlı, kilit dosyalı (`uv.lock`) Python bağımlılık yönetimi |
-| **Paket Yöneticisi (Web & Mobil)** | `npm` (`Node.js LTS`) | `10.9.2` (`Node.js 22.12.0`) | Kilit dosyalı (`package-lock.json`) JavaScript/TypeScript bağımlılık yönetimi |
-| **Test & Kalite Araçları** | pytest + httpx + Playwright + Locust + Ruff + Bandit | `8.3.4` / `0.28.1` / `1.49.1` / `2.32.4` / `0.8.4` / `1.8.0` | Birim, entegrasyon, E2E, yük testi ve statik güvenlik/kod analizi |
-| **Altyapı & Dağıtım** | Docker + Docker Compose + Nginx + GitHub Actions | `27.4.0` / `2.30.3` / `1.27.3` / Güncel | Konteynerizasyon, TLS 1.3 ters vekil, Brotli/Gzip ve otomatik CI/CD |
+| **Backend Dili** | Python | `3.11+` (önerilen: `3.12.7`) | Sunucu tarafı iş mantığı ve REST API servisleri |
+| **API Framework** | FastAPI + Uvicorn | `FastAPI 0.115.6` / `Uvicorn 0.32.1` | Yüksek performanslı REST API ve otomatik OpenAPI (`/docs`) |
+| **ORM & Migration** | SQLAlchemy + Alembic | `SQLAlchemy 2.0.36` / `Alembic 1.14.0` | Parametreli ORM sorguları, indeksler ve şema sürümleme |
+| **Girdi Doğrulama** | Pydantic + pydantic-settings | `Pydantic 2.10.3` / `2.6.1` | Sunucu tarafı katı şema doğrulama ve `.env` yönetimi |
+| **Veritabanı** | MySQL / MariaDB | `MySQL 8.0` / `MariaDB 10.4.32` | İlişkisel veritabanı, bileşik indeksler ve ACID transaction |
+| **Veritabanı Sürücüsü** | PyMySQL | `PyMySQL 1.1.1` (`cryptography 44.0.0`) | MySQL/MariaDB güvenli bağlantı sürücüsü |
+| **Kimlik & Güvenlik** | PyJWT + argon2-cffi | `PyJWT 2.10.1` / `argon2-cffi 23.1.0` | JWT Access/Refresh oturum yönetimi ve Argon2id parola özetleme |
+| **Görsel İşleme** | Pillow | `Pillow 11.0.0` | Görsel doğrulama, EXIF temizleme ve WebP optimizasyonu |
+| **Web Front-End** | HTML5, CSS3, JavaScript | `HTML5` / `CSS3` / `JavaScript ES2023+` | Responsive vitrin, akıllı ürün süzgeci ve esnaf yönetim/analitik paneli |
+| **Test & Kalite** | pytest + httpx | `pytest 8.3.4` / `httpx 0.28.1` | E2E fonksiyonel, güvenlik, RBAC ve uç durum (edge-case) testleri |
 
 ---
 
-## 2. Token Dostu Faz Haritası
+## 2. Token Dostu 10 Fazlı Yol Haritası
 
-Bağlam penceresinin gereksiz yere şişmesini önlemek amacıyla geliştirme süreci **4 bağımsız ve izole faza** bölünmüştür. Çalışma sırasında yalnızca aktif faz dosyası okunur ve her tamamlanan adım `- [x]` ile işaretlenir:
+Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumunda** yürütülür:
 
-| Faz | Faz Başlığı | Odak Alanı | Dosya Bağlantısı | Durum |
-| :--- | :--- | :--- | :--- | :--- |
-| **Faz 1** | Çekirdek Altyapı, Veritabanı ve Kimlik Doğrulama | Repo/Docker iskeleti, PostgreSQL şeması, Auth/RBAC, tasarım sistemi temeli | [`docs/roadmap/faz-1.md`](./faz-1.md) | ⬜ Planlandı |
-| **Faz 2** | Esnaf Dijital Vitrinleri, Ürün Listeleme ve Arka Raftan Vitrine | Mağaza/Ürün CRUD, `/magaza/[slug]` mini web sitesi, görünürlük yönetimi, esnaf paneli | [`docs/roadmap/faz-2.md`](./faz-2.md) | ⬜ Planlandı |
-| **Faz 3** | Gelişmiş Arama/Filtreleme, Görsel Optimizasyon ve Mobil Uygulama | Türkçe tam metin arama, WebP/EXIF görsel hattı, favori/takip, Android & iOS mobil uygulama | [`docs/roadmap/faz-3.md`](./faz-3.md) | ⬜ Planlandı |
-| **Faz 4** | Güvenlik Sertleştirme, Performans Optimizasyonu, Test ve Canlı Yayın | Redis cache & rate limit, Nginx TLS 1.3, E2E/yük/OWASP testleri, Lighthouse >= 90, CI/CD | [`docs/roadmap/faz-4.md`](./faz-4.md) | ⬜ Planlandı |
+| Faz | Faz Başlığı | Dosya Bağlantısı | Durum |
+| :--- | :--- | :--- | :--- |
+| **Faz 1** | Proje İskeleti, Veritabanı Şeması, İndeksleme ve Güvenlik Altyapısı (`.env`, `.gitignore`, DB bağlantısı) | [`faz-1.md`](./faz-1.md) | ⬜ Planlandı |
+| **Faz 2** | Kimlik Doğrulama (Kayıt/Giriş), JWT Oturum Yönetimi ve Rol Bazlı Yetkilendirme (`Esnaf` / `Müşteri` / `Admin`) | [`faz-2.md`](./faz-2.md) | ⬜ Planlandı |
+| **Faz 3** | Yerel Esnaf Profili, Mağaza Doğrulama ve Dijital Vitrin Yönetim API'leri | [`faz-3.md`](./faz-3.md) | ⬜ Planlandı |
+| **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`faz-4.md`](./faz-4.md) | ⬜ Planlandı |
+| **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`faz-5.md`](./faz-5.md) | ⬜ Planlandı |
+| **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`faz-6.md`](./faz-6.md) | ⬜ Planlandı |
+| **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`faz-7.md`](./faz-7.md) | ⬜ Planlandı |
+| **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`faz-8.md`](./faz-8.md) | ⬜ Planlandı |
+| **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`faz-9.md`](./faz-9.md) | ⬜ Planlandı |
+| **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`faz-10.md`](./faz-10.md) | ⬜ Planlandı |
 
 ---
 
 ## 3. Tüm Fazlarda Geçerli Çalışma Disiplini
 
-- **4 Temel İlke:** Her fazda **(i) Güvenlik**, **(ii) Performans ve Hız**, **(iii) Kullanıcı Deneyimi (UX)** ve **(iv) Front-End Tasarım Kalitesi** kuralları [`.agent/rules/pazarist-rules.md`](../../.agent/rules/pazarist-rules.md) doğrultusunda uygulanır.
-- **Token Tasarrufu:** Yalnızca aktif faz dosyası bağlama alınır; diğer faz dosyaları ihtiyaç olmadıkça okunmaz.
-- **GitHub & Conventional Commits:** Her anlamlı adım sonrasında `.env` gizliliği doğrulanır ve `feat:`, `docs:`, `fix:`, `refactor:`, `test:` önekleriyle GitHub'a düzenli commit/push yapılır.
+- **4 Temel İlke:** **(i) Güvenlik**, **(ii) Performans ve Hız**, **(iii) Kullanıcı Deneyimi (UX)** ve **(iv) Front-End Tasarım Kalitesi** her fazın kapanışında doğrulanır.
+- **Sohbet İzolasyonu ve Token Tasarrufu:** Her faz yeni ve temiz bir sohbet oturumunda yürütülür; yalnızca aktif `docs/roadmap/faz-X.md` dosyası okunur.
+- **GitHub & Conventional Commits:** Her faz kapanışında `.env` ve `.env.*` dosyalarının `.gitignore` kapsamında kaldığı doğrulanır; tüm `[ ]` maddeleri `[x]` işaretlenerek GitHub'a (`origin main`) gönderilir.

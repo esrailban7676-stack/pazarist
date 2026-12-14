@@ -1,27 +1,45 @@
-# Pazarist — Proje Görev ve Yol Haritası Özeti (`TODO.md`)
+# Pazarist — 10 Fazlı Proje Yol Haritası ve Genel Dizin (`TODO.md`)
 
-> **Proje Makalesi:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) | **Ana Yol Haritası & Sürümler:** [`docs/roadmap/README.md`](./docs/roadmap/README.md) | **Zorunlu Kurallar:** [`.agent/rules/pazarist-rules.md`](./.agent/rules/pazarist-rules.md)
+> **Proje Makalesi:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) | **Ana Yol Haritası & Sürümler:** [`docs/roadmap/README.md`](./docs/roadmap/README.md) | **AI Kuralları:** [`.cursor/rules/proje_kurallari.mdc`](./.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](./.antigravity/rules.md)
 
-Bu dosya, Pazarist projesinin yol haritası yapısının hızlı özetini sunar. Bağlam (token) verimliliği için tüm görev detayları `docs/roadmap/` altındaki **4 ayrı faz dosyasına** bölünmüştür; geliştirme sırasında yalnızca aktif faz dosyası açılır.
+**Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin geliştirme süreci, token (bağlam) verimliliği ve yüksek yazılım kalitesi için **10 bağımsız faz dosyasına** bölünmüştür.
+
+> **Token Dostu ve İzole Çalışma Kuralı:**
+> Her faz (`faz-1.md` – `faz-10.md`) **mutlaka ayrı bir sohbet (chat) oturumunda** çalıştırılır. Tek seferde birden fazla faz okunmaz veya başlatılmaz; yalnızca aktif faz dosyası yüklenir, tüm `[ ]` maddeleri `[x]` olarak doğrulanıp GitHub'a push edildikten sonra yeni bir sohbette bir sonraki faza geçilir.
 
 ---
 
-## Faz Özeti ve Dosya Bağlantıları
+## 10 Fazlı Geliştirme Dizini
 
-| Faz | Kapsam | Aktif Dosya | Durum |
+| Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
 | :--- | :--- | :--- | :--- |
-| **Faz 1** | Çekirdek Altyapı, `PostgreSQL 16.6` Veritabanı, `FastAPI 0.115.6` Auth/RBAC ve `Next.js 15.1.3` Tasarım Sistemi | [`docs/roadmap/faz-1.md`](./docs/roadmap/faz-1.md) | ⬜ Planlandı |
-| **Faz 2** | Esnaf Dijital Vitrinleri (`/magaza/[slug]`), Ürün CRUD, Görünürlük Yönetimi ve "Arka Raftan Vitrine" Kurgusu | [`docs/roadmap/faz-2.md`](./docs/roadmap/faz-2.md) | ⬜ Planlandı |
-| **Faz 3** | Türkçe Tam Metin Arama/Filtreleme (`pg_trgm`), `Pillow 11.0.0` WebP/EXIF Hattı ve `Expo SDK 52` Mobil Uygulama | [`docs/roadmap/faz-3.md`](./docs/roadmap/faz-3.md) | ⬜ Planlandı |
-| **Faz 4** | `Redis 7.4.1` Cache & Rate Limit, `Nginx 1.27.3` TLS 1.3, OWASP/E2E/Yük Testleri, `Lighthouse >= 90` ve CI/CD Yayın | [`docs/roadmap/faz-4.md`](./docs/roadmap/faz-4.md) | ⬜ Planlandı |
+| **Faz 1** | Proje İskeleti, Veritabanı Şeması, İndeksleme ve Güvenlik Altyapısı (`.env`, `.gitignore`, DB bağlantısı) | [`docs/roadmap/faz-1.md`](./docs/roadmap/faz-1.md) | ⬜ Planlandı |
+| **Faz 2** | Kimlik Doğrulama (Kayıt/Giriş), JWT Oturum Yönetimi ve Rol Bazlı Yetkilendirme (`Esnaf` / `Müşteri` / `Admin`) | [`docs/roadmap/faz-2.md`](./docs/roadmap/faz-2.md) | ⬜ Planlandı |
+| **Faz 3** | Yerel Esnaf Profili, Mağaza Doğrulama ve Dijital Vitrin Yönetim API'leri | [`docs/roadmap/faz-3.md`](./docs/roadmap/faz-3.md) | ⬜ Planlandı |
+| **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`docs/roadmap/faz-4.md`](./docs/roadmap/faz-4.md) | ⬜ Planlandı |
+| **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`docs/roadmap/faz-5.md`](./docs/roadmap/faz-5.md) | ⬜ Planlandı |
+| **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`docs/roadmap/faz-6.md`](./docs/roadmap/faz-6.md) | ⬜ Planlandı |
+| **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`docs/roadmap/faz-7.md`](./docs/roadmap/faz-7.md) | ⬜ Planlandı |
+| **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`docs/roadmap/faz-8.md`](./docs/roadmap/faz-8.md) | ⬜ Planlandı |
+| **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`docs/roadmap/faz-9.md`](./docs/roadmap/faz-9.md) | ⬜ Planlandı |
+| **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`docs/roadmap/faz-10.md`](./docs/roadmap/faz-10.md) | ⬜ Planlandı |
 
 ---
 
-## Zorunlu 4 Temel İlke ve Çalışma Kuralları
+## Sabitlenmiş Temel Teknolojiler
 
-Tüm fazlarda bağlayıcı ayrıntılı kurallar [`.agent/rules/pazarist-rules.md`](./.agent/rules/pazarist-rules.md) dosyasında tanımlıdır:
+- **Backend & API:** `Python 3.11+`, `FastAPI 0.115.6`, `Uvicorn 0.32.1`, `SQLAlchemy 2.0.36`, `Alembic 1.14.0`, `Pydantic 2.10.3`, `PyJWT 2.10.1`, `argon2-cffi 23.1.0`, `Pillow 11.0.0`
+- **Veritabanı:** `MySQL 8.0` / `MariaDB 10.4.32` (`PyMySQL 1.1.1`)
+- **Front-End:** `HTML5`, `CSS3`, `JavaScript ES2023+`
+- **Test:** `pytest 8.3.4`, `httpx 0.28.1`
 
-- **(i) Güvenlik:** Gizli anahtarlar/parolalar yalnızca `.env` içinde; tüm sorgularda SQL Injection'a karşı parametreli sorgular (`prepared statements` / `SQLAlchemy 2.0.36`), sunucu taraflı `Pydantic 2.10.3` validasyonu, XSS/CSRF koruması ve RBAC/RLS yetkilendirmesi.
-- **(ii) Performans ve Hız:** Sık sorgulanan sütunlarda veritabanı indeksi, `SELECT *` yerine sadece gerekli sütunları çekme, N+1 ve re-render önleme, `WebP`/lazy-load görsel optimizasyonu, `Redis` + `TanStack Query` önbellekleme ve zorunlu sayfalama (pagination).
-- **(iii) Kullanıcı Deneyimi (UX):** Teknik kod yerine anlaşılır Türkçe hata mesajları; yükleniyor (`loading`/`skeleton`), başarılı (`toast`) ve boş durum (`empty state`) geri bildirimleri; Mobile-First ve `WCAG 2.1 AA` erişilebilir tasarım.
-- **(iv) Front-End Tasarım Kalitesi:** Mobil ve masaüstü uyumlu (`responsive`) düzen, Web (`Tailwind CSS 3.4.17`) ve Mobil (`NativeWind 4.1.23`) ortak renk/tipografi/spacing token'ları, zarif mikro etkileşimler ve modüler bileşen mimarisi.
+---
+
+## Tüm Fazlarda Bağlayıcı 4 Temel İlke
+
+Ayrıntılı teknik kurallar [`.cursor/rules/proje_kurallari.mdc`](./.cursor/rules/proje_kurallari.mdc) ve [`.antigravity/rules.md`](./.antigravity/rules.md) dosyalarında tanımlıdır:
+
+- **(i) Güvenlik:** `.env` gizliliği (`.gitignore` en üstünde `.env` ve `.env.*`), JWT/oturum güvenliği, rol bazlı yetkilendirme (`Esnaf` / `Müşteri` / `Admin`), SQL Injection'a karşı parametreli sorgular (`SQLAlchemy 2.0.36`), `Pydantic 2.10.3` sunucu tarafı girdi doğrulama ve XSS koruması.
+- **(ii) Performans ve Hız:** Veritabanı indeksleri (`INDEX`), `SELECT *` yasağı, zorunlu sayfalama (`pagination`), önbellekleme (`caching`) ve arama isteklerinde `debounce`.
+- **(iii) Kullanıcı Deneyimi (UX):** Sade ve yönlendirici Türkçe hata mesajları; yükleniyor (`loading`/`skeleton`), başarılı (`toast`) ve boş durum (`empty state`) geri bildirimleri.
+- **(iv) Front-End Tasarım Kalitesi:** Mobil, tablet ve masaüstü tam uyumlu (`responsive`) tasarım, tutarlı renk/tipografi sistemi, erişilebilir kontrast (`>= 4.5:1`) ve modüler bileşen yapısı.

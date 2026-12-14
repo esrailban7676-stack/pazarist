@@ -1,0 +1,66 @@
+---
+description: Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu) için zorunlu teknoloji sürümleri, 10 fazlı token dostu çalışma disiplini ve 4 temel yazılım mühendisliği ilkesi.
+alwaysApply: true
+---
+
+# Pazarist — Zorunlu Proje Kuralları ve Geliştirme Disiplini
+
+Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin tüm 10 fazında (`faz-1.md` – `faz-10.md`) bağlayıcıdır. Üretilen her kod, veritabanı şeması, API uç noktası, test ve arayüz bileşeni aşağıdaki sabit teknoloji sürümlerine, token dostu faz kurallarına ve 4 temel ilkeye eksiksiz uymak zorundadır.
+
+---
+
+## 1. Kullanılacak Teknolojiler ve Sabit Sürümler
+
+| Katman | Teknoloji | Sabit Sürüm | Kullanım Amacı |
+| :--- | :--- | :--- | :--- |
+| **Backend Dili** | Python | `3.11+` (önerilen: `3.12.7`) | Sunucu tarafı iş mantığı ve API servisleri |
+| **API Framework** | FastAPI + Uvicorn | `FastAPI 0.115.6` / `Uvicorn 0.32.1` | Yüksek performanslı REST API ve OpenAPI (`/docs`) |
+| **ORM & Migration** | SQLAlchemy + Alembic | `SQLAlchemy 2.0.36` / `Alembic 1.14.0` | Parametreli ORM sorguları ve şema sürümleme |
+| **Veri Doğrulama** | Pydantic + pydantic-settings | `Pydantic 2.10.3` / `2.6.1` | Sunucu tarafı girdi/çıktı şema doğrulama ve `.env` yönetimi |
+| **Veritabanı** | MySQL / MariaDB | `MySQL 8.0` / `MariaDB 10.4.32` | İlişkisel veritabanı, indeksleme ve transaction bütünlüğü |
+| **DB Sürücüsü** | PyMySQL (veya aiomysql) | `PyMySQL 1.1.1` (`cryptography 44.0.0`) | MySQL/MariaDB güvenli bağlantı sürücüsü |
+| **Kimlik & Güvenlik** | PyJWT + argon2-cffi | `PyJWT 2.10.1` / `argon2-cffi 23.1.0` | JWT Access/Refresh oturum yönetimi ve Argon2id parola hash |
+| **Görsel İşleme** | Pillow | `Pillow 11.0.0` | Görsel doğrulama, EXIF temizleme ve WebP/boyut optimizasyonu |
+| **Front-End** | HTML5, CSS3, JavaScript | `HTML5` / `CSS3` / `JavaScript ES2023+` | Responsive vitrin, akıllı ürün süzgeci ve esnaf yönetim paneli |
+| **Test & Kalite** | pytest + httpx | `pytest 8.3.4` / `httpx 0.28.1` | Birim, entegrasyon, güvenlik ve uç durum (edge-case) testleri |
+
+---
+
+## 2. Token Dostu Faz Yönetimi ve Sohbet İzolasyon Kuralı
+
+- **10 Ayrı Faz Dosyası:** Yol haritası bağlam penceresini korumak ve modüler ilerlemek için `docs/roadmap/` altında **10 ayrı dosyaya** (`faz-1.md`, `faz-2.md`, ..., `faz-10.md`) bölünmüştür. Genel dizin kök dizindeki `TODO.md` dosyasıdır.
+- **Her Faz Ayrı Sohbet Oturumunda Çalıştırılır:** Her yeni faz mutlaka **ayrı bir sohbet (chat) oturumunda** başlatılır ve yürütülür. Tek bir sohbet içinde birden fazla faz arka arkaya çalıştırılmaz.
+- **Tek Aktif Faz Okuma Kuralı:** Geliştirme sırasında tüm faz dosyaları aynı anda okunup bağlama yüklenmez; yalnızca aktif çalışılan `docs/roadmap/faz-X.md` dosyası ve o faza doğrudan ilgili kaynak dosyalar okunur.
+- **Adım Adım İşaretleme ve Faz Kapanışı:** Aktif fazda tamamlanıp doğrulanan her görev vakit kaybetmeden `- [ ]` → `- [x]` olarak işaretlenir. Fazın tüm kabul kriterleri ve testleri geçip GitHub'a commit/push edilmeden bir sonraki faza geçilmez.
+- **Conventional Commits ve GitHub Disiplini:** Commit mesajları `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:` standardına uygun yazılır; her commit öncesinde `.env` ve hassas dosyaların dışlandığı kontrol edilir.
+
+---
+
+## 3. Zorunlu 4 Temel İlke
+
+### (i) Güvenlik (Security)
+- **`.env` Gizliliği ve `.gitignore` Koruması:** Veritabanı bağlantı bilgileri, JWT gizli anahtarları, API anahtarları ve tüm hassas yapılandırmalar yalnızca `.env` dosyasında tutulur; asla kaynak koda açık yazılmaz. `.gitignore` dosyasının en üstünde `.env` ve `.env.*` satırları zorunlu olarak yer alır; repoda yalnızca şablon olarak `.env.example` bulunur.
+- **JWT ve Oturum Güvenliği:** Parolalar `Argon2id` (`argon2-cffi 23.1.0`) ile hash'lenir; oturumlar `PyJWT 2.10.1` ile kısa ömürlü Access Token ve yenilenebilir Refresh Token yapısıyla yönetilir. Çıkışta/iptalde token geçersizleştirilir ve oturum çerezlerinde `HttpOnly`, `SameSite=Lax` (üretimde `Secure`) kullanılır.
+- **Rol Bazlı Yetkilendirme (RBAC) ve Sahiplik Kontrolü:** Tüm korumalı uç noktalarda `Esnaf`, `Müşteri` ve `Admin` rollerine göre erişim denetimi uygulanır. Kaynak yazma/güncelleme/silme işlemlerinde sunucu tarafında sahiplik doğrulaması (`owner_id == current_user.id`) zorunludur (IDOR koruması).
+- **SQL Injection'a Karşı Parametreli Sorgular:** Tüm veritabanı sorgularında `SQLAlchemy 2.0.36` ORM veya parametreli `prepared statements` kullanılır; ham SQL string birleştirmesi (`f"SELECT ... {param}"`) kesinlikle yasaktır.
+- **Pydantic Sunucu Tarafı Girdi Doğrulama:** İstemci doğrulamasına asla tek başına güvenilmez. Tüm istek gövdeleri, sorgu ve yol parametreleri `Pydantic 2.10.3` şemalarıyla (`extra="forbid"`, tip, uzunluk, pozitif fiyat/stok ve aralık sınırları) sunucu tarafında doğrulanır.
+- **XSS Koruması ve Dosya Güvenliği:** Front-end katmanında kullanıcı kaynaklı veriler `innerHTML` ile doğrudan DOM'a basılmaz (`textContent` / güvenli kaçışlama kullanılır); API yanıtlarında güvenli HTTP başlıkları (CSP, `X-Content-Type-Options: nosniff`) uygulanır. Yüklenen ürün/mağaza görsellerinde MIME/magic bytes kontrolü, boyut limiti (`<= 5 MB`) ve güvenli dosya adlandırma (`UUID`) zorunludur.
+
+### (ii) Performans ve Hız (Performance & Speed)
+- **Veritabanı İndeksleri (`INDEX`):** Sık sorgulanan ve filtrelenen sütunlarda (kullanıcı e-posta, mağaza slug, `il/ilce/mahalle`, `store_id`, `category_id`, `(store_id, visibility_status)`, fiyat, sipariş durumu, bekleme listesi son tarihi) tekil ve bileşik `INDEX` tanımları zorunludur.
+- **`SELECT *` Yasağı:** Sorgularda gereksiz veri transferini önlemek için `SELECT *` yerine yalnızca ilgili uç noktanın ihtiyaç duyduğu sütunlar açıkça seçilir (`select(Model.id, Model.name, ...)` veya `load_only`); ilişkili tablolarda N+1 sorunu `selectinload` / `joinedload` ile engellenir.
+- **Zorunlu Sayfalama (`Pagination`):** Tüm listeleme, arama, sipariş, yorum ve bildirim uç noktalarında sayfalama (`page`, `limit` varsayılan `20`, maks. `50`, toplam kayıt/sayfa metadatası) zorunludur.
+- **Önbellekleme (`Caching`):** Sık okunan ve görece seyrek değişen veriler (kategoriler, konum/il-ilçe listeleri, öne çıkan mağaza vitrinleri) TTL tabanlı önbellek ile hızlandırılır; yazma/güncelleme anında ilgili önbellek anahtarları geçersiz kılınır (`cache invalidation`).
+- **Arama İsteklerinde `Debounce`:** Ön yüz arama ve filtreleme girdilerinde en az `300 ms` `debounce` uygulanarak her tuş vuruşunda gereksiz sunucu isteği gönderilmesi ve arayüz takılması önlenir; önceki bekleyen istekler `AbortController` ile iptal edilir.
+
+### (iii) Kullanıcı Deneyimi (UX)
+- **Sade ve Yönlendirici Türkçe Hata Mesajları:** Kullanıcıya teknik hata kodları (`500 Internal Server Error`, Python traceback veya İngilizce Pydantic doğrulama metinleri) gösterilmez; hatanın nedenini ve ne yapılması gerektiğini açıklayan sade, anlaşılır Türkçe mesajlar sunulur.
+- **Yükleniyor (`Loading`), Başarılı (`Toast`) ve Boş Durum (`Empty State`) Geri Bildirimleri:** Her asenkron işlemde bekleme göstergesi (`spinner` / `skeleton`), işlem tamamlandığında net başarı/uyarı bildirimi (`toast`), veri bulunamadığında ise kullanıcıyı bir sonraki adıma yönlendiren açıklayıcı boş durum (`empty state`) ekranı eksiksiz sunulur.
+- **Anlaşılır Alan Dili ve Akıcı İş Akışları:** Esnaf panelinde *"Ana Vitrin"* ve *"Arka Raftan Sergile"*, müşteri tarafında *"Akıllı Ürün Süzgeci"* ve *"72 Saat Bekleme Listesi"* kavramları teknik jargon olmadan, en az adımla anlaşılır biçimde tasarlanır.
+- **Erişilebilirlik (a11y):** Tüm formlarda açık `label` ilişkileri, klavye ile tam gezinme, anlamlı `alt` metinleri, uygun `aria-live` / `aria-label` nitelikleri ve dokunmatik cihazlarda en az `44x44 px` etkileşim alanları sağlanır.
+
+### (iv) Front-End Tasarım Kalitesi (Front-End Design Quality)
+- **Mobil, Tablet ve Masaüstü Tam Uyumlu (`Responsive`) Tasarım:** Tüm arayüzler `HTML5`, `CSS3` ve `JavaScript ES2023+` ile `360px+` mobil öncelikli (`mobile-first`) olarak tasarlanır; modern CSS Grid ve Flexbox kırılımlarıyla mobil, tablet ve masaüstü ekranlarda taşma veya bozulma olmadan kusursuz çalışır.
+- **Tutarlı Renk ve Tipografi Sistemi:** CSS özel değişkenleri (`:root` tasarım token'ları) ile sıcak yerel çarşı/butik kimliğini yansıtan tutarlı renk paleti, net tipografi ölçeği, `8px` boşluk ritmi, köşe yuvarlatma ve gölge hiyerarşisi tüm sayfalarda ortak kullanılır.
+- **Erişilebilir Kontrast ve Okunabilirlik:** Tüm metin ve etkileşimli öğelerde `WCAG 2.1 AA` standardı gereği minimum `4.5:1` kontrast oranı ve görünür klavye odak halkaları (`:focus-visible`) sağlanır.
+- **Modüler Bileşen Yapısı ve Mikro Etkileşimler:** Ön yüz kodu tek büyük dosya yerine tekrar kullanılabilir, modüler CSS/JS bileşenlerine (`navbar`, `product-card`, `store-header`, `smart-filter-modal`, `toast`, `skeleton`, `empty-state`, `pagination`) ayrılır; `150–250 ms` arası akıcı, abartısız geçişler uygulanır ve `prefers-reduced-motion` tercihine saygı duyulur.

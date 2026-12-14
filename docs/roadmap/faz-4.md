@@ -1,39 +1,52 @@
-# Faz 4 — Güvenlik Sertleştirme, Performans Optimizasyonu, Kapsamlı Test ve Canlı Yayın
+# Faz 4 — Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü
 
-> **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.agent/rules/pazarist-rules.md`](../../.agent/rules/pazarist-rules.md) | **Önceki:** [`faz-3.md`](./faz-3.md)
+> **Genel Dizin:** [`TODO.md`](../../TODO.md) | **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](../../.antigravity/rules.md) | **Önceki:** [`faz-3.md`](./faz-3.md) | **Sonraki:** [`faz-5.md`](./faz-5.md)
+>
+> **Sohbet İzolasyon Kuralı:** Bu faz yalnızca kendi ayrı sohbet (chat) oturumunda çalıştırılır. Tüm `[ ]` maddeleri tamamlanıp doğrulandıktan ve GitHub'a push edildikten sonra yeni bir sohbette Faz 5'e geçilir.
 
-**Faz Hedefi:** Pazarist'i `Redis 7.4.1` önbellekleme ve hız sınırlama, `Nginx 1.27.3` TLS 1.3 güvenlik başlıkları, otomatik E2E/yük/OWASP testleri, `Lighthouse >= 90` performans cilası ve CI/CD dağıtımıyla üretime ve akademik sunuma hazır hâle getirmek.
+**Faz Hedefi:** Esnafların ürün ekleme/güncelleme/silme (CRUD), *"Ana Vitrin"* ve *"Arka Raftan Sergile"* görünürlük yönetimi, kategori hiyerarşisi, kritik stok takibi ve güvenli görsel yükleme/optimizasyon modülünü tamamlamak.
 
 ---
 
-## 1. Önbellekleme, Hız Sınırlama ve Üretim Ağ Güvenliği
+## Kullanılan Teknolojiler ve Sabit Sürümler
 
-- [ ] `Redis 7.4.1` (`redis-py 5.2.1`) entegrasyonunu ekle: kategoriler, popüler mağazalar ve vitrin sorguları için TTL önbellekleme + yazma anında otomatik önbellek temizleme (cache invalidation).
-- [ ] `Redis` tabanlı sliding-window rate limiting uygula (`/auth/login` dakikada maks. 5 deneme, genel API dakikada 120 istek, medya yükleme saatte 60 dosya) ve çıkış yapılan Refresh Token'ları kara listeye al.
-- [ ] `Nginx 1.27.3` ters vekil yapılandırmasını tamamla: HTTPS (TLS 1.3), Brotli/Gzip sıkıştırma, `WebP` statik medya önbelleği (`immutable`) ve zorunlu güvenlik başlıkları (`HSTS`, `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
-- [ ] Üretimde yapısal JSON loglama (`structlog`) ve kişisel veri/token maskelemesi ekle; hata yanıtlarından stack trace sızıntısını tamamen kapat.
+- **Backend & Medya:** `Python 3.11+`, `FastAPI 0.115.6`, `Pydantic 2.10.3`, `SQLAlchemy 2.0.36`, `Pillow 11.0.0`
+- **Veritabanı:** `MySQL 8.0` / `MariaDB 10.4.32`
+- **Front-End Uyumluluk:** `HTML5`, `CSS3`, `JavaScript ES2023+` (Çok boyutlu WebP görseller ve lazy-loading uyumlu yanıt)
+- **Test:** `pytest 8.3.4`, `httpx 0.28.1`
 
-## 2. Kapsamlı Otomatik Testler ve Güvenlik Denetimi
+---
 
-- [ ] Backend test kapsamasını `pytest 8.3.4` + `httpx 0.28.1` ile `>= %85` düzeyine çıkar (Auth, RBAC/IDOR, CRUD, arama, medya, cache).
-- [ ] `Playwright 1.49.1` ile uçtan uca (E2E) web senaryolarını otomatikleştir: esnaf kayıt → mağaza kurma → vitrin & arka raf ürünü ekleme → alıcı arama/filtreleme → mağaza vitrini doğrulama.
-- [ ] `Locust 2.32.4` ile 200+ eşzamanlı kullanıcı yük testini çalıştır; `PostgreSQL 16.6` `EXPLAIN ANALYZE` incelemesiyle vitrin/arama API'lerinde `p95 < 250 ms` ve hata oranı `< %0.5` hedefini doğrula.
-- [ ] OWASP Top 10 kontrol listesini tamamla; `Ruff 0.8.4`, `Bandit 1.8.0`, `pip-audit 2.7.x` ve `npm audit` taramalarında sıfır kritik/yüksek açık bırak.
+## 1. Kategori Yönetimi API'leri
 
-## 3. UX, Erişilebilirlik (a11y) ve Front-End Tasarım Cilası
+- [ ] `GET /api/v1/categories` uç noktasını yaz: aktif kategorileri hiyerarşik ağaç veya düz liste olarak TTL önbellekle (`caching`) hızlı biçimde döndür (`SELECT *` yok).
+- [ ] Admin için kategori ekleme (`POST /api/v1/admin/categories`), güncelleme (`PATCH`) ve pasife alma (`DELETE`) uç noktalarını geliştir; değişikliklerde kategori önbelleğini geçersiz kıl.
 
-- [ ] `Google Lighthouse 12` denetimiyle mobil ve masaüstü skorlarını doğrula: Performans `>= 90`, Erişilebilirlik `>= 95`, En İyi Uygulamalar `>= 95`, SEO `>= 95` (`LCP < 2.5 sn`, `INP < 200 ms`, `CLS < 0.1`).
-- [ ] `axe-core` ile `WCAG 2.1 AA` erişilebilirlik denetimini tamamla; özel 404/500/çevrimdışı hata ekranları ve `prefers-reduced-motion` desteğini ekle.
-- [ ] Esnaf mini web sitesi (`/magaza/[slug]`) için dinamik Open Graph (`og:title`, `og:description`, `og:image`) meta etiketlerini ekle (WhatsApp/sosyal medya zengin paylaşım önizlemesi).
-- [ ] Chrome, Firefox, Safari, Edge ve 360px–1440px ekranlarda çapraz tarayıcı/cihaz piksel doğrulaması ile mobil Hermes üretim derlemesinde 60 FPS akıcılığı doğrula.
+## 2. Ürün CRUD ve "Arka Raftan Vitrine" Görünürlük Yönetimi
 
-## 4. Faz 4 — 4 Temel İlke Doğrulaması, CI/CD ve Akademik Sunum Kapanışı
+- [ ] `Pydantic 2.10.3` (`extra="forbid"`) ile `ProductCreateRequest`, `ProductUpdateRequest`, `ProductStockUpdateRequest` ve `ProductListResponse` şemalarını tanımla (`price > 0`, `stock_quantity >= 0`, `visibility_status`: `vitrin | arka_raf | taslak | pasif`).
+- [ ] `POST /api/v1/stores/me/products` (yalnızca `esnaf`): yeni ürün oluşturma, `arka_raf` ürünler için opsiyonel *"Arka Raf / Fırsat Notu"* (`shelf_note`) alanı desteği.
+- [ ] `GET /api/v1/stores/me/products`, `PATCH /api/v1/stores/me/products/{product_id}` ve `DELETE /api/v1/stores/me/products/{product_id}` (soft-delete veya güvenli silme) uç noktalarını sahiplik doğrulamasıyla uygula.
+- [ ] `PATCH /api/v1/stores/me/products/{product_id}/visibility` ile esnafın bir ürünü tek tıkla **Ana Vitrin ↔ Arka Raftan Sergile ↔ Taslak** arasında taşımasını sağla.
+- [ ] `GET /api/v1/products/{product_id}` ve `GET /api/v1/stores/{slug}/products` (zorunlu sayfalama, görünürlük sekmesi filtresi) uç noktalarını `selectinload` ile N+1 olmadan geliştir.
 
-- [ ] **(i) Güvenlik:** `.env` gizliliği, parametreli sorgular (SQLi koruması), sunucu taraflı validasyon, `Redis 7.4.1` rate limiting, `Nginx 1.27.3` TLS 1.3 + `HSTS`/`CSP` başlıkları ve OWASP/Bandit/audit taramalarında sıfır kritik açık doğrulandı.
-- [ ] **(ii) Performans ve Hız:** `EXPLAIN ANALYZE` ile indeks kullanımı ve `SELECT *` yasağı doğrulandı; tüm listelerde sayfalama, `Redis` önbellekleme, `Locust` `p95 < 250 ms` ve `Lighthouse >= 90` hedefleri sağlandı.
-- [ ] **(iii) Kullanıcı Deneyimi (UX):** Tüm hata ekranları anlaşılır Türkçe; yükleniyor, başarılı ve boş durum geri bildirimleri ile `WCAG 2.1 AA` erişilebilirlik doğrulandı.
-- [ ] **(iv) Front-End Tasarım Kalitesi:** Mobil ve masaüstü çapraz tarayıcı responsive uyumluluğu, tutarlı renk/tipografi hiyerarşisi, modüler bileşen temizliği ve Open Graph paylaşım önizlemeleri tamamlandı.
-- [ ] `GitHub Actions` CI/CD iş akışını kur (her PR/push'ta lint, güvenlik taraması, `pytest`, `TypeScript --noEmit`, `Next.js build` ve `Playwright`).
-- [ ] Üretim `Docker Compose 2.30.3` dağıtımını, günlük otomatik `pg_dump` yedekleme betiğini ve `EAS Build` mobil test paketini (Android APK / iOS) hazırla.
-- [ ] Gerçekçi yerel esnaf örnek veri setini (seed), test/Lighthouse raporlarını ve canlı akademik demo senaryosunu hazırla.
-- [ ] Tüm görevleri `[x]` ile işaretle ve Conventional Commits (`feat(infra): ...`, `test(e2e): ...`, `docs(release): ...`) ile final push işlemini tamamla.
+## 3. Gerçek Zamanlı Stok Takibi ve Kritik Stok Uyarıları
+
+- [ ] `PATCH /api/v1/stores/me/products/{product_id}/stock` uç noktasını yaz: stok artırma/azaltma veya doğrudan değer atama işlemlerinde negatif stoku kesin olarak engelle.
+- [ ] `low_stock_threshold` (varsayılan `3`) alanı üzerinden kritik stok seviyesine düşen veya tükenen (`stock_quantity == 0`) ürünleri listeleyen `GET /api/v1/stores/me/products/low-stock` uç noktasını oluştur.
+- [ ] Stok `0`'a düştüğünde ürün kartında *"Tükendi"* durum bayrağının otomatik yansımasını sağla.
+
+## 4. Güvenli Görsel Yükleme ve Optimizasyon Modülü (`Pillow 11.0.0`)
+
+- [ ] `POST /api/v1/stores/me/products/{product_id}/images` ve `DELETE /api/v1/stores/me/products/{product_id}/images/{image_id}` uç noktalarını geliştir (ürün başına en fazla 5 görsel, kapak görseli seçimi).
+- [ ] Yüklenen dosyalarda gerçek dosya imzası (`magic bytes`), izin verilen MIME tipleri (`image/jpeg`, `image/png`, `image/webp`) ve maksimum boyut (`<= 5 MB`) doğrulaması yap; zararlı dosya uzantılarını reddet.
+- [ ] `Pillow 11.0.0` ile EXIF konum/cihaz verilerini temizle, `UUIDv4` dosya adıyla `WebP` formatında optimize boyutlar (`thumb` 320px, `card` 640px, `detail` 1200px) üret.
+
+## 5. 4 Temel İlke Doğrulaması ve Faz 4 Kapanışı
+
+- [ ] **(i) Güvenlik:** Ürün ve görsel işlemlerinde sıkı `esnaf` rolü ve sahiplik (IDOR) doğrulaması aktif; dosya yüklemede magic bytes + 5 MB sınırı + EXIF temizliği + UUID adlandırma uygulanıyor; tüm SQL sorguları parametreli.
+- [ ] **(ii) Performans ve Hız:** `products(store_id, visibility_status)` ve `products.category_id` indeksleri aktif; `SELECT *` yok; `selectinload` ile N+1 engellendi; kategoriler önbellekleniyor; tüm listeler sayfalı ve görseller optimize `WebP`.
+- [ ] **(iii) Kullanıcı Deneyimi (UX):** Desteklenmeyen dosya formatı, 5 MB aşımı, negatif fiyat/stok veya yetkisiz düzenleme hatalarında açık ve çözüm odaklı Türkçe mesajlar dönüyor.
+- [ ] **(iv) Front-End Tasarım Kalitesi:** API yanıtları `thumb`/`card`/`detail` görsel URL'leri, `alt` metin alanları ve `vitrin`/`arka_raf` rozet verileriyle responsive ürün kartlarına doğrudan hazır.
+- [ ] `pytest 8.3.4` + `httpx 0.28.1` ile ürün CRUD, görünürlük geçişi, negatif stok reddi, sahte dosya/boyut aşımı engeli ve başkasının ürününü düzenleme (`403`) testlerini yazıp geçir.
+- [ ] Tamamlanan maddeleri `[x]` işaretle ve `feat(catalog): add product CRUD, categories, stock tracking and secure image upload` mesajıyla GitHub'a commit/push yap.

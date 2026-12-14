@@ -1,103 +1,157 @@
 # Pazarist — Proje Makalesi
 
-> **"Her Küçük Esnafa Kendi Dijital Vitrini, Arka Raftaki Her Ürüne Yeni Bir Görünürlük"**
+> **"Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci"**
 
 | Proje Bilgisi | Açıklama |
 | :--- | :--- |
-| **Proje Adı** | Pazarist |
-| **Platform Kapsamı** | Web Tabanlı Pazar Yeri, Dijital Vitrin ve Mobil Uygulama |
-| **Temel Amaç** | Küçük esnafları dijital dünyaya taşımak; her esnafa kendine ait mini web sitesi/dijital mağaza alanı sunarak vitrine çıkmayan ve arka planda kalan ürünler dâhil tüm envanteri görünür kılmak |
-| **Mimari Yaklaşım** | Web + Mobil İstemci, Python Tabanlı Ortak Servis/API Katmanı ve İlişkisel SQL Veritabanı |
+| **Proje Adı** | Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu |
+| **Platform Kapsamı** | Responsive Web Dijital Vitrin, Esnaf Yönetim & Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
+| **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
+| **Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
+| **Geliştirme Metodolojisi** | Token dostu, 10 bağımsız faza (`faz-1.md` – `faz-10.md`) bölünmüş aşamalı ve test güdümlü yazılım geliştirme |
+
+---
 
 ### Proje Özeti
 
-**Pazarist**, yerel ekonominin temel dinamiğini oluşturan küçük esnafları düşük giriş engeliyle dijital dünyaya taşıyan, **web ve mobil uygulama destekli** bir pazar yeri ve dijital vitrin platformudur. Platform, her esnafa yalnızca sıradan bir ilan profili değil, kendine ait özel bir **dijital mağaza / mini web sitesi** deneyimi sunar. Pazarist'in en ayırt edici özelliği, esnafın fiziksel dükkân içinde görünmeyen, vitrine çıkamayan, arka raflarda ya da depoda kalan ürünleri dâhil tüm ürün çeşitliliğini hem web arayüzü hem de mobil uygulama üzerinden saniyeler içinde dijital raflara taşıyabilmesidir. Bu bütüncül yaklaşım sayesinde küçük esnafın çevrimiçi görünürlüğünün, marka bilinirliğinin ve satış/kazanç potansiyelinin sürdürülebilir biçimde artırılması hedeflenmektedir.
+**Pazarist**, yerel ekonominin temel yapı taşı olan mahalle, çarşı ve pasaj esnaflarını düşük teknik bariyerle dijital dünyaya taşıyan; aynı zamanda son kullanıcıları plansız ve dürtüsel alışverişe karşı koruyan **Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu**dur.
+
+Platform iki temel değeri tek bir bütünleşik mimaride birleştirir:
+1. **Esnaf Tarafında:** Her küçük işletmeye sıradan bir ilan sayfası yerine kurumsal kimliğini yansıtan kendine özgü bir **dijital vitrin**, fiziksel dükkânda arka raflarda/depoda kalan ürünleri sergileyebileceği **"Arka Raftan Vitrine"** kurgusu, gerçek zamanlı stok/sipariş takibi, müşteri soru-mesajlaşma kanalı ve mağaza performansını ölçen bir **analitik panel** sunar.
+2. **Tüketici Tarafında:** İl, ilçe ve mahalle ölçeğinde güvenilir yerel esnafları keşfetme, çok kriterli hızlı ürün arama/filtreleme, mağazadan teslim alma veya yerel teslimat seçenekleriyle sipariş oluşturma ve özellikle **Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi** karar destek motoru sayesinde ihtiyacını objektif skorlarla değerlendirerek bilinçli satın alma kararı verme olanağı sağlar.
 
 ---
 
 ## 1. Problem Tanımı
 
-Dijital ticaretin hızla büyüdüğü günümüzde büyük ölçekli perakendeciler gelişmiş e-ticaret altyapıları ve mobil uygulamalarla müşteri erişimini her geçen gün genişletirken, mahalle, çarşı ve pasaj kültürünün taşıyıcısı olan küçük esnaflar bu dönüşümün dışında kalma riskiyle karşı karşıyadır. Saha gerçekleri ve kullanıcı davranışları incelendiğinde, hem esnaf hem de tüketici tarafında dört temel yapısal problem öne çıkmaktadır:
+Büyük e-ticaret pazaryerlerinin algoritmik reklam baskısı, yüksek komisyon oranları ve ani tüketimi tetikleyen ("son 2 ürün!", "fırsat bitiyor!") tasarım kalıpları, hem küçük yerel esnaflar hem de bilinçli tüketiciler açısından derin yapısal sorunlar üretmektedir:
 
-1. **Teknik Bilgi, Zaman ve Maliyet Engelleri:**
-   Küçük esnafların kendilerine ait bir web sitesi veya mobil uygulama geliştirmesi, alan adı/sunucu barındırma süreçlerini yürütmesi, tasarım ve güvenlik güncellemelerini takip etmesi yüksek maliyet, teknik uzmanlık ve düzenli zaman yatırımı gerektirmektedir. Bu engeller, pek çok yerel işletmenin dijital dünyada profesyonel ve düzenli bir varlık oluşturmasını doğrudan kısıtlamaktadır.
+1. **Yerel Esnaf İçin Yüksek Dijitalleşme Bariyeri ve Komisyon Baskısı:**
+   Küçük esnafların kendi web sitesini kurması, güvenlik/bakım süreçlerini yürütmesi veya büyük pazaryerlerinin yüksek komisyon ve lojistik kurallarına uyum sağlaması ciddi maliyet ve teknik bilgi gerektirir. Bu durum yerel işletmelerin çevrimiçi görünürlüğünü ve sürdürülebilir kârlılığını kısıtlar.
 
-2. **Fiziksel Mağaza Kısıtı ve "Görünmeyen Ürün" Sorunu:**
-   Fiziksel dükkânların vitrin ve sergileme alanları sınırlıdır. Bu nedenle esnafın elinde bulunan pek çok kaliteli, işlevsel ve satışa hazır ürün arka raflarda, kutularda veya depoda kalmakta; fiziksel vitrine çıkamadığı için potansiyel müşterilerin dikkatinden tamamen kaçmaktadır. Görünmeyen bu envanter zamanla atıl stok hâline gelerek esnaf açısından doğrudan gelir kaybına yol açmaktadır.
+2. **Fiziksel Vitrin Kısıtı ve "Görünmeyen Arka Raf Envanteri":**
+   Fiziksel dükkânların sergileme alanı sınırlıdır. Esnafın elindeki kaliteli, işlevsel ve uygun fiyatlı pek çok ürün arka raflarda veya depoda kaldığı için müşteriler tarafından fark edilemez; zamanla atıl stoka dönüşerek doğrudan gelir kaybı doğurur.
 
-3. **Sınırlı Müşteri Kitlesi ve Düşük Marka Bilinirliği:**
-   Küçük işletmelerin müşteri erişimi ağırlıklı olarak dükkânın önünden geçen, mahalleyi bilen veya kulaktan kulağa tavsiyeyle gelen yerel çevreyle sınırlı kalmaktadır. Dijital keşfedilebilirliğin bulunmaması, hem yeni müşteri kazanımını hem de işletmenin uzun vadeli büyüme ve satış hacmini daraltmaktadır.
+3. **Mahalle / Konum Bazlı Yerel Keşif Eksikliği:**
+   Tüketiciler kendi ilçelerindeki veya mahallelerindeki doğrulanmış yerel esnaflarda hangi ürünlerin anlık stokta bulunduğunu, hangi mağazadan aynı gün teslim alabileceklerini tek bir düzenli platform üzerinden sorgulayamamaktadır.
 
-4. **Alıcılar İçin Dağınık Ürün Erişimi ve Karşılaştırma Eksikliği:**
-   Tüketiciler, yerel esnaflarda bulunan çeşitli, uygun ve ulaşılabilir ürünlere web veya mobil cihazları üzerinden tek bir düzenli platform aracılığıyla göz atamamaktadır. Hangi mağazada hangi ürünün bulunduğunu bilmek, seçenekleri incelemek ve farklı esnaflar arasında kolayca karşılaştırma yapmak pratik bir dijital altyapı olmadığı için oldukça güçleşmektedir.
+4. **Dürtüsel Harcama (Impulse Buying) ve Karar Destek Eksikliği:**
+   Geleneksel alışveriş platformları kullanıcıyı düşünmeden, hızlıca satın almaya yönlendirir. Tüketicilerin bir ürünün gerçekten ihtiyaç olup olmadığını, bütçe/kullanım sıklığı/alternatif/dayanıklılık ekseninde ölçebileceği ve kararını soğutabileceği yapılandırılmış bir **akıllı süzgeç ve bekleme mekanizması** bulunmamaktadır.
+
+5. **Dağınık Sipariş, Stok ve İletişim Süreçleri:**
+   Yerel esnafla telefon veya sosyal medya mesajlaşmaları üzerinden yürütülen ürün sorma, stok teyidi, sipariş takibi ve teslimat planlaması kayıt dışı kalmakta; bu da hem esnaf için operasyonel yük hem de müşteri için güven ve takip eksikliği yaratmaktadır.
 
 ---
 
 ## 2. Çözüm Mimarisi
 
-**Pazarist**, tanımlanan sorunlara kalıcı ve erişilebilir bir çözüm üretmek amacıyla her küçük esnafa *"kendine ait küçük bir web sitesi / dijital vitrin"* hissi veren, **web arayüzü ile mobil uygulamayı tek bir ortak arka uç üzerinden yöneten** modüler ve ölçeklenebilir bir sistem mimarisiyle tasarlanmıştır.
+**Pazarist**, yukarıdaki sorunları bütüncül, güvenli, yüksek performanslı ve modüler biçimde çözmek üzere **10 fazlı** aşamalı bir mimari üzerine tasarlanmıştır. Sistem; modern standartlara uygun **Responsive Web Ön Yüzü**, **Python/FastAPI REST API Katmanı** ve **indekslenmiş ilişkisel SQL Veritabanı** olmak üzere üç ana katmandan oluşur.
 
-### 2.1. Dijital Mağaza / Vitrin Katmanı (Web Frontend)
-Son kullanıcıların ve esnafların tarayıcı üzerinden eriştiği bu katman, sade, anlaşılır ve kullanıcı dostu bir deneyim üzerine kuruludur:
-- **Esnaf Profili ve Mağaza Kimliği Sayfası:** Her işletmeye özel mağaza başlığı, tanıtım bilgisi ve kurumsal görünüm sunan mini web sitesi yapısı.
-- **Ürün ve Görünürlük Yönetimi Ekranları:** Esnafın teknik bilgiye ihtiyaç duymadan yeni ürün eklemesine, mevcut ürünleri düzenlemesine ve sergileme durumunu tek tıkla yönetmesine olanak tanıyan kontrol paneli.
-- **Keşif, Arama ve Filtreleme Arayüzü:** Kategori bazlı gezinme, anahtar kelimeyle hızlı arama, filtreleme ve zenginleştirilmiş ürün detay görünümleri.
-- **Responsive Tasarım:** Masaüstü, tablet ve mobil tarayıcılarda tutarlı çalışan uyarlanabilir arayüz bileşenleri.
+```mermaid
+flowchart TB
+    subgraph Frontend["Sunum Katmanı (HTML5 / CSS3 / JavaScript ES2023+)"]
+        UI1["Müşteri Keşif, Konum Filtreleme ve Mağaza Vitrinleri"]
+        UI2["Akıllı Ürün Süzgeci ve 72 Saat Bekleme Paneli"]
+        UI3["Sepet, Sipariş Takibi, Mesajlaşma ve Bildirimler"]
+        UI4["Esnaf Yönetim Paneli (Vitrin, Stok, Sipariş ve Analitik)"]
+    end
 
-### 2.2. Mobil Uygulama Katmanı (Mobile Client)
-Web platformuna ek olarak geliştirilecek mobil uygulama, küçük esnafın günlük iş akışına hız ve pratiklik kazandırır:
-- **Anlık Ürün Yükleme ve Dükkân İçi Yönetim:** Esnaf, bilgisayar başına geçmeye gerek kalmadan akıllı telefon kamerasıyla ürün fotoğrafı çekip açıklamasıyla birlikte doğrudan dijital vitrinine ekleyebilir; stok ve görünürlük durumunu anında güncelleyebilir.
-- **Her Yerden Kesintisiz Alıcı Erişimi:** Alıcılar hareket hâlindeyken yerel esnafların dijital mağazalarını gezebilir, aradıkları ürünleri kolayca inceleyebilir ve yeni listelenen fırsatları takip edebilir.
+    subgraph Backend["Uygulama ve API Katmanı (Python 3.11+ / FastAPI 0.115.6 / Pydantic 2.10.3)"]
+        API1["Kimlik Doğrulama (JWT) ve RBAC (Esnaf / Müşteri / Admin)"]
+        API2["Mağaza Doğrulama, Dijital Vitrin ve Katalog/Stok Servisleri"]
+        API3["Konum (İl/İlçe/Mahalle) Keşif ve Çok Kriterli Arama Motoru"]
+        API4["Akıllı Ürün Süzgeci ve 72 Saat Bekleme Karar Motoru"]
+        API5["Sepet, Sipariş, Mesajlaşma, Değerlendirme ve Bildirim Servisleri"]
+    end
 
-### 2.3. Uygulama ve İş Mantığı Katmanı (Backend / API)
-**Python tabanlı servis mimarisi** ile kurgulanan bu katman, hem web hem de mobil istemcilere ortak API uç noktaları sunarak veri tutarlılığı ve geliştirme verimliliği sağlar:
-- **Kullanıcı ve Esnaf Hesap Yönetimi:** Kayıt, giriş, rol bazlı yetkilendirme ve profil yönetimi süreçleri.
-- **Mağaza ve Ürün CRUD Servisleri:** Mağaza ve ürün kayıtlarının güvenli biçimde oluşturulması, okunması, güncellenmesi ve silinmesi.
-- **Vitrin, Filtreleme ve Durum Yönetimi:** Ürünlerin kategori, etiket, stok ve vitrin görünürlüğü kurallarına göre dinamik biçimde sunulması ile güvenli veri akışı kontrolü.
+    subgraph Data["Veri ve Depolama Katmanı (SQLAlchemy 2.0.36 / MySQL 8.0 - MariaDB 10.4.32)"]
+        DB[("İndekslenmiş İlişkisel Veritabanı\n(Kullanıcı, Mağaza, Ürün, Stok, Skor, Bekleme Listesi, Sipariş, Mesaj, Bildirim)")]
+        CACHE[("Önbellek Katmanı (TTL Cache)\nve Güvenli Medya Depolama")]
+    end
 
-### 2.4. Veri Katmanı (Veritabanı)
-Platformun tüm yapısal verileri **ilişkisel bir SQL veritabanı** üzerinde bütünlük ve performans ilkeleri gözetilerek modellenir:
-- Esnaf ve mağaza kimlik kayıtları,
-- Ürün detayları, fiyat/açıklama alanları ve kategori ilişkileri,
-- Stok, aktiflik ve vitrin görünürlük durumları,
-- Temel kullanıcı etkileşim ve sorgulama kayıtları.
+    UI1 --> API2
+    UI1 --> API3
+    UI2 --> API4
+    UI3 --> API5
+    UI4 --> API1
+    UI4 --> API2
+    UI4 --> API5
 
-Bu yapı sayesinde web ve mobil istemciler aynı güncel veri kaynağı üzerinden eşzamanlı ve tutarlı biçimde çalışır.
+    API1 --> DB
+    API2 --> DB
+    API2 --> CACHE
+    API3 --> DB
+    API3 --> CACHE
+    API4 --> DB
+    API5 --> DB
+```
 
-### 2.5. Özgün Vitrin Mantığı: "Arka Raftan Dijital Vitrine"
-Pazarist'i standart listeleme sistemlerinden ayıran temel yaklaşım, fiziksel mağazanın alan sınırlarını dijital ortamda ortadan kaldıran esnek vitrin kurgusudur. Her esnaf, kendi mağaza sayfasında:
-- **Öne Çıkan Vitrin Ürünleri** ile mağazasının ana ürün grubunu sergileyebilir,
-- **Arka Rafta / Depoda Kalan ve Fiziksel Vitrine Çıkamayan Ürünler** için ise ayrı başlık, etiket veya özel kategori mantığını kullanarak görünmeyen envanterini dijital raflarda alıcılarla buluşturabilir.
+### 2.1. Çekirdek Güvenlik, Kimlik Doğrulama ve Rol Mimarisi (Faz 1 – Faz 2)
+- Tüm gizli yapılandırmalar yalnızca `.env` dosyasında saklanır ve `.gitignore` ile sürüm kontrolü dışında tutulur.
+- `FastAPI 0.115.6` ve `Pydantic 2.10.3` ile tüm istek gövdeleri, yol ve sorgu parametreleri sunucu tarafında katı biçimde doğrulanır.
+- `SQLAlchemy 2.0.36` ORM ve parametreli sorgular (`prepared statements`) kullanılarak SQL Injection riski tamamen ortadan kaldırılır.
+- JWT tabanlı kısa ömürlü erişim (Access) ve yenileme (Refresh) oturum yönetimiyle **Esnaf**, **Müşteri** ve **Admin** rolleri endpoint ve veri sahipliği düzeyinde (RBAC / IDOR koruması) ayrıştırılır.
+
+### 2.2. Esnaf Dijital Vitrin Yönetimi, "Arka Raftan Vitrine" ve Katalog/Stok Modülü (Faz 3 – Faz 4)
+- Her yerel esnaf, Admin onaylı mağaza doğrulama akışından geçerek kendine özel URL'ye (`/magaza/[slug]`), kurumsal bilgilere, çalışma saatlerine ve vitrin düzenine sahip dijital mağazasını yönetir.
+- Ürünler `vitrin` (Ana Vitrin), `arka_raf` (Arka Raftan Sergile) ve `taslak/pasif` görünürlük durumlarıyla sınıflandırılır; böylece fiziksel dükkânda sergilenemeyen ürünler dijital raflarda öne çıkarılır.
+- Kategori hiyerarşisi, kritik stok eşiği takibi, güvenli dosya yükleme (MIME/magic bytes doğrulama, boyut limiti ve optimizasyon) ile envanter yönetimi tek merkezden yürütülür.
+
+### 2.3. Konum (İl/İlçe/Mahalle) Bazlı Keşif ve Çok Kriterli Arama Motoru (Faz 5)
+- Tüketiciler il, ilçe ve mahalle seçerek kendi çevrelerindeki doğrulanmış yerel esnafları ve anlık stokta olan ürünleri keşfedebilir.
+- Anahtar kelime, kategori, fiyat aralığı, görünürlük etiketi (ana vitrin / arka raf fırsatı), mağaza puanı ve stok durumu kriterleriyle birleşik filtreleme ve sıralama yapılır.
+- Veritabanı bileşik indeksleri (`INDEX`), `SELECT *` yasağı, zorunlu sayfalama (`pagination`), önbellekleme (`caching`) ve ön yüzde `debounce` kullanımıyla yüksek arama hızı garanti altına alınır.
+
+### 2.4. Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Faz 6)
+- Pazarist'i klasik e-ticaret sitelerinden ayıran en yenilikçi modüldür.
+- Kullanıcı bir ürünü satın almadan önce **Akıllı Ürün Süzgeci**'nden geçirebilir: İhtiyaç düzeyi, bütçe uyumu, kullanım sıklığı, mevcut alternatif sahipliği ve yerel/sürdürülebilirlik değeri gibi kriterler üzerinden ağırlıklı bir **Bilinçli Satın Alma Skoru (0–100)** hesaplanır ve açıklayıcı karar önerisi sunulur.
+- Eşik değerin altında kalan veya kullanıcının emin olamadığı ürünler doğrudan **72 Saat Bekleme Listesi**'ne eklenir; geri sayım tamamlandığında kullanıcıya hatırlatma yapılarak dürtüsel satın alma yerine gerçek ihtiyaç odaklı karar vermesi desteklenir.
+
+### 2.5. Sepet, Sipariş ve Yerel Teslimat / Mağazadan Teslim Alma Akışı (Faz 7)
+- Atomik stok doğrulaması ve transaction bütünlüğü ile sepetten siparişe geçiş yönetilir; eşzamanlı stok tükenmesi ve negatif stok gibi uç durumlar (edge-case) engellenir.
+- Yerel ticaretin doğasına uygun olarak **Mağazadan Teslim Alma (Gel-Al)** ve **Yerel/Mahalle İçi Teslimat** seçenekleri sunulur; sipariş durum yaşam döngüsü (`beklemede`, `onaylandi`, `hazirlaniyor`, `teslime_hazir`, `tamamlandi`, `iptal`) hem esnaf hem müşteri tarafından anlık izlenir.
+
+### 2.6. Esnaf-Müşteri Mesajlaşma, Değerlendirme, Bildirim ve Analitik Panel (Faz 8 – Faz 9)
+- Müşteriler ürün veya mağaza hakkında doğrudan esnafa soru yöneltebilir; esnaf soruları yanıtlayıp isterse sık sorulan soruları ürün sayfasında herkese açık hâle getirebilir.
+- Yalnızca tamamlanmış sipariş sahibi müşterilerin puan ve yorum bırakabildiği doğrulanmış değerlendirme sistemiyle mağaza güven skoru oluşturulur.
+- Yeni sipariş, kritik stok uyarısı, gelen soru, 72 saat bekleme süresi dolumu ve mağaza doğrulama olayları için bildirim merkezi çalışır.
+- Esnaf yönetim panelinde özet **Analitik Dashboard** (en çok görüntülenen ürünler, arka raf dönüşüm oranı, sipariş özeti, kritik stok uyarıları ve ortalama mağaza puanı) sunulur.
+
+### 2.7. Kalite Güvencesi, Performans Optimizasyonu ve Test Finali (Faz 10)
+- `pytest` ve `httpx` ile uçtan uca fonksiyonel testler, güvenlik/yetkilendirme sınır testleri, stok çakışması ve 72 saat bekleme listesi zaman aşımı gibi uç durum (edge-case) doğrulamaları tamamlanır.
+- SQL sorgu planları (`EXPLAIN`), indeks verimliliği, sayfalama, cache isabet oranı, XSS/CSRF/SQLi güvenliği ve responsive erişilebilirlik (WCAG 2.1 AA) denetimleri yapılarak proje canlıya hazır hâle getirilir.
 
 ---
 
 ## 3. Hedef Kitle
 
-Pazarist, yerel ticaret ekosistemindeki temel aktörlerin ve akademik değerlendirme süreçlerinin beklentilerini karşılayacak şekilde üç ana hedef grup ekseninde konumlandırılmıştır:
+Pazarist, yerel ekonomi ekosistemindeki üç temel paydaş grubunun ihtiyaçlarına doğrudan yanıt verir:
 
 | Hedef Grup | Profil | Temel İhtiyaç ve Platformdan Beklenti |
 | :--- | :--- | :--- |
-| **Birincil Hedef Kitle (Küçük Esnaf ve Yerel İşletmeler)** | Mahalle, çarşı ve pasaj esnafları ile küçük ölçekli yerel işletmeler | Teknik yük ve yüksek maliyet olmadan kendine ait dijital vitrine/mini web sitesine sahip olmak; web ve mobil uygulama üzerinden tüm ürünlerini (özellikle görünmeyen ve atıl kalmaya aday stoklarını) sergileyerek daha geniş kitlelere ulaşmak ve gelirini artırmak |
-| **İkincil Hedef Kitle (Alıcılar / Son Kullanıcılar)** | Yerel esnaftan alışveriş yapmak isteyen bireysel tüketiciler | Farklı esnafların ürünlerini web veya mobil uygulama üzerinden tek bir düzenli platformda incelemek, karşılaştırmak ve fiziksel vitrinlerde gözden kaçabilecek özel/ekonomik ürünleri kolayca keşfetmek |
-| **Akademik Paydaşlar** | Danışman öğretim elemanı ve akademik proje süreci değerlendiricileri | Projenin problem-çözüm tutarlılığını, çok platformlu yazılım mimarisini, dokümantasyon disiplinini ve aşamalı geliştirme çıktılarının akademik ölçütlere uygunluğunu değerlendirmek |
+| **1. Yerel Esnaflar ve Küçük İşletmeler (Birincil)** | Mahalle, çarşı ve pasaj esnafları; tuhafiye, kırtasiye, züccaciye, butik, hırdavat, aktar ve benzeri yerel işletmeler | Teknik uzmanlık ve yüksek maliyet olmadan kendine ait dijital vitrine sahip olmak; arka raflarda kalan ürünleri görünür kılmak; stok, sipariş, müşteri soruları ve temel satış analizlerini tek panelden kolayca yönetmek |
+| **2. Bilinçli Tüketiciler ve Mahalle Alıcıları (Birincil)** | Yerel esnafı desteklemek isteyen, bütçesini ve tüketim alışkanlıklarını kontrollü yöneten bireysel kullanıcılar | Kendi il/ilçe/mahallesindeki doğrulanmış esnafları ve gizli kalmış ürünleri kolayca keşfetmek; Akıllı Ürün Süzgeci ve 72 Saat Bekleme Listesi ile dürtüsel harcamadan kaçınarak doğru ürünü güvenle satın almak veya mağazadan teslim almak |
+| **3. Platform Yöneticileri ve Akademik Paydaşlar (İkincil)** | Sistem yöneticileri (Admin), proje danışmanı ve değerlendirme jürisi | Esnaf doğrulama ve içerik güvenliğini denetlemek; 10 fazlı geliştirme sürecinin güvenlik, performans, UX ve front-end tasarım kalitesi ölçütlerine (C basamağı rubrik kriterlerine) tam uyumunu doğrulamak |
 
 ---
 
-## 4. Kazanımlar
+## 4. Hedeflenen Kazanımlar
 
-Pazarist projesinin hayata geçirilmesiyle esnaf, alıcı ve yazılım mühendisliği/akademik süreçler boyutunda somut ve ölçülebilir kazanımlar elde edilmesi hedeflenmektedir:
+### 4.1. Yerel Esnaf İçin Kazanımlar
+- **Düşük Maliyetli Dijital Dönüşüm:** Özel yazılım veya ajans maliyeti olmadan dakika içinde kurumsal görünümlü dijital mağaza açma.
+- **Atıl ve Arka Raf Stoklarının Gelire Dönüşmesi:** Fiziksel vitrine sığmayan ürünlerin dijital "Arka Raftan Vitrine" alanında sergilenmesiyle ek ciro elde etme.
+- **Veriye Dayalı Mağaza Yönetimi:** Analitik panel, kritik stok uyarıları ve müşteri soru/yorum kayıtlarıyla hangi ürünün talep gördüğünü somut verilerle izleme.
+- **Yerel Güven ve Sadakat:** Doğrulanmış mağaza rozeti, doğrudan soru-cevap iletişimi ve Gel-Al kolaylığı sayesinde mahalle müşterisiyle kalıcı bağ kurma.
 
-### 4.1. Esnaf İçin Kazanımlar
-- **Düşük Bariyerli Dijitalleşme:** Teknik karmaşıklık ve yüksek kurulum/bakım maliyetleri yaşamadan kendine ait düzenli bir dijital mağaza/vitrin sahibi olma.
-- **Görünmeyen Ürünlerden Ek Gelir Üretimi:** Fiziksel dükkânda arka raflarda kalan veya vitrine sığmayan ürünlerin dijital raflarda sergilenmesiyle atıl stokları satışa dönüştürme ve kazanç potansiyelini artırma.
-- **Mobil Pratiklik ve Zaman Tasarrufu:** Mobil uygulama desteği sayesinde dükkân içindeyken ürün fotoğrafı ekleme, fiyat/stok güncelleme ve vitrin yönetimini dakikalar içinde gerçekleştirme.
-- **Artan Bilinirlik ve Yeni Müşteri Erişimi:** Fiziksel lokasyon sınırlarını aşarak işletmenin ve ürün çeşitliliğinin daha geniş bir çevrede tanınmasını sağlama.
+### 4.2. Bilinçli Tüketiciler İçin Kazanımlar
+- **Dürtüsel Harcamada Somut Azalma:** Akıllı Ürün Süzgeci skorlaması ve 72 Saat Bekleme Listesi sayesinde pişmanlık yaratan anlık harcamaları önleme ve bütçe tasarrufu sağlama.
+- **Konum Odaklı Hızlı Erişim:** Kargo beklemeden, mahallesindeki veya ilçesindeki esnafın stoktaki ürününü görerek aynı gün mağazadan teslim alma.
+- **Şeffaf Karşılaştırma ve Güvenli İletişim:** Doğrulanmış sipariş yorumları, net fiyat/stok bilgisi ve esnafa doğrudan soru sorma özelliğiyle sürprizsiz alışveriş deneyimi.
 
-### 4.2. Alıcı İçin Kazanımlar
-- **Tek Noktadan Çoklu Mağaza Erişimi:** Farklı yerel esnafların ürünlerine web ve mobil uygulama üzerinden her yerden hızlı, düzenli ve kategorize edilmiş biçimde ulaşma.
-- **Şeffaf ve Mağaza Bazlı İnceleme:** Esnaf profillerini ve ürün çeşitliliğini tek ekranda karşılaştırarak bilinçli alışveriş kararı verebilme.
-- **Gizli Kalmış Ürünleri Keşfetme Kolaylığı:** Fiziksel mağaza vitrinlerinde fark edilmeyebilecek, depoda veya arka raflarda bekleyen uygun ve özgün ürünlere zahmetsizce erişebilme.
+### 4.3. Toplumsal ve Yerel Ekonomi Kazanımları
+- **Yerel Sermayenin Mahallede Kalması:** Tüketici harcamalarının yerel esnafa yönelmesiyle mahalle ekonomisinin ve esnaf kültürünün güçlenmesi.
+- **Sürdürülebilir Tüketim Alışkanlığı:** İhtiyaç dışı tüketimin ve gereksiz kargo taşımacılığının (Gel-Al modeliyle) azaltılması.
 
-### 4.3. Proje ve Geliştirme Kazanımları
-- **Uçtan Uca Çok Platformlu Mimari Deneyimi:** Gerçek bir ticari ve toplumsal ihtiyaca yönelik web arayüzü, mobil uygulama, Python tabanlı ortak API servisleri ve ilişkisel SQL veritabanını kapsayan bütünsel bir yazılım mimarisi kurgulama.
-- **Ölçülebilir Mühendislik ve Akademik Çıktı:** Modüler tasarım, düzenli teknik dokümantasyon ve versiyon kontrolü pratikleriyle sürdürülebilir, test edilebilir ve akademik standartlarda sunulabilir bir yazılım ürünü ortaya koyma.
+### 4.4. Yazılım Mühendisliği ve Akademik Kazanımlar
+- **4 Temel İlkeye Tam Uyum:** Güvenlik (`.env`, JWT, RBAC, parametreli sorgular, Pydantic, XSS), Performans (INDEX, `SELECT *` yasağı, pagination, caching, debounce), UX (Türkçe hata mesajları, loading/toast/empty state) ve Front-End Tasarım Kalitesi (responsive tasarım, renk/tipografi sistemi, erişilebilir kontrast, modüler bileşenler) standartlarının eksiksiz uygulanması.
+- **Token Dostu, İzlenebilir 10 Fazlı Geliştirme Disiplini:** Her fazın ayrı bir yol haritası dosyasında (`docs/roadmap/faz-1.md` – `faz-10.md`) ve ayrı bir sohbet oturumunda, doğrulanabilir `[ ]` kontrol listeleri ve testlerle yürütülmesi.
