@@ -139,7 +139,7 @@ Pazarist, yerel ekonomi ekosistemindeki üç temel paydaş grubunun ihtiyaçlar�
 | :--- | :--- | :--- |
 | **1. Yerel Esnaflar ve Küçük İşletmeler (Birincil)** | Mahalle, çarşı ve pasaj esnafları; tuhafiye, kırtasiye, züccaciye, butik, hırdavat, aktar ve benzeri yerel işletmeler | Teknik uzmanlık ve yüksek maliyet olmadan kendine ait dijital vitrine sahip olmak; arka raflarda kalan ürünleri görünür kılmak; stok, sipariş, müşteri soruları ve temel satış analizlerini tek panelden kolayca yönetmek |
 | **2. Bilinçli Tüketiciler ve Mahalle Alıcıları (Birincil)** | Yerel esnafı desteklemek isteyen, bütçesini ve tüketim alışkanlıklarını kontrollü yöneten bireysel kullanıcılar | Kendi il/ilçe/mahallesindeki doğrulanmış esnafları ve gizli kalmış ürünleri kolayca keşfetmek; Akıllı Ürün Süzgeci ve 72 Saat Bekleme Listesi ile dürtüsel harcamadan kaçınarak doğru ürünü güvenle satın almak veya mağazadan teslim almak |
-| **3. Platform Yöneticileri ve Akademik Paydaşlar (İkincil)** | Sistem yöneticileri (Admin), proje danışmanı ve değerlendirme jürisi | Esnaf doğrulama ve içerik güvenliğini denetlemek; 10 fazlı geliştirme sürecinin güvenlik, performans, UX ve front-end tasarım kalitesi ölçütlerine (C basamağı rubrik kriterlerine) tam uyumunu doğrulamak |
+| **3. Platform Yöneticileri ve Akademik Paydaşlar (İkincil)** | Sistem yöneticileri (Admin), proje danışmanı ve değerlendirme jürisi | Esnaf doğrulama ve içerik güvenliğini denetlemek; 16 fazlı geliştirme sürecinin güvenlik, performans, UX ve front-end tasarım kalitesi ölçütlerine (C basamağı rubrik kriterlerine) tam uyumunu doğrulamak |
 
 ---
 
