@@ -1,0 +1,49 @@
+"""Yerel Esnaf Dijital Mağaza / Vitrin modeli."""
+
+from decimal import Decimal
+
+from sqlalchemy import Boolean, ForeignKey, Index, Integer, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base, TimestampMixin
+
+
+class Store(TimestampMixin, Base):
+    __tablename__ = "stores"
+    __table_args__ = (
+        Index("ix_stores_owner_id", "owner_id"),
+        Index("ix_stores_location", "city", "district", "neighborhood"),
+        Index("ix_stores_verification_published", "verification_status", "is_published"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    slug: Mapped[str] = mapped_column(String(160), unique=True, index=True, nullable=False)
+    tagline: Mapped[str | None] = mapped_column(String(180), nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+    # Konum (MariaDB 10.4 utf8mb4 bileşik indeks sınırı için 60'ar karakter)
+    city: Mapped[str] = mapped_column(String(60), nullable=False)
+    district: Mapped[str] = mapped_column(String(60), nullable=False)
+    neighborhood: Mapped[str] = mapped_column(String(60), nullable=False)
+    address: Mapped[str] = mapped_column(String(300), nullable=False)
+    working_hours: Mapped[str | None] = mapped_column(String(200), nullable=True)
+
+    # Teslimat ve doğrulama
+    offers_pickup: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    offers_local_delivery: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(20), default="beklemede", nullable=False)
+    rejection_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    # Görsel ve özet istatistikler
+    logo_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    cover_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    average_rating: Mapped[Decimal] = mapped_column(Numeric(3, 2), default=Decimal("0.00"), nullable=False)
+    review_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    owner: Mapped["User"] = relationship("User", back_populates="stores")
+    products: Mapped[list["Product"]] = relationship("Product", back_populates="store")

@@ -1,0 +1,1 @@
+"""Pazarist Backend Uygulama Paketi."""

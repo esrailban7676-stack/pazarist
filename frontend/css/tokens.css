@@ -1,0 +1,49 @@
+/* Pazarist Tasarım Sistemi Token'ları (WCAG 2.1 AA >= 4.5:1 kontrast) */
+:root {
+  /* Renk Paleti — Sıcak Yerel Çarşı & Bilinçli Tüketim */
+  --color-bg: #faf7f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2ece1;
+  --color-border: #dfd6c7;
+
+  --color-primary: #9e3d1e;
+  --color-primary-hover: #7f2f15;
+  --color-secondary: #245746;
+  --color-secondary-soft: #e6f2ee;
+
+  --color-text: #1f1b18;
+  --color-text-muted: #574f49;
+  --color-on-primary: #ffffff;
+
+  --color-success: #1d6b42;
+  --color-success-bg: #e7f6ee;
+  --color-warning: #8a5300;
+  --color-warning-bg: #fff5e0;
+  --color-danger: #a61e22;
+  --color-danger-bg: #fdecec;
+
+  /* Tipografi */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  /* 8px Boşluk Ritmi */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+
+  /* Köşe ve Gölge */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --shadow-sm: 0 2px 8px rgba(31, 27, 24, 0.06);
+  --shadow-md: 0 8px 24px rgba(31, 27, 24, 0.09);
+
+  /* Mikro Etkileşim */
+  --transition-fast: 180ms ease;
+}

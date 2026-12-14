@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./index.html">Pazarist</a>
+        <span class="badge">Faz 1 · Çekirdek Altyapı Hazır</span>
+      </div>
+    </header>
+
+    <main class="container hero">
+      <section class="hero-card" aria-labelledby="hero-heading">
+        <h1 id="hero-heading" class="hero-title">
+          Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci
+        </h1>
+        <p class="hero-subtitle">
+          Mahalle esnaflarının ana vitrin ve arka raf ürünlerini konum bazlı keşfedin; 72 saatlik
+          bekleme listesi ve akıllı skorlama ile bilinçli alışveriş kararları verin.
+        </p>
+
+        <div class="status-panel" role="status" aria-live="polite">
+          <p id="api-status" class="status-text" data-state="loading">
+            Sistem durumu kontrol ediliyor...
+          </p>
+          <button id="refresh-health-btn" class="btn" type="button">
+            Bağlantıyı Yenile
+          </button>
+        </div>
+      </section>
+
+      <section class="feature-grid" aria-label="Temel Platform Özellikleri">
+        <article class="feature-card">
+          <h2>Arka Raftan Dijital Vitrine</h2>
+          <p>
+            Fiziksel vitrine sığmayan tüm esnaf envanteri dijital mağaza sayfalarında düzenli ve
+            erişilebilir biçimde sergilenir.
+          </p>
+        </article>
+        <article class="feature-card">
+          <h2>Akıllı Ürün Süzgeci &amp; 72 Saat</h2>
+          <p>
+            Dürtüsel harcamayı azaltan objektif skorlama motoru ve 72 saat bekleme listesiyle
+            bütçenizi koruyun.
+          </p>
+        </article>
+        <article class="feature-card">
+          <h2>Mahalle Odaklı Hızlı Keşif</h2>
+          <p>
+            İl, ilçe ve mahalle bazında doğrulanmış yerel esnafları keşfedin, kargo beklemeden
+            mağazadan teslim alın.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        Pazarist Platformu — HTML5, CSS3, JavaScript ES2023+ &amp; FastAPI 0.115.6
+      </div>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

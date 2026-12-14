@@ -1,0 +1,63 @@
+"""Faz 1 test fikstürleri (pytest 8.3.4 + httpx 0.28.1)."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Generator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
+# Test ortamı değişkenleri (gerçek .env dosyasına bağlı kalmadan izole çalışır)
+os.environ["APP_ENV"] = "test"
+os.environ["JWT_SECRET_KEY"] = "test_icin_en_az_32_karakterli_guvenli_anahtar_12345"
+os.environ["DB_HOST"] = "127.0.0.1"
+os.environ["DB_PORT"] = "3306"
+os.environ["DB_NAME"] = "pazarist_test_db"
+os.environ["DB_USER"] = "test_user"
+os.environ["DB_PASSWORD"] = "test_pass"
+
+from app.core.config import get_settings
+from app.db.base import Base
+from app.db.session import get_db
+from app.main import create_app
+import app.models  # noqa: F401
+
+
+@pytest.fixture()
+def test_db_url(tmp_path: Path) -> str:
+    """Her test için izole geçici SQLite test veritabanı URL'si üretir."""
+    db_file = tmp_path / "pazarist_test.db"
+    return f"sqlite:///{db_file.as_posix()}"
+
+
+@pytest.fixture()
+def db_session(test_db_url: str) -> Generator[Session, None, None]:
+    """Çekirdek şemalı temiz SQLAlchemy oturumu döndürür."""
+    engine = create_engine(test_db_url, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(bind=engine)
+    session_local = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+    session = session_local()
+    try:
+        yield session
+    finally:
+        session.close()
+        engine.dispose()
+
+
+@pytest.fixture()
+def client(db_session: Session) -> Generator[TestClient, None, None]:
+    """FastAPI test istemcisi (httpx 0.28.1 tabanlı TestClient)."""
+    get_settings.cache_clear()
+    app = create_app()
+
+    def override_get_db() -> Generator[Session, None, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
