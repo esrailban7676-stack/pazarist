@@ -16,4 +16,16 @@ export const AUTH_ENDPOINTS = Object.freeze({
 export const ADMIN_ENDPOINTS = Object.freeze({
   users: `${API_BASE_URL}/api/v1/admin/users`,
   userStatus: (userId) => `${API_BASE_URL}/api/v1/admin/users/${encodeURIComponent(userId)}/status`,
+  pendingStores: `${API_BASE_URL}/api/v1/admin/stores/pending`,
+  verifyStore: (storeId) =>
+    `${API_BASE_URL}/api/v1/admin/stores/${encodeURIComponent(storeId)}/verify`,
+});
+
+export const STORE_ENDPOINTS = Object.freeze({
+  list: `${API_BASE_URL}/api/v1/stores`,
+  create: `${API_BASE_URL}/api/v1/stores`,
+  me: `${API_BASE_URL}/api/v1/stores/me`,
+  myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
+  myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
+  bySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}`,
 });

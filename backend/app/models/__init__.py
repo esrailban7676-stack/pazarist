@@ -5,7 +5,7 @@ from app.models.commerce import Cart, CartItem, Order, OrderItem
 from app.models.engagement import Notification, Question, Review
 from app.models.location import Location
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
-from app.models.store import Store
+from app.models.store import Store, StoreVerification
 from app.models.user import RevokedToken, User
 
 __all__ = [
@@ -13,6 +13,7 @@ __all__ = [
     "RevokedToken",
     "Location",
     "Store",
+    "StoreVerification",
     "Category",
     "Product",
     "ProductImage",

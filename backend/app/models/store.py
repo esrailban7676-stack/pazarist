@@ -1,11 +1,12 @@
-"""Yerel Esnaf Dijital Mağaza / Vitrin modeli."""
+"""Yerel Esnaf Dijital Mağaza / Vitrin ve Mağaza Doğrulama modelleri."""
 
+from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, ForeignKey, Index, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.db.base import Base, TimestampMixin, utc_now
 
 
 class Store(TimestampMixin, Base):
@@ -47,3 +48,41 @@ class Store(TimestampMixin, Base):
 
     owner: Mapped["User"] = relationship("User", back_populates="stores")
     products: Mapped[list["Product"]] = relationship("Product", back_populates="store")
+    verifications: Mapped[list["StoreVerification"]] = relationship(
+        "StoreVerification",
+        back_populates="store",
+        cascade="all, delete-orphan",
+    )
+
+
+class StoreVerification(Base):
+    """Mağaza doğrulama başvuruları ve Admin onay/red işlem geçmişi."""
+
+    __tablename__ = "store_verifications"
+    __table_args__ = (
+        Index("ix_store_verifications_store_created", "store_id", "created_at"),
+        Index("ix_store_verifications_status", "status"),
+        Index("ix_store_verifications_reviewed_by", "reviewed_by"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    store_id: Mapped[int] = mapped_column(
+        ForeignKey("stores.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    reviewed_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    # Durum: beklemede | onaylandi | reddedildi
+    status: Mapped[str] = mapped_column(String(20), default="beklemede", nullable=False)
+    rejection_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    admin_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+        nullable=False,
+    )
+
+    store: Mapped["Store"] = relationship("Store", back_populates="verifications")

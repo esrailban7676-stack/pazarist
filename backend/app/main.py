@@ -11,9 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.middleware import SecurityHeadersMiddleware
+from app.routers.admin_stores import router as admin_stores_router
 from app.routers.admin_users import router as admin_users_router
 from app.routers.auth import router as auth_router
 from app.routers.health import router as health_router
+from app.routers.stores import router as stores_router
 
 
 @asynccontextmanager
@@ -49,6 +51,8 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(admin_users_router)
+    app.include_router(admin_stores_router)
+    app.include_router(stores_router)
     return app
 
 

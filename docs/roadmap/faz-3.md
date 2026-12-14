@@ -19,30 +19,30 @@
 
 ## 1. Esnaf Profili ve Mağaza Oluşturma/Yönetim API'leri
 
-- [ ] `Pydantic 2.10.3` (`extra="forbid"`) ile `StoreCreateRequest`, `StoreUpdateRequest`, `StorePublicResponse`, `StoreDetailResponse` ve `StoreVerificationActionRequest` şemalarını oluştur.
-- [ ] Türkçe karakter uyumlu, benzersiz URL `slug` üreticisini (`"Örnek Kırtasiye"` → `"ornek-kirtasiye"`) ve çakışma çözücüsünü geliştir.
-- [ ] `POST /api/v1/stores` (yalnızca `esnaf` rolü): esnafın mağaza adı, sloganı, açıklaması, telefon, il/ilçe/mahalle, açık adres, çalışma saatleri ve teslimat seçenekleriyle (`gel_al`, `yerel_teslimat`) mağazasını açmasını sağla.
-- [ ] `GET /api/v1/stores/me` ve `PATCH /api/v1/stores/me` uç noktalarıyla esnafın yalnızca kendi mağazasını görüntüleyip güncellemesini sağla (sunucu tarafı sahiplik kontrolü / IDOR engeli).
-- [ ] `PATCH /api/v1/stores/me/visibility` ile mağazanın dijital vitrinini yayına alma veya geçici olarak kapalı moda çekme akışını uygula.
+- [x] `Pydantic 2.10.3` (`extra="forbid"`) ile `StoreCreateRequest`, `StoreUpdateRequest`, `StorePublicResponse`, `StoreDetailResponse` ve `StoreVerificationActionRequest` şemalarını oluştur.
+- [x] Türkçe karakter uyumlu, benzersiz URL `slug` üreticisini (`"Örnek Kırtasiye"` → `"ornek-kirtasiye"`) ve çakışma çözücüsünü geliştir.
+- [x] `POST /api/v1/stores` (yalnızca `esnaf` rolü): esnafın mağaza adı, sloganı, açıklaması, telefon, il/ilçe/mahalle, açık adres, çalışma saatleri ve teslimat seçenekleriyle (`gel_al`, `yerel_teslimat`) mağazasını açmasını sağla.
+- [x] `GET /api/v1/stores/me` ve `PATCH /api/v1/stores/me` uç noktalarıyla esnafın yalnızca kendi mağazasını görüntüleyip güncellemesini sağla (sunucu tarafı sahiplik kontrolü / IDOR engeli).
+- [x] `PATCH /api/v1/stores/me/visibility` ile mağazanın dijital vitrinini yayına alma veya geçici olarak kapalı moda çekme akışını uygula.
 
 ## 2. Admin Mağaza Doğrulama Akışı ("Doğrulanmış Yerel Esnaf")
 
-- [ ] Mağaza doğrulama durumlarını (`beklemede`, `onaylandi`, `reddedildi`) ve red sebebini (`rejection_reason`) tutan alanları/tabloyu servis katmanına bağla.
-- [ ] `GET /api/v1/admin/stores/pending` (yalnızca `admin`, zorunlu sayfalama) ile onay bekleyen esnaf mağazalarını listele.
-- [ ] `PATCH /api/v1/admin/stores/{store_id}/verify` uç noktasını yaz: Admin mağazayı onayladığında `"Doğrulanmış Esnaf"` rozetini aktif et; reddettiğinde esnafa anlaşılır Türkçe açıklama kaydet.
+- [x] Mağaza doğrulama durumlarını (`beklemede`, `onaylandi`, `reddedildi`) ve red sebebini (`rejection_reason`) tutan alanları/tabloyu servis katmanına bağla.
+- [x] `GET /api/v1/admin/stores/pending` (yalnızca `admin`, zorunlu sayfalama) ile onay bekleyen esnaf mağazalarını listele.
+- [x] `PATCH /api/v1/admin/stores/{store_id}/verify` uç noktasını yaz: Admin mağazayı onayladığında `"Doğrulanmış Esnaf"` rozetini aktif et; reddettiğinde esnafa anlaşılır Türkçe açıklama kaydet.
 
 ## 3. Herkese Açık Dijital Vitrin ve Analitik Özet Uç Noktaları
 
-- [ ] `GET /api/v1/stores/{slug}` uç noktasını yaz: mağaza profili, doğrulama rozeti, çalışma saatleri, konum bilgisi, vitrin/arka raf ürün sayaçları ve ortalama puan özetini (`SELECT *` kullanmadan, açık kolon seçimiyle) döndür.
-- [ ] `GET /api/v1/stores` uç noktasını zorunlu sayfalama (`page`, `limit` varsayılan `20`, maks. `50`) ve temel doğrulama/aktiflik filtresiyle uygula.
-- [ ] Sık okunan mağaza vitrin yanıtları için TTL tabanlı önbellekleme (`caching`) katmanını (`backend/app/core/cache.py`) oluştur; mağaza güncellendiğinde ilgili cache anahtarını otomatik temizle (`cache invalidation`).
-- [ ] `GET /api/v1/stores/me/analytics` uç noktasının temel sürümünü oluştur: vitrin görüntülenme sayacı, toplam aktif ürün, arka raf ürün oranı ve doğrulama durumu özetini döndür.
+- [x] `GET /api/v1/stores/{slug}` uç noktasını yaz: mağaza profili, doğrulama rozeti, çalışma saatleri, konum bilgisi, vitrin/arka raf ürün sayaçları ve ortalama puan özetini (`SELECT *` kullanmadan, açık kolon seçimiyle) döndür.
+- [x] `GET /api/v1/stores` uç noktasını zorunlu sayfalama (`page`, `limit` varsayılan `20`, maks. `50`) ve temel doğrulama/aktiflik filtresiyle uygula.
+- [x] Sık okunan mağaza vitrin yanıtları için TTL tabanlı önbellekleme (`caching`) katmanını (`backend/app/core/cache.py`) oluştur; mağaza güncellendiğinde ilgili cache anahtarını otomatik temizle (`cache invalidation`).
+- [x] `GET /api/v1/stores/me/analytics` uç noktasının temel sürümünü oluştur: vitrin görüntülenme sayacı, toplam aktif ürün, arka raf ürün oranı ve doğrulama durumu özetini döndür.
 
 ## 4. 4 Temel İlke Doğrulaması ve Faz 3 Kapanışı
 
-- [ ] **(i) Güvenlik:** Mağaza yazma uç noktaları yalnızca `esnaf` rolüne ve sahiplik kontrolüne (`store.owner_id == current_user.id`) bağlı; doğrulama işlemleri yalnızca `admin` rolünde; tüm metin alanları `Pydantic 2.10.3` ile uzunluk/format doğrulamasından geçiyor ve XSS riskli etiketler temizleniyor.
-- [ ] **(ii) Performans ve Hız:** `stores.slug`, `stores.owner_id` ve `stores(city, district, neighborhood)` indeksleri aktif; `SELECT *` kullanılmıyor; listelerde sayfalama ve vitrin okumasında TTL `caching` çalışıyor.
-- [ ] **(iii) Kullanıcı Deneyimi (UX):** Aynı esnafın mükerrer mağaza açma girişimi, bulunamayan `slug` veya reddedilen doğrulama durumlarında sade, yönlendirici Türkçe mesajlar dönüyor.
-- [ ] **(iv) Front-End Tasarım Kalitesi:** Mağaza vitrin yanıtı, responsive mağaza başlığı (`store-header`), doğrulama rozeti ve konum bilgisi kartlarını doğrudan besleyecek temiz/tutarlı veri yapısında sunuluyor.
-- [ ] `pytest 8.3.4` + `httpx 0.28.1` ile mağaza oluşturma, `slug` benzersizliği, IDOR engelleme (`403`), Admin onay/red akışı ve cache invalidation testlerini yazıp geçir.
-- [ ] Tamamlanan maddeleri `[x]` işaretle ve `feat(stores): add local merchant profile, verification and digital storefront APIs` mesajıyla GitHub'a commit/push yap.
+- [x] **(i) Güvenlik:** Mağaza yazma uç noktaları yalnızca `esnaf` rolüne ve sahiplik kontrolüne (`store.owner_id == current_user.id`) bağlı; doğrulama işlemleri yalnızca `admin` rolünde; tüm metin alanları `Pydantic 2.10.3` ile uzunluk/format doğrulamasından geçiyor ve XSS riskli etiketler temizleniyor.
+- [x] **(ii) Performans ve Hız:** `stores.slug`, `stores.owner_id` ve `stores(city, district, neighborhood)` indeksleri aktif; `SELECT *` kullanılmıyor; listelerde sayfalama ve vitrin okumasında TTL `caching` çalışıyor.
+- [x] **(iii) Kullanıcı Deneyimi (UX):** Aynı esnafın mükerrer mağaza açma girişimi, bulunamayan `slug` veya reddedilen doğrulama durumlarında sade, yönlendirici Türkçe mesajlar dönüyor.
+- [x] **(iv) Front-End Tasarım Kalitesi:** Mağaza vitrin yanıtı, responsive mağaza başlığı (`store-header`), doğrulama rozeti ve konum bilgisi kartlarını doğrudan besleyecek temiz/tutarlı veri yapısında sunuluyor.
+- [x] `pytest 8.3.4` + `httpx 0.28.1` ile mağaza oluşturma, `slug` benzersizliği, IDOR engelleme (`403`), Admin onay/red akışı ve cache invalidation testlerini yazıp geçir.
+- [x] Tamamlanan maddeleri `[x]` işaretle ve `feat(stores): add local merchant profile, verification and digital storefront APIs` mesajıyla GitHub'a commit/push yap.
