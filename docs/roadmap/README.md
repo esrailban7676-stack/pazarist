@@ -32,7 +32,7 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 | **Faz 1** | Proje İskeleti, Veritabanı Şeması, İndeksleme ve Güvenlik Altyapısı (`.env`, `.gitignore`, DB bağlantısı) | [`faz-1.md`](./faz-1.md) | ✅ Tamamlandı |
 | **Faz 2** | Kimlik Doğrulama (Kayıt/Giriş), JWT Oturum Yönetimi ve Rol Bazlı Yetkilendirme (`Esnaf` / `Müşteri` / `Admin`) | [`faz-2.md`](./faz-2.md) | ✅ Tamamlandı |
 | **Faz 3** | Yerel Esnaf Profili, Mağaza Doğrulama ve Dijital Vitrin Yönetim API'leri | [`faz-3.md`](./faz-3.md) | ✅ Tamamlandı |
-| **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`faz-4.md`](./faz-4.md) | ⬜ Planlandı |
+| **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`faz-4.md`](./faz-4.md) | ✅ Tamamlandı |
 | **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`faz-5.md`](./faz-5.md) | ⬜ Planlandı |
 | **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`faz-6.md`](./faz-6.md) | ⬜ Planlandı |
 | **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`faz-7.md`](./faz-7.md) | ⬜ Planlandı |

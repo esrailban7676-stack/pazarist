@@ -118,6 +118,9 @@ class TTLCache:
 # Uygulama genelinde mağaza vitrinleri ve listeleri için paylaşımlı TTL önbelleği
 storefront_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
 
+# Sık okunan kategori ağacı ve düz kategori listesi için TTL önbelleği
+category_cache = TTLCache(default_ttl_seconds=300.0, maxsize=128)
+
 
 def store_slug_cache_key(slug: str) -> str:
     """Tekil mağaza vitrini için standart önbellek anahtarı üretir."""
@@ -150,3 +153,13 @@ def invalidate_store_cache(*slugs: str) -> None:
         if slug:
             storefront_cache.delete(store_slug_cache_key(slug))
     storefront_cache.delete_prefix("stores:list:")
+
+
+def category_list_cache_key(*, view: str) -> str:
+    """Herkese açık kategori ağacı veya düz listesi için önbellek anahtarı üretir."""
+    return f"categories:public:view={view.strip().lower()}"
+
+
+def invalidate_category_cache() -> None:
+    """Kategori ekleme/güncelleme/pasife alma sonrası tüm kategori önbelleğini temizler."""
+    category_cache.delete_prefix("categories:")

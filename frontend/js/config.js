@@ -19,6 +19,9 @@ export const ADMIN_ENDPOINTS = Object.freeze({
   pendingStores: `${API_BASE_URL}/api/v1/admin/stores/pending`,
   verifyStore: (storeId) =>
     `${API_BASE_URL}/api/v1/admin/stores/${encodeURIComponent(storeId)}/verify`,
+  categories: `${API_BASE_URL}/api/v1/admin/categories`,
+  categoryById: (categoryId) =>
+    `${API_BASE_URL}/api/v1/admin/categories/${encodeURIComponent(categoryId)}`,
 });
 
 export const STORE_ENDPOINTS = Object.freeze({
@@ -28,4 +31,28 @@ export const STORE_ENDPOINTS = Object.freeze({
   myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
   myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
   bySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}`,
+  productsBySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/products`,
+});
+
+export const CATEGORY_ENDPOINTS = Object.freeze({
+  list: `${API_BASE_URL}/api/v1/categories`,
+});
+
+export const PRODUCT_ENDPOINTS = Object.freeze({
+  publicById: (productId) => `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}`,
+  myList: `${API_BASE_URL}/api/v1/stores/me/products`,
+  myCreate: `${API_BASE_URL}/api/v1/stores/me/products`,
+  myLowStock: `${API_BASE_URL}/api/v1/stores/me/products/low-stock`,
+  myById: (productId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}`,
+  myVisibility: (productId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/visibility`,
+  myStock: (productId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/stock`,
+  myImages: (productId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/images`,
+  myImageById: (productId, imageId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageId)}`,
+  myImageCover: (productId, imageId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageId)}/cover`,
 });

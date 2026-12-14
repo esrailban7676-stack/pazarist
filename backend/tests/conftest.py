@@ -20,7 +20,7 @@ os.environ["DB_NAME"] = "pazarist_test_db"
 os.environ["DB_USER"] = "test_user"
 os.environ["DB_PASSWORD"] = "test_pass"
 
-from app.core.cache import storefront_cache
+from app.core.cache import category_cache, storefront_cache
 from app.core.config import get_settings
 from app.core.security import login_rate_limiter, revoked_token_cache
 from app.db.base import Base
@@ -31,14 +31,16 @@ import app.models  # noqa: F401
 
 @pytest.fixture(autouse=True)
 def reset_security_state() -> Generator[None, None, None]:
-    """Her test öncesi/sonrası bellek içi hız sınırlayıcı, iptal ve vitrin önbelleklerini sıfırlar."""
+    """Her test öncesi/sonrası bellek içi hız sınırlayıcı, iptal, vitrin ve kategori önbelleklerini sıfırlar."""
     login_rate_limiter.reset()
     revoked_token_cache.clear()
     storefront_cache.clear()
+    category_cache.clear()
     yield
     login_rate_limiter.reset()
     revoked_token_cache.clear()
     storefront_cache.clear()
+    category_cache.clear()
 
 
 @pytest.fixture()
@@ -63,8 +65,11 @@ def db_session(test_db_url: str) -> Generator[Session, None, None]:
 
 
 @pytest.fixture()
-def client(db_session: Session) -> Generator[TestClient, None, None]:
-    """FastAPI test istemcisi (httpx 0.28.1 tabanlı TestClient)."""
+def client(db_session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
+    """FastAPI test istemcisi (httpx 0.28.1 tabanlı TestClient, izole geçici upload diziniyle)."""
+    test_upload_dir = tmp_path / "uploads"
+    test_upload_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setenv("UPLOAD_DIR", str(test_upload_dir))
     get_settings.cache_clear()
     app = create_app()
 
@@ -75,3 +80,4 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    get_settings.cache_clear()

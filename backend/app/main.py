@@ -7,14 +7,22 @@ from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.middleware import SecurityHeadersMiddleware
+from app.routers.admin_categories import router as admin_categories_router
 from app.routers.admin_stores import router as admin_stores_router
 from app.routers.admin_users import router as admin_users_router
 from app.routers.auth import router as auth_router
+from app.routers.categories import router as categories_router
 from app.routers.health import router as health_router
+from app.routers.products import (
+    merchant_products_router,
+    public_products_router,
+    public_store_products_router,
+)
 from app.routers.stores import router as stores_router
 
 
@@ -52,7 +60,20 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(admin_users_router)
     app.include_router(admin_stores_router)
+    app.include_router(admin_categories_router)
+    app.include_router(categories_router)
+    # `/api/v1/stores/me/products/...` rotaları dinamik `/{slug}` ve `/{store_id}` rotalarından önce kaydedilir
+    app.include_router(merchant_products_router)
     app.include_router(stores_router)
+    app.include_router(public_store_products_router)
+    app.include_router(public_products_router)
+
+    settings.upload_path.mkdir(parents=True, exist_ok=True)
+    app.mount(
+        "/uploads",
+        StaticFiles(directory=str(settings.upload_path)),
+        name="uploads",
+    )
     return app
 
 
