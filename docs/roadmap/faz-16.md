@@ -1,8 +1,8 @@
 # Faz 16 — PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı
 
-> **Genel Dizin:** [`TODO.md`](../../TODO.md) | **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](../../.antigravity/rules.md) | **Önceki:** [`faz-15.md`](./faz-15.md)
+> **Genel Dizin:** [`TODO.md`](../../TODO.md) | **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](../../.antigravity/rules.md) | **Önceki:** [`faz-15.md`](./faz-15.md) | **Sonraki:** [`faz-17.md`](./faz-17.md)
 >
-> **Sohbet İzolasyon Kuralı:** Bu faz yalnızca kendi ayrı sohbet (chat) oturumunda çalıştırılır. Projenin 16 fazlık tam canlı yayın ve teslim finali bu oturumda tamamlanır.
+> **Sohbet İzolasyon Kuralı:** Bu faz yalnızca kendi ayrı sohbet (chat) oturumunda çalıştırılır. PWA ve canlı yayın altyapısı (`v2.0`) doğrulandıktan sonra yeni bir sohbette sosyal etki ve mahalle kültürü fazlarına (Faz 17 – Faz 20) geçilir.
 
 **Faz Hedefi:** Ekstra mobil mağaza kurulum maliyeti olmadan Pazarist web uygulamasını telefon ana ekranına kurulabilir **PWA (Progressive Web App)** hâline getirmek; kapsamlı erişilebilirlik/performans denetimi, veritabanı yedekleme otomasyonu ve üretim (production) canlı yayın yapılandırmasıyla projeyi eksiksiz teslim etmek.
 
@@ -34,7 +34,7 @@
 - [ ] Üretim ortamı yapılandırma şablonlarını hazırla: `.env.production.example`, çok işçili `Uvicorn 0.32.1` başlatma komutu ve HTTPS/güvenlik başlıklarını içeren ters vekil (Nginx/Caddy) örnek yapılandırması.
 - [ ] `MySQL 8.0 / MariaDB 10.4.32` için tarih damgalı veritabanı yedekleme ve geri yükleme betiğini (`scripts/backup_db.ps1` / `scripts/backup_db.sh`) hassas bilgileri yalnızca `.env`'den okuyacak şekilde oluştur.
 - [ ] Canlı sağlık ve sistem durumu kontrol listesini (`docs/CANLI_YAYIN_REHBERI.md`) ve son kullanıcı / esnaf kullanım kılavuzunu tamamla.
-- [ ] `TODO.md` ve `docs/roadmap/README.md` içindeki 16 fazlık ilerleme tablosunu tamamen güncelleyip tüm fazların tamamlandığını işaretle.
+- [ ] `TODO.md` ve `docs/roadmap/README.md` içindeki Faz 11–16 (`v2.0`) ilerleme tablosunu güncelleyip tamamlandığını işaretle.
 
 ## 4. 4 Temel İlke Final Doğrulaması ve Proje Kapanışı
 

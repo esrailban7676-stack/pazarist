@@ -2,7 +2,7 @@
 
 > **"Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci"**
 >
-> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`TODO.md` (16 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
+> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
 
 | Proje Bilgisi | Açıklama |
 | :--- | :--- |
@@ -10,7 +10,7 @@
 | **Platform Kapsamı** | Responsive Web/PWA Dijital Vitrin, Esnaf Yönetim & BI Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
 | **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
 | **Sabit Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
-| **Geliştirme Metodolojisi** | Token dostu, 16 bağımsız faza (`docs/roadmap/faz-1.md` – `faz-16.md`) bölünmüş, her fazın ayrı sohbet oturumunda yürütüldüğü test güdümlü geliştirme |
+| **Geliştirme Metodolojisi** | Token dostu, 20 bağımsız faza (`docs/roadmap/faz-1.md` – `faz-20.md`) bölünmüş, her fazın ayrı sohbet oturumunda yürütüldüğü test güdümlü geliştirme |
 
 ---
 
@@ -23,14 +23,15 @@
 
 ---
 
-## 16 Fazlı Modüler Yol Haritası
+## 20 Fazlı Modüler Yol Haritası
 
 Her faz ayrı bir dosyada tutulur ve token verimliliği için **ayrı bir sohbet (chat) oturumunda** yürütülür. Ayrıntılar için [`TODO.md`](./TODO.md) ve [`docs/roadmap/README.md`](./docs/roadmap/README.md) dosyalarına bakın:
 
 | Bölüm | Fazlar | Özet Kapsam |
 | :--- | :--- | :--- |
 | **Çekirdek Platform (`v1.0`)** | [`faz-1.md`](./docs/roadmap/faz-1.md) – [`faz-10.md`](./docs/roadmap/faz-10.md) | İskelet & MySQL/MariaDB şeması, JWT + RBAC, esnaf vitrin & doğrulama, katalog/stok/görsel, konum bazlı keşif & arama, Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi, sepet & Gel-Al/yerel teslimat, soru-cevap/yorum/bildirim, responsive ön yüz ve E2E/edge-case testleri |
-| **İleri Değer & Canlı Yayın (`v2.0`)** | [`faz-11.md`](./docs/roadmap/faz-11.md) – [`faz-16.md`](./docs/roadmap/faz-16.md) | QR kodlu fiziksel-dijital mağaza köprüsü & favori/stok takibi, arka raf fırsat paketleri & şeffaf 30 gün fiyat geçmişi, kişisel aylık bütçe & tasarruf raporu, esnaf BI analitiği & CSV/PDF raporlama, `audit_logs`/moderasyon/KVKK ve PWA + canlı yayın hazırlığı |
+| **İleri Değer & PWA (`v2.0`)** | [`faz-11.md`](./docs/roadmap/faz-11.md) – [`faz-16.md`](./docs/roadmap/faz-16.md) | QR kodlu fiziksel-dijital mağaza köprüsü & favori/stok takibi, arka raf fırsat paketleri & şeffaf 30 gün fiyat geçmişi, kişisel aylık bütçe & tasarruf raporu, esnaf BI analitiği & CSV/PDF raporlama, `audit_logs`/moderasyon/KVKK ve PWA + canlı yayın hazırlığı |
+| **Mahalle Kültürü & Sosyal Etki (`v3.0`)** | [`faz-17.md`](./docs/roadmap/faz-17.md) – [`faz-20.md`](./docs/roadmap/faz-20.md) | "Mahallede Var mı?" ters talep & teklif eşleştirme, "Önce Tamir Et" yerel usta rehberi & `CO₂`/yerel ekonomi etki kartı, "Askıda Mahalle" şeffaf sosyal dayanışma & topluluk koleksiyonları, "Ustanın Hikâyesi" zanaat kartları & Bilinçli Komşu profili |
 
 ---
 

@@ -1,15 +1,15 @@
-# Pazarist — 16 Fazlı Proje Yol Haritası ve Genel Dizin (`TODO.md`)
+# Pazarist — 20 Fazlı Proje Yol Haritası ve Genel Dizin (`TODO.md`)
 
 > **Proje Makalesi:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) | **Ana Yol Haritası & Sürümler:** [`docs/roadmap/README.md`](./docs/roadmap/README.md) | **AI Kuralları:** [`.cursor/rules/proje_kurallari.mdc`](./.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](./.antigravity/rules.md)
 
-**Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin geliştirme süreci, token (bağlam) verimliliği ve yüksek yazılım kalitesi için **16 bağımsız faz dosyasına** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & Canlı Yayın) bölünmüştür.
+**Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin geliştirme süreci, token (bağlam) verimliliği ve yüksek yazılım kalitesi için **20 bağımsız faz dosyasına** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & PWA + Faz 17–20 Mahalle Kültürü & Sosyal Etki) bölünmüştür.
 
 > **Token Dostu ve İzole Çalışma Kuralı:**
-> Her faz (`faz-1.md` – `faz-16.md`) **mutlaka ayrı bir sohbet (chat) oturumunda** çalıştırılır. Tek seferde birden fazla faz okunmaz veya başlatılmaz; yalnızca aktif faz dosyası yüklenir, tüm `[ ]` maddeleri `[x]` olarak doğrulanıp GitHub'a push edildikten sonra yeni bir sohbette bir sonraki faza geçilir.
+> Her faz (`faz-1.md` – `faz-20.md`) **mutlaka ayrı bir sohbet (chat) oturumunda** çalıştırılır. Tek seferde birden fazla faz okunmaz veya başlatılmaz; yalnızca aktif faz dosyası yüklenir, tüm `[ ]` maddeleri `[x]` olarak doğrulanıp GitHub'a push edildikten sonra yeni bir sohbette bir sonraki faza geçilir.
 
 ---
 
-## 16 Fazlı Geliştirme Dizini
+## 20 Fazlı Geliştirme Dizini
 
 ### Bölüm A — Çekirdek Platform (Faz 1 – Faz 10)
 
@@ -36,6 +36,15 @@
 | **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve Güvenli CSV/PDF Raporlama Modülü | [`docs/roadmap/faz-14.md`](./docs/roadmap/faz-14.md) | ⬜ Planlandı |
 | **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), İçerik Şikâyet/Moderasyon ve Veri Gizliliği (KVKK) | [`docs/roadmap/faz-15.md`](./docs/roadmap/faz-15.md) | ⬜ Planlandı |
 | **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`docs/roadmap/faz-16.md`](./docs/roadmap/faz-16.md) | ⬜ Planlandı |
+
+### Bölüm C — Fark Yaratan Mahalle Kültürü, Sürdürülebilirlik ve Sosyal Etki (Faz 17 – Faz 20)
+
+| Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
+| :--- | :--- | :--- | :--- |
+| **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`docs/roadmap/faz-17.md`](./docs/roadmap/faz-17.md) | ⬜ Planlandı |
+| **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`docs/roadmap/faz-18.md`](./docs/roadmap/faz-18.md) | ⬜ Planlandı |
+| **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`docs/roadmap/faz-19.md`](./docs/roadmap/faz-19.md) | ⬜ Planlandı |
+| **Faz 20** | "Ustanın Hikâyesi" Zanaat Kartları, Bilinçli Komşu Profili ve 20 Fazlık Tam Sistem Finali | [`docs/roadmap/faz-20.md`](./docs/roadmap/faz-20.md) | ⬜ Planlandı |
 
 ---
 

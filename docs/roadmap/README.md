@@ -23,7 +23,7 @@
 
 ---
 
-## 2. Token Dostu 16 Fazlı Yol Haritası
+## 2. Token Dostu 20 Fazlı Yol Haritası
 
 Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumunda** yürütülür:
 
@@ -45,6 +45,10 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 | **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve CSV/PDF Raporlama Modülü | [`faz-14.md`](./faz-14.md) | ⬜ Planlandı |
 | **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), Moderasyon ve Veri Gizliliği (KVKK) | [`faz-15.md`](./faz-15.md) | ⬜ Planlandı |
 | **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`faz-16.md`](./faz-16.md) | ⬜ Planlandı |
+| **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`faz-17.md`](./faz-17.md) | ⬜ Planlandı |
+| **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`faz-18.md`](./faz-18.md) | ⬜ Planlandı |
+| **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`faz-19.md`](./faz-19.md) | ⬜ Planlandı |
+| **Faz 20** | "Ustanın Hikâyesi" Zanaat Kartları, Bilinçli Komşu Profili ve 20 Fazlık Tam Sistem Finali | [`faz-20.md`](./faz-20.md) | ⬜ Planlandı |
 
 ---
 

@@ -8,7 +8,7 @@
 | **Platform Kapsamı** | Responsive Web Dijital Vitrin, Esnaf Yönetim & Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
 | **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
 | **Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
-| **Geliştirme Metodolojisi** | Token dostu, 16 bağımsız faza (`faz-1.md` – `faz-16.md`) bölünmüş aşamalı ve test güdümlü yazılım geliştirme |
+| **Geliştirme Metodolojisi** | Token dostu, 20 bağımsız faza (`faz-1.md` – `faz-20.md`) bölünmüş aşamalı ve test güdümlü yazılım geliştirme |
 
 ---
 
@@ -45,7 +45,7 @@ Büyük e-ticaret pazaryerlerinin algoritmik reklam baskısı, yüksek komisyon 
 
 ## 2. Çözüm Mimarisi
 
-**Pazarist**, yukarıdaki sorunları bütüncül, güvenli, yüksek performanslı ve modüler biçimde çözmek üzere **16 fazlı** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & Canlı Yayın) aşamalı bir mimari üzerine tasarlanmıştır. Sistem; modern standartlara uygun **Responsive Web/PWA Ön Yüzü**, **Python/FastAPI REST API Katmanı** ve **indekslenmiş ilişkisel SQL Veritabanı** olmak üzere üç ana katmandan oluşur.
+**Pazarist**, yukarıdaki sorunları bütüncül, güvenli, yüksek performanslı ve modüler biçimde çözmek üzere **20 fazlı** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & PWA + Faz 17–20 Mahalle Kültürü & Sosyal Etki) aşamalı bir mimari üzerine tasarlanmıştır. Sistem; modern standartlara uygun **Responsive Web/PWA Ön Yüzü**, **Python/FastAPI REST API Katmanı** ve **indekslenmiş ilişkisel SQL Veritabanı** olmak üzere üç ana katmandan oluşur.
 
 ```mermaid
 flowchart TB
@@ -129,6 +129,12 @@ flowchart TB
 - **Denetim Kayıtları, Moderasyon ve KVKK (Faz 15):** Kritik güvenlik olayları değiştirilemez `audit_logs` tablosuna işlenir; şikâyet/moderasyon akışı ve KVKK uyumlu veri dışa aktarma/hesap anonimleştirme sunulur.
 - **PWA ve Canlı Yayın Hazırlığı (Faz 16):** Web Manifest ve Service Worker ile uygulama telefon ana ekranına kurulabilir hâle gelir; veritabanı yedekleme betikleri ve üretim yapılandırmasıyla platform canlıya hazır teslim edilir.
 
+### 2.9. Fark Yaratan Mahalle Kültürü, Sürdürülebilirlik ve Sosyal Etki Modülleri (Faz 17 – Faz 20)
+- **"Mahallede Var mı?" Ters Talep ve Teklif Eşleştirme (Faz 17):** Müşteri aradığı niş veya arka rafta saklı ürünü ihtiyaç panosuna yazar; mahalledeki doğrulanmış esnaflar depolarındaki uygun ürünlerle fiyat ve Gel-Al süresi teklifi gönderir.
+- **"Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (Faz 18):** Akıllı Ürün Süzgeci yenisini almadan önce mahalledeki tamir ustalarını önerebilir; her Gel-Al siparişi, tamir ve 72 saatlik tasarruf kararı kullanıcının karbon/yerel ekonomi etki kartına yansır.
+- **"Askıda Mahalle" Sosyal Dayanışma ve Topluluk Koleksiyonları (Faz 19):** Köklü "askıda ürün" kültürü anonim tek kullanımlık teslim kodları ve suistimal korumalı sayaçlarla şeffaf dijital dayanışmaya dönüşür; mevsimlik mahalle seçkileriyle yerel keşif güçlenir.
+- **"Ustanın Hikâyesi" Zanaat Kartları ve Bilinçli Komşu Profili (Faz 20):** Esnafın emeğini ve arka raf ürünlerinin öyküsünü anlatan zanaat kartları ile harcamayı değil bilinçli/yerel davranışı ödüllendiren Bilinçli Komşu profili sunulur ve tüm 20 fazın nihai sistem doğrulaması tamamlanır.
+
 ---
 
 ## 3. Hedef Kitle
@@ -139,7 +145,7 @@ Pazarist, yerel ekonomi ekosistemindeki üç temel paydaş grubunun ihtiyaçlar�
 | :--- | :--- | :--- |
 | **1. Yerel Esnaflar ve Küçük İşletmeler (Birincil)** | Mahalle, çarşı ve pasaj esnafları; tuhafiye, kırtasiye, züccaciye, butik, hırdavat, aktar ve benzeri yerel işletmeler | Teknik uzmanlık ve yüksek maliyet olmadan kendine ait dijital vitrine sahip olmak; arka raflarda kalan ürünleri görünür kılmak; stok, sipariş, müşteri soruları ve temel satış analizlerini tek panelden kolayca yönetmek |
 | **2. Bilinçli Tüketiciler ve Mahalle Alıcıları (Birincil)** | Yerel esnafı desteklemek isteyen, bütçesini ve tüketim alışkanlıklarını kontrollü yöneten bireysel kullanıcılar | Kendi il/ilçe/mahallesindeki doğrulanmış esnafları ve gizli kalmış ürünleri kolayca keşfetmek; Akıllı Ürün Süzgeci ve 72 Saat Bekleme Listesi ile dürtüsel harcamadan kaçınarak doğru ürünü güvenle satın almak veya mağazadan teslim almak |
-| **3. Platform Yöneticileri ve Akademik Paydaşlar (İkincil)** | Sistem yöneticileri (Admin), proje danışmanı ve değerlendirme jürisi | Esnaf doğrulama ve içerik güvenliğini denetlemek; 16 fazlı geliştirme sürecinin güvenlik, performans, UX ve front-end tasarım kalitesi ölçütlerine (C basamağı rubrik kriterlerine) tam uyumunu doğrulamak |
+| **3. Platform Yöneticileri ve Akademik Paydaşlar (İkincil)** | Sistem yöneticileri (Admin), proje danışmanı ve değerlendirme jürisi | Esnaf doğrulama ve içerik güvenliğini denetlemek; 20 fazlı geliştirme sürecinin güvenlik, performans, UX ve front-end tasarım kalitesi ölçütlerine (C basamağı rubrik kriterlerine) tam uyumunu doğrulamak |
 
 ---
 
@@ -162,4 +168,4 @@ Pazarist, yerel ekonomi ekosistemindeki üç temel paydaş grubunun ihtiyaçlar�
 
 ### 4.4. Yazılım Mühendisliği ve Akademik Kazanımlar
 - **4 Temel İlkeye Tam Uyum:** Güvenlik (`.env`, JWT, RBAC, parametreli sorgular, Pydantic, XSS), Performans (INDEX, `SELECT *` yasağı, pagination, caching, debounce), UX (Türkçe hata mesajları, loading/toast/empty state) ve Front-End Tasarım Kalitesi (responsive tasarım, renk/tipografi sistemi, erişilebilir kontrast, modüler bileşenler) standartlarının eksiksiz uygulanması.
-- **Token Dostu, İzlenebilir 16 Fazlı Geliştirme Disiplini:** Her fazın ayrı bir yol haritası dosyasında (`docs/roadmap/faz-1.md` – `faz-16.md`) ve ayrı bir sohbet oturumunda, doğrulanabilir `[ ]` kontrol listeleri ve testlerle yürütülmesi.
+- **Token Dostu, İzlenebilir 20 Fazlı Geliştirme Disiplini:** Her fazın ayrı bir yol haritası dosyasında (`docs/roadmap/faz-1.md` – `faz-20.md`) ve ayrı bir sohbet oturumunda, doğrulanabilir `[ ]` kontrol listeleri ve testlerle yürütülmesi.

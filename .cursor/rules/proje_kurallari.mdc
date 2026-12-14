@@ -1,11 +1,11 @@
 ---
-description: Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu) için zorunlu teknoloji sürümleri, 16 fazlı token dostu çalışma disiplini ve 4 temel yazılım mühendisliği ilkesi.
+description: Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu) için zorunlu teknoloji sürümleri, 20 fazlı token dostu çalışma disiplini ve 4 temel yazılım mühendisliği ilkesi.
 alwaysApply: true
 ---
 
 # Pazarist — Zorunlu Proje Kuralları ve Geliştirme Disiplini
 
-Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin tüm 16 fazında (`faz-1.md` – `faz-16.md`) bağlayıcıdır. Üretilen her kod, veritabanı şeması, API uç noktası, test ve arayüz bileşeni aşağıdaki sabit teknoloji sürümlerine, token dostu faz kurallarına ve 4 temel ilkeye eksiksiz uymak zorundadır.
+Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin tüm 20 fazında (`faz-1.md` – `faz-20.md`) bağlayıcıdır. Üretilen her kod, veritabanı şeması, API uç noktası, test ve arayüz bileşeni aşağıdaki sabit teknoloji sürümlerine, token dostu faz kurallarına ve 4 temel ilkeye eksiksiz uymak zorundadır.
 
 ---
 
@@ -28,7 +28,7 @@ Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci P
 
 ## 2. Token Dostu Faz Yönetimi ve Sohbet İzolasyon Kuralı
 
-- **16 Ayrı Faz Dosyası:** Yol haritası bağlam penceresini korumak ve modüler ilerlemek için `docs/roadmap/` altında **16 ayrı dosyaya** (`faz-1.md`, `faz-2.md`, ..., `faz-16.md`) bölünmüştür. Genel dizin kök dizindeki `TODO.md` dosyasıdır.
+- **20 Ayrı Faz Dosyası:** Yol haritası bağlam penceresini korumak ve modüler ilerlemek için `docs/roadmap/` altında **20 ayrı dosyaya** (`faz-1.md`, `faz-2.md`, ..., `faz-20.md`) bölünmüştür. Genel dizin kök dizindeki `TODO.md` dosyasıdır.
 - **Her Faz Ayrı Sohbet Oturumunda Çalıştırılır:** Her yeni faz mutlaka **ayrı bir sohbet (chat) oturumunda** başlatılır ve yürütülür. Tek bir sohbet içinde birden fazla faz arka arkaya çalıştırılmaz.
 - **Tek Aktif Faz Okuma Kuralı:** Geliştirme sırasında tüm faz dosyaları aynı anda okunup bağlama yüklenmez; yalnızca aktif çalışılan `docs/roadmap/faz-X.md` dosyası ve o faza doğrudan ilgili kaynak dosyalar okunur.
 - **Adım Adım İşaretleme ve Faz Kapanışı:** Aktif fazda tamamlanıp doğrulanan her görev vakit kaybetmeden `- [ ]` → `- [x]` olarak işaretlenir. Fazın tüm kabul kriterleri ve testleri geçip GitHub'a commit/push edilmeden bir sonraki faza geçilmez.
