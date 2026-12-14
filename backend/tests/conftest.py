@@ -21,10 +21,21 @@ os.environ["DB_USER"] = "test_user"
 os.environ["DB_PASSWORD"] = "test_pass"
 
 from app.core.config import get_settings
+from app.core.security import login_rate_limiter, revoked_token_cache
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import create_app
 import app.models  # noqa: F401
+
+
+@pytest.fixture(autouse=True)
+def reset_security_state() -> Generator[None, None, None]:
+    """Her test öncesi/sonrası bellek içi hız sınırlayıcı ve iptal önbelleğini sıfırlar."""
+    login_rate_limiter.reset()
+    revoked_token_cache.clear()
+    yield
+    login_rate_limiter.reset()
+    revoked_token_cache.clear()
 
 
 @pytest.fixture()

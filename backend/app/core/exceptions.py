@@ -63,6 +63,19 @@ def _translate_validation_error(err: dict[str, Any]) -> ErrorDetail:
     elif err_type == "literal_error":
         expected = ctx.get("expected", "")
         msg = f"'{field_name}' alanı için geçerli değerlerden biri seçilmelidir ({expected})."
+    elif err_type == "value_error":
+        raw_msg = str(err.get("msg", "")).strip()
+        if raw_msg.startswith("Value error, "):
+            raw_msg = raw_msg[len("Value error, "):].strip()
+        if "email" in raw_msg.lower() or "e-posta" in raw_msg.lower() or field_name == "email":
+            msg = (
+                raw_msg
+                if any(ch in raw_msg for ch in ("ğ", "ü", "ş", "ı", "ö", "ç", "İ", "Ğ", "Ş"))
+                or "e-posta" in raw_msg.lower()
+                else "Lütfen geçerli bir e-posta adresi girin."
+            )
+        else:
+            msg = raw_msg or f"'{field_name}' alanı geçersiz değer içeriyor."
     else:
         msg = f"'{field_name}' alanı geçersiz biçimde gönderildi."
 

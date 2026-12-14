@@ -16,7 +16,7 @@
 | Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
 | :--- | :--- | :--- | :--- |
 | **Faz 1** | Proje İskeleti, Veritabanı Şeması, İndeksleme ve Güvenlik Altyapısı (`.env`, `.gitignore`, DB bağlantısı) | [`docs/roadmap/faz-1.md`](./docs/roadmap/faz-1.md) | ✅ Tamamlandı |
-| **Faz 2** | Kimlik Doğrulama (Kayıt/Giriş), JWT Oturum Yönetimi ve Rol Bazlı Yetkilendirme (`Esnaf` / `Müşteri` / `Admin`) | [`docs/roadmap/faz-2.md`](./docs/roadmap/faz-2.md) | ⬜ Planlandı |
+| **Faz 2** | Kimlik Doğrulama (Kayıt/Giriş), JWT Oturum Yönetimi ve Rol Bazlı Yetkilendirme (`Esnaf` / `Müşteri` / `Admin`) | [`docs/roadmap/faz-2.md`](./docs/roadmap/faz-2.md) | ✅ Tamamlandı |
 | **Faz 3** | Yerel Esnaf Profili, Mağaza Doğrulama ve Dijital Vitrin Yönetim API'leri | [`docs/roadmap/faz-3.md`](./docs/roadmap/faz-3.md) | ⬜ Planlandı |
 | **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`docs/roadmap/faz-4.md`](./docs/roadmap/faz-4.md) | ⬜ Planlandı |
 | **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`docs/roadmap/faz-5.md`](./docs/roadmap/faz-5.md) | ⬜ Planlandı |

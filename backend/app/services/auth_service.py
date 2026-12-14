@@ -1,0 +1,373 @@
+"""Kimlik doğrulama ve kullanıcı yönetimi iş mantığı servis katmanı."""
+
+from __future__ import annotations
+
+from fastapi import HTTPException, status
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, load_only
+
+from app.core.config import get_settings
+from app.core.security import (
+    InvalidTokenError,
+    TokenExpiredError,
+    TokenPayload,
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+    get_dummy_password_hash,
+    hash_password,
+    is_token_revoked,
+    login_rate_limiter,
+    password_needs_rehash,
+    revoke_token,
+    verify_password,
+)
+from app.models.user import User
+from app.schemas.auth import (
+    ChangePasswordRequest,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserPublicResponse,
+    UserRole,
+)
+from app.schemas.common import PaginationMeta, PaginationParams
+
+INVALID_CREDENTIALS_MSG = "E-posta adresi veya parola hatalı."
+
+
+def _user_public_load_options():
+    """Parola özetini çekmeden kullanıcı genel sütunlarını yükler (SELECT * yasağı)."""
+    return load_only(
+        User.id,
+        User.email,
+        User.full_name,
+        User.phone,
+        User.role,
+        User.is_active,
+        User.token_version,
+        User.created_at,
+        User.updated_at,
+    )
+
+
+def _user_auth_load_options():
+    """Kimlik doğrulama için gerekli kullanıcı sütunlarını açıkça yükler (SELECT * yasağı)."""
+    return load_only(
+        User.id,
+        User.email,
+        User.password_hash,
+        User.full_name,
+        User.phone,
+        User.role,
+        User.is_active,
+        User.token_version,
+        User.created_at,
+        User.updated_at,
+    )
+
+
+def _issue_token_response(user: User) -> TokenResponse:
+    settings = get_settings()
+    access_token, _access_jti, _access_exp = create_access_token(
+        user_id=user.id,
+        role=user.role,
+        token_version=user.token_version,
+    )
+    refresh_token, _refresh_jti, _refresh_exp = create_refresh_token(
+        user_id=user.id,
+        role=user.role,
+        token_version=user.token_version,
+    )
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        token_type="bearer",
+        expires_in=settings.access_token_expire_minutes * 60,
+        user=UserPublicResponse.model_validate(user),
+    )
+
+
+def register_user(db: Session, payload: RegisterRequest) -> UserPublicResponse:
+    """Yeni Müşteri veya Esnaf hesabı oluşturur; dış kayıtta Admin rolünü reddeder."""
+    if payload.role not in ("musteri", "esnaf"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Yönetici (admin) rolü dış kayıt ile alınamaz. Lütfen 'musteri' veya 'esnaf' seçin.",
+        )
+
+    normalized_email = payload.email.strip().lower()
+    existing_id = db.scalar(
+        select(User.id).where(User.email == normalized_email)
+    )
+    if existing_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Bu e-posta adresi ile kayıtlı bir hesap zaten bulunuyor. Giriş yapmayı deneyebilirsiniz.",
+        )
+
+    user = User(
+        email=normalized_email,
+        password_hash=hash_password(payload.password),
+        full_name=payload.full_name,
+        phone=payload.phone,
+        role=payload.role,
+        is_active=True,
+        token_version=1,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return UserPublicResponse.model_validate(user)
+
+
+def authenticate_user(
+    db: Session,
+    payload: LoginRequest,
+    *,
+    client_ip: str,
+) -> TokenResponse:
+    """Sabit zamanlı parola doğrulama, brute-force koruması ve aktiflik kontrolüyle giriş yapar."""
+    normalized_email = payload.email.strip().lower()
+    rate_key = f"{client_ip}:{normalized_email}"
+
+    retry_after = login_rate_limiter.get_retry_after(rate_key)
+    if retry_after > 0:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                f"Çok fazla hatalı giriş denemesi yaptınız. "
+                f"Lütfen yaklaşık {retry_after} saniye sonra tekrar deneyin."
+            ),
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    user = db.scalars(
+        select(User)
+        .options(_user_auth_load_options())
+        .where(User.email == normalized_email)
+    ).first()
+
+    if user is None:
+        # Zamanlama saldırısıyla hesap varlığını sızdırmamak için sahte Argon2id doğrulaması
+        verify_password(payload.password, get_dummy_password_hash())
+        login_rate_limiter.record_failure(rate_key)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=INVALID_CREDENTIALS_MSG,
+        )
+
+    if not verify_password(payload.password, user.password_hash):
+        login_rate_limiter.record_failure(rate_key)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=INVALID_CREDENTIALS_MSG,
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Hesabınız pasif durumdadır. Destek veya yönetici ile iletişime geçin.",
+        )
+
+    if password_needs_rehash(user.password_hash):
+        user.password_hash = hash_password(payload.password)
+        db.commit()
+        db.refresh(user)
+
+    login_rate_limiter.clear_failures(rate_key)
+    return _issue_token_response(user)
+
+
+def refresh_user_session(db: Session, refresh_token: str | None) -> TokenResponse:
+    """Geçerli Refresh Token ile token rotasyonu yaparak yeni oturum anahtarları üretir."""
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Oturum yenileme anahtarı bulunamadı. Lütfen yeniden giriş yapın.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        payload = decode_token(refresh_token, expected_type="refresh")
+    except TokenExpiredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Oturum yenileme süreniz doldu. Lütfen yeniden giriş yapın.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+    except InvalidTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Geçersiz oturum yenileme anahtarı. Lütfen yeniden giriş yapın.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+    if is_token_revoked(db, payload.jti):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Bu oturum yenileme anahtarı daha önce kullanılmış veya iptal edilmiş. Lütfen yeniden giriş yapın.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = db.scalars(
+        select(User)
+        .options(_user_public_load_options())
+        .where(User.id == payload.user_id)
+    ).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Oturumla ilişkili kullanıcı bulunamadı. Lütfen yeniden giriş yapın.",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Hesabınız pasif durumdadır. Oturum yenilenemez.",
+        )
+
+    if payload.token_version != user.token_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Oturumunuz güvenlik nedeniyle geçersiz kılınmış. Lütfen yeniden giriş yapın.",
+        )
+
+    # Refresh token rotasyonu: eski yenileme anahtarını iptal et
+    revoke_token(db, payload=payload, reason="refresh_rotation")
+    db.commit()
+
+    return _issue_token_response(user)
+
+
+def logout_user(
+    db: Session,
+    *,
+    access_payload: TokenPayload,
+    refresh_token: str | None = None,
+) -> None:
+    """Mevcut Access Token'ı ve (varsa) Refresh Token'ı iptal eder."""
+    revoke_token(db, payload=access_payload, reason="logout")
+
+    if refresh_token:
+        try:
+            refresh_payload = decode_token(refresh_token, expected_type="refresh")
+        except (TokenExpiredError, InvalidTokenError):
+            refresh_payload = None
+        if refresh_payload is not None and refresh_payload.user_id == access_payload.user_id:
+            revoke_token(db, payload=refresh_payload, reason="logout")
+
+    db.commit()
+
+
+def change_user_password(
+    db: Session,
+    *,
+    current_user_id: int,
+    access_payload: TokenPayload,
+    payload: ChangePasswordRequest,
+) -> None:
+    """Mevcut parolayı doğrular, yeni Argon2id parolayı kaydeder ve tüm oturumları geçersiz kılar."""
+    user = db.scalars(
+        select(User)
+        .options(_user_auth_load_options())
+        .where(User.id == current_user_id)
+    ).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Kullanıcı hesabı bulunamadı.",
+        )
+
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Mevcut parolanız hatalı. Lütfen kontrol edip tekrar deneyin.",
+        )
+
+    user.password_hash = hash_password(payload.new_password)
+    user.token_version += 1
+    revoke_token(db, payload=access_payload, reason="password_change")
+    db.commit()
+
+
+def list_users_for_admin(
+    db: Session,
+    *,
+    pagination: PaginationParams,
+    role: UserRole | None = None,
+    is_active: bool | None = None,
+    search: str | None = None,
+) -> tuple[list[UserPublicResponse], PaginationMeta]:
+    """Admin için sayfalanmış ve filtrelenebilir kullanıcı listesi döndürür."""
+    filters = []
+    if role is not None:
+        filters.append(User.role == role)
+    if is_active is not None:
+        filters.append(User.is_active == is_active)
+    if search:
+        pattern = f"%{search.strip()}%"
+        filters.append(
+            or_(
+                User.email.ilike(pattern),
+                User.full_name.ilike(pattern),
+            )
+        )
+
+    count_stmt = select(func.count(User.id))
+    if filters:
+        count_stmt = count_stmt.where(*filters)
+    total_items = int(db.scalar(count_stmt) or 0)
+
+    items_stmt = (
+        select(User)
+        .options(_user_public_load_options())
+        .order_by(User.created_at.desc(), User.id.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+    )
+    if filters:
+        items_stmt = items_stmt.where(*filters)
+
+    users = db.scalars(items_stmt).all()
+    meta = PaginationMeta.from_query(
+        page=pagination.page,
+        limit=pagination.limit,
+        total_items=total_items,
+    )
+    return [UserPublicResponse.model_validate(u) for u in users], meta
+
+
+def update_user_active_status(
+    db: Session,
+    *,
+    target_user_id: int,
+    admin_user_id: int,
+    is_active: bool,
+) -> UserPublicResponse:
+    """Admin tarafından bir kullanıcının aktif/pasif durumunu günceller."""
+    if target_user_id == admin_user_id and not is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Kendi yönetici hesabınızı pasif duruma alamazsınız.",
+        )
+
+    user = db.scalars(
+        select(User)
+        .options(_user_public_load_options())
+        .where(User.id == target_user_id)
+    ).first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Belirtilen kullanıcı bulunamadı.",
+        )
+
+    user.is_active = is_active
+    if not is_active:
+        # Pasife alınan hesabın mevcut tüm oturumlarını anında geçersiz kıl
+        user.token_version += 1
+
+    db.commit()
+    db.refresh(user)
+    return UserPublicResponse.model_validate(user)

@@ -6,10 +6,11 @@ from app.models.engagement import Notification, Question, Review
 from app.models.location import Location
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
 from app.models.store import Store
-from app.models.user import User
+from app.models.user import RevokedToken, User
 
 __all__ = [
     "User",
+    "RevokedToken",
     "Location",
     "Store",
     "Category",

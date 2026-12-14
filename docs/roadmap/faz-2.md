@@ -19,30 +19,30 @@
 
 ## 1. Parola Güvenliği ve JWT Servis Katmanı
 
-- [ ] `backend/app/core/security.py` içinde `argon2-cffi 23.1.0` ile `hash_password` ve `verify_password` yardımcılarını yaz; parola karmaşıklık kuralını (en az 8 karakter, harf + rakam) uygula.
-- [ ] `PyJWT 2.10.1` ile kısa ömürlü `Access Token` (15–30 dk) ve uzun ömürlü `Refresh Token` (7 gün, `jti` benzersiz kimlikli) üretim/doğrulama fonksiyonlarını yaz; gizli anahtarları yalnızca `.env` üzerinden oku.
-- [ ] Token iptali (logout / şifre değişikliği) için `revoked_tokens` tablosu (veya TTL önbellekli iptal kontrolü) ile süresi dolmuş/iptal edilmiş token'ları reddeden mekanizmayı ekle.
-- [ ] Hatalı giriş denemelerine karşı temel hız sınırlama (brute-force koruması) ve hesap pasiflik (`is_active`) kontrolü uygula.
+- [x] `backend/app/core/security.py` içinde `argon2-cffi 23.1.0` ile `hash_password` ve `verify_password` yardımcılarını yaz; parola karmaşıklık kuralını (en az 8 karakter, harf + rakam) uygula.
+- [x] `PyJWT 2.10.1` ile kısa ömürlü `Access Token` (15–30 dk) ve uzun ömürlü `Refresh Token` (7 gün, `jti` benzersiz kimlikli) üretim/doğrulama fonksiyonlarını yaz; gizli anahtarları yalnızca `.env` üzerinden oku.
+- [x] Token iptali (logout / şifre değişikliği) için `revoked_tokens` tablosu (veya TTL önbellekli iptal kontrolü) ile süresi dolmuş/iptal edilmiş token'ları reddeden mekanizmayı ekle.
+- [x] Hatalı giriş denemelerine karşı temel hız sınırlama (brute-force koruması) ve hesap pasiflik (`is_active`) kontrolü uygula.
 
 ## 2. Kimlik Doğrulama Uç Noktaları (`/api/v1/auth`)
 
-- [ ] `Pydantic 2.10.3` (`extra="forbid"`) ile `RegisterRequest`, `LoginRequest`, `TokenResponse`, `UserPublicResponse` ve `ChangePasswordRequest` şemalarını tanımla.
-- [ ] `POST /api/v1/auth/register` uç noktasını yaz: e-posta normalizasyonu, benzersizlik kontrolü, `Müşteri` veya `Esnaf` rol seçimi (`Admin` rolü dış kayıtla alınamaz!) ve güvenli parola kaydı.
-- [ ] `POST /api/v1/auth/login` uç noktasını yaz: sabit zamanlı parola doğrulama, e-posta/şifre hatasında hesap sızdırmayan genel Türkçe hata mesajı (*"E-posta adresi veya parola hatalı."*), Access Token döndürme ve Refresh Token'ı `HttpOnly` + `SameSite=Lax` çerezinde (veya güvenli payload'da) sunma.
-- [ ] `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` ve `PATCH /api/v1/auth/password` uç noktalarını tamamla.
+- [x] `Pydantic 2.10.3` (`extra="forbid"`) ile `RegisterRequest`, `LoginRequest`, `TokenResponse`, `UserPublicResponse` ve `ChangePasswordRequest` şemalarını tanımla.
+- [x] `POST /api/v1/auth/register` uç noktasını yaz: e-posta normalizasyonu, benzersizlik kontrolü, `Müşteri` veya `Esnaf` rol seçimi (`Admin` rolü dış kayıtla alınamaz!) ve güvenli parola kaydı.
+- [x] `POST /api/v1/auth/login` uç noktasını yaz: sabit zamanlı parola doğrulama, e-posta/şifre hatasında hesap sızdırmayan genel Türkçe hata mesajı (*"E-posta adresi veya parola hatalı."*), Access Token döndürme ve Refresh Token'ı `HttpOnly` + `SameSite=Lax` çerezinde (veya güvenli payload'da) sunma.
+- [x] `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` ve `PATCH /api/v1/auth/password` uç noktalarını tamamla.
 
 ## 3. Rol Bazlı Yetkilendirme (RBAC: Esnaf / Müşteri / Admin)
 
-- [ ] `backend/app/core/dependencies.py` içinde `get_current_user` bağımlılığını yaz (`SELECT *` yerine yalnızca gerekli kullanıcı sütunlarını `load_only` / açık kolon seçimiyle çek).
-- [ ] `require_roles("esnaf")`, `require_roles("musteri")`, `require_roles("admin")` ve çoklu rol kabul eden `require_roles("esnaf", "admin")` FastAPI `Depends` yardımcılarını geliştir.
-- [ ] Kaynak sahipliği doğrulama (`verify_ownership`) yardımcı desenini oluştur; bir esnafın başka esnafın verisine erişmesini (IDOR) engelleyen standart `403 Forbidden` Türkçe hata yanıtını tanımla.
-- [ ] Admin tarafından kullanıcı listeleme (`GET /api/v1/admin/users`, zorunlu sayfalama) ve hesap aktif/pasif yapma (`PATCH /api/v1/admin/users/{id}/status`) uç noktalarını ekle.
+- [x] `backend/app/core/dependencies.py` içinde `get_current_user` bağımlılığını yaz (`SELECT *` yerine yalnızca gerekli kullanıcı sütunlarını `load_only` / açık kolon seçimiyle çek).
+- [x] `require_roles("esnaf")`, `require_roles("musteri")`, `require_roles("admin")` ve çoklu rol kabul eden `require_roles("esnaf", "admin")` FastAPI `Depends` yardımcılarını geliştir.
+- [x] Kaynak sahipliği doğrulama (`verify_ownership`) yardımcı desenini oluştur; bir esnafın başka esnafın verisine erişmesini (IDOR) engelleyen standart `403 Forbidden` Türkçe hata yanıtını tanımla.
+- [x] Admin tarafından kullanıcı listeleme (`GET /api/v1/admin/users`, zorunlu sayfalama) ve hesap aktif/pasif yapma (`PATCH /api/v1/admin/users/{id}/status`) uç noktalarını ekle.
 
 ## 4. 4 Temel İlke Doğrulaması ve Faz 2 Kapanışı
 
-- [ ] **(i) Güvenlik:** Parolalar `Argon2id` ile hash'leniyor; JWT gizli anahtarı `.env`'den okunuyor; dışarıdan `admin` kaydı kapalı; tüm sorgular parametreli `SQLAlchemy 2.0.36`; tüm istekler `Pydantic 2.10.3` ile doğrulanıyor.
-- [ ] **(ii) Performans ve Hız:** `users.email` unique `INDEX` üzerinden hızlı sorgulama yapılıyor; `SELECT *` yerine yalnızca gerekli kolonlar çekiliyor; admin kullanıcı listesinde zorunlu `pagination` uygulanıyor.
-- [ ] **(iii) Kullanıcı Deneyimi (UX):** Eksik parola, geçersiz e-posta, süresi dolmuş oturum ve yetkisiz erişim durumlarında yönlendirici Türkçe hata mesajları dönüyor.
-- [ ] **(iv) Front-End Tasarım Kalitesi:** Front-end oturum yönetimi için temiz JSON sözleşmesi ve `frontend/js/api/auth.js` istemci yardımcısının iskeleti hazırlandı (XSS riskli `localStorage` ham HTML basımı yok).
-- [ ] `pytest 8.3.4` + `httpx 0.28.1` ile kayıt, giriş, token yenileme, çıkış sonrası token reddi, rol ihlali (`403`) ve geçersiz token (`401`) testlerini yazıp geçir.
-- [ ] Tamamlanan maddeleri `[x]` işaretle ve `feat(auth): implement jwt authentication and rbac for esnaf, musteri, admin` mesajıyla GitHub'a commit/push yap.
+- [x] **(i) Güvenlik:** Parolalar `Argon2id` ile hash'leniyor; JWT gizli anahtarı `.env`'den okunuyor; dışarıdan `admin` kaydı kapalı; tüm sorgular parametreli `SQLAlchemy 2.0.36`; tüm istekler `Pydantic 2.10.3` ile doğrulanıyor.
+- [x] **(ii) Performans ve Hız:** `users.email` unique `INDEX` üzerinden hızlı sorgulama yapılıyor; `SELECT *` yerine yalnızca gerekli kolonlar çekiliyor; admin kullanıcı listesinde zorunlu `pagination` uygulanıyor.
+- [x] **(iii) Kullanıcı Deneyimi (UX):** Eksik parola, geçersiz e-posta, süresi dolmuş oturum ve yetkisiz erişim durumlarında yönlendirici Türkçe hata mesajları dönüyor.
+- [x] **(iv) Front-End Tasarım Kalitesi:** Front-end oturum yönetimi için temiz JSON sözleşmesi ve `frontend/js/api/auth.js` istemci yardımcısının iskeleti hazırlandı (XSS riskli `localStorage` ham HTML basımı yok).
+- [x] `pytest 8.3.4` + `httpx 0.28.1` ile kayıt, giriş, token yenileme, çıkış sonrası token reddi, rol ihlali (`403`) ve geçersiz token (`401`) testlerini yazıp geçir.
+- [x] Tamamlanan maddeleri `[x]` işaretle ve `feat(auth): implement jwt authentication and rbac for esnaf, musteri, admin` mesajıyla GitHub'a commit/push yap.
