@@ -1,15 +1,17 @@
-# Pazarist — 10 Fazlı Proje Yol Haritası ve Genel Dizin (`TODO.md`)
+# Pazarist — 16 Fazlı Proje Yol Haritası ve Genel Dizin (`TODO.md`)
 
 > **Proje Makalesi:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) | **Ana Yol Haritası & Sürümler:** [`docs/roadmap/README.md`](./docs/roadmap/README.md) | **AI Kuralları:** [`.cursor/rules/proje_kurallari.mdc`](./.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](./.antigravity/rules.md)
 
-**Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin geliştirme süreci, token (bağlam) verimliliği ve yüksek yazılım kalitesi için **10 bağımsız faz dosyasına** bölünmüştür.
+**Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin geliştirme süreci, token (bağlam) verimliliği ve yüksek yazılım kalitesi için **16 bağımsız faz dosyasına** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & Canlı Yayın) bölünmüştür.
 
 > **Token Dostu ve İzole Çalışma Kuralı:**
-> Her faz (`faz-1.md` – `faz-10.md`) **mutlaka ayrı bir sohbet (chat) oturumunda** çalıştırılır. Tek seferde birden fazla faz okunmaz veya başlatılmaz; yalnızca aktif faz dosyası yüklenir, tüm `[ ]` maddeleri `[x]` olarak doğrulanıp GitHub'a push edildikten sonra yeni bir sohbette bir sonraki faza geçilir.
+> Her faz (`faz-1.md` – `faz-16.md`) **mutlaka ayrı bir sohbet (chat) oturumunda** çalıştırılır. Tek seferde birden fazla faz okunmaz veya başlatılmaz; yalnızca aktif faz dosyası yüklenir, tüm `[ ]` maddeleri `[x]` olarak doğrulanıp GitHub'a push edildikten sonra yeni bir sohbette bir sonraki faza geçilir.
 
 ---
 
-## 10 Fazlı Geliştirme Dizini
+## 16 Fazlı Geliştirme Dizini
+
+### Bölüm A — Çekirdek Platform (Faz 1 – Faz 10)
 
 | Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
 | :--- | :--- | :--- | :--- |
@@ -23,6 +25,17 @@
 | **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`docs/roadmap/faz-8.md`](./docs/roadmap/faz-8.md) | ⬜ Planlandı |
 | **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`docs/roadmap/faz-9.md`](./docs/roadmap/faz-9.md) | ⬜ Planlandı |
 | **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`docs/roadmap/faz-10.md`](./docs/roadmap/faz-10.md) | ⬜ Planlandı |
+
+### Bölüm B — İleri Değer, İş Zekâsı, Güvenlik ve Canlı Yayın (Faz 11 – Faz 16)
+
+| Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
+| :--- | :--- | :--- | :--- |
+| **Faz 11** | QR Kodlu Fiziksel-Dijital Mağaza Köprüsü, Favori Mağazalar ve Arka Raf Fırsat Takibi (Stok/Fiyat Uyarıları) | [`docs/roadmap/faz-11.md`](./docs/roadmap/faz-11.md) | ⬜ Planlandı |
+| **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Son 30 Gün Şeffaf Fiyat Geçmişi (Sahte İndirim Koruması) | [`docs/roadmap/faz-12.md`](./docs/roadmap/faz-12.md) | ⬜ Planlandı |
+| **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`docs/roadmap/faz-13.md`](./docs/roadmap/faz-13.md) | ⬜ Planlandı |
+| **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve Güvenli CSV/PDF Raporlama Modülü | [`docs/roadmap/faz-14.md`](./docs/roadmap/faz-14.md) | ⬜ Planlandı |
+| **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), İçerik Şikâyet/Moderasyon ve Veri Gizliliği (KVKK) | [`docs/roadmap/faz-15.md`](./docs/roadmap/faz-15.md) | ⬜ Planlandı |
+| **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`docs/roadmap/faz-16.md`](./docs/roadmap/faz-16.md) | ⬜ Planlandı |
 
 ---
 

@@ -4,7 +4,7 @@ trigger: always_on
 
 # Pazarist — Zorunlu Proje Kuralları ve Geliştirme Disiplini
 
-Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin tüm 10 fazında (`docs/roadmap/faz-1.md` – `docs/roadmap/faz-10.md`) bağlayıcıdır. Bu dosya `.cursor/rules/proje_kurallari.mdc` ve `.antigravity/rules.md` ile birebir senkronizedir.
+Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin tüm 16 fazında (`docs/roadmap/faz-1.md` – `docs/roadmap/faz-16.md`) bağlayıcıdır. Bu dosya `.cursor/rules/proje_kurallari.mdc` ve `.antigravity/rules.md` ile birebir senkronizedir.
 
 ---
 
@@ -19,7 +19,7 @@ Bu kurallar **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci P
 
 ## 2. Token Dostu Faz Yönetimi ve Sohbet İzolasyon Kuralı
 
-- **10 Ayrı Faz Dosyası:** Yol haritası `docs/roadmap/faz-1.md` – `docs/roadmap/faz-10.md` olarak 10 ayrı dosyaya bölünmüştür; genel dizin `TODO.md` dosyasıdır.
+- **16 Ayrı Faz Dosyası:** Yol haritası `docs/roadmap/faz-1.md` – `docs/roadmap/faz-16.md` olarak 16 ayrı dosyaya bölünmüştür; genel dizin `TODO.md` dosyasıdır.
 - **Her Faz Ayrı Sohbet Oturumunda Çalıştırılır:** Her faz mutlaka ayrı bir sohbet (chat) oturumunda yürütülür; kullanıcı yeni bir sohbet açıp ilgili fazı başlatmadan bir sonraki faza geçilmez.
 - **Tek Aktif Faz Okuma Kuralı:** Tek seferde tüm faz dosyalarını okuma; yalnızca üzerinde çalışılan aktif `docs/roadmap/faz-X.md` dosyasını ve doğrudan ilgili kaynak dosyaları oku.
 - **Adım Adım TODO İşaretleme ve GitHub Disiplini:** Tamamlanıp doğrulanan her madde vakit kaybetmeden `- [ ]` → `- [x]` işaretlenir; `.env` dışlaması doğrulanarak Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) ile GitHub'a commit/push yapılır.

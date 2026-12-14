@@ -23,7 +23,7 @@
 
 ---
 
-## 2. Token Dostu 10 Fazlı Yol Haritası
+## 2. Token Dostu 16 Fazlı Yol Haritası
 
 Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumunda** yürütülür:
 
@@ -39,6 +39,12 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 | **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`faz-8.md`](./faz-8.md) | ⬜ Planlandı |
 | **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`faz-9.md`](./faz-9.md) | ⬜ Planlandı |
 | **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`faz-10.md`](./faz-10.md) | ⬜ Planlandı |
+| **Faz 11** | QR Kodlu Fiziksel-Dijital Mağaza Köprüsü, Favori Mağazalar ve Arka Raf Fırsat Takibi | [`faz-11.md`](./faz-11.md) | ⬜ Planlandı |
+| **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Şeffaf Fiyat Geçmişi | [`faz-12.md`](./faz-12.md) | ⬜ Planlandı |
+| **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`faz-13.md`](./faz-13.md) | ⬜ Planlandı |
+| **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve CSV/PDF Raporlama Modülü | [`faz-14.md`](./faz-14.md) | ⬜ Planlandı |
+| **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), Moderasyon ve Veri Gizliliği (KVKK) | [`faz-15.md`](./faz-15.md) | ⬜ Planlandı |
+| **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`faz-16.md`](./faz-16.md) | ⬜ Planlandı |
 
 ---
 

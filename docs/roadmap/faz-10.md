@@ -1,8 +1,8 @@
 # Faz 10 — Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali
 
-> **Genel Dizin:** [`TODO.md`](../../TODO.md) | **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](../../.antigravity/rules.md) | **Önceki:** [`faz-9.md`](./faz-9.md)
+> **Genel Dizin:** [`TODO.md`](../../TODO.md) | **Ana Yol Haritası:** [`README.md`](./README.md) | **Kurallar:** [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](../../.antigravity/rules.md) | **Önceki:** [`faz-9.md`](./faz-9.md) | **Sonraki:** [`faz-11.md`](./faz-11.md)
 >
-> **Sohbet İzolasyon Kuralı:** Bu faz yalnızca kendi ayrı sohbet (chat) oturumunda çalıştırılır. Projenin son kabul, test, performans ve teslim dokümantasyonu bu oturumda tamamlanır.
+> **Sohbet İzolasyon Kuralı:** Bu faz yalnızca kendi ayrı sohbet (chat) oturumunda çalıştırılır. Çekirdek platformun (Faz 1 – Faz 10 / v1.0) uçtan uca test, performans ve dokümantasyon kapanışı bu oturumda tamamlandıktan sonra yeni bir sohbette ileri genişleme fazlarına (Faz 11 – Faz 16) geçilir.
 
 **Faz Hedefi:** Pazarist platformunun tüm 9 faz boyunca geliştirilen modüllerini uçtan uca fonksiyonel testlerle, uç durum (edge-case) ve güvenlik senaryolarıyla doğrulamak; veritabanı/API/ön yüz performansını optimize etmek ve teslim kalitesinde final dokümantasyonunu tamamlamak.
 
@@ -43,6 +43,6 @@
 
 - [ ] Kurulum ve çalıştırma rehberini (`README.md` / `docs/KURULUM.md`) adım adım güncelleyip temiz ortamda sıfırdan kurulumu test et (`.env.example` → `.env`, migration, seed, backend başlatma, frontend açma, `pytest`).
 - [ ] API dokümantasyonunu (FastAPI `/docs` OpenAPI açıklamaları ve örnek istek/yanıtlar) gözden geçir.
-- [ ] `TODO.md` ve `docs/roadmap/README.md` içindeki 10 faz durum tablosunu tamamen güncelleyip tüm fazların tamamlandığını işaretle.
+- [ ] `TODO.md` ve `docs/roadmap/README.md` içindeki Faz 1–10 çekirdek sürüm (v1.0) durum tablosunu güncelleyip tamamlandığını işaretle.
 - [ ] **(i) Güvenlik**, **(ii) Performans ve Hız**, **(iii) Kullanıcı Deneyimi (UX)** ve **(iv) Front-End Tasarım Kalitesi** final kontrol maddelerini eksiksiz onayla.
 - [ ] Tüm `[ ]` maddelerini `[x]` olarak işaretle ve `chore(release): complete e2e tests, edge-case validation, optimization and final docs` mesajıyla GitHub'a commit/push yap.

@@ -8,7 +8,7 @@
 | **Platform Kapsamı** | Responsive Web Dijital Vitrin, Esnaf Yönetim & Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
 | **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
 | **Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
-| **Geliştirme Metodolojisi** | Token dostu, 10 bağımsız faza (`faz-1.md` – `faz-10.md`) bölünmüş aşamalı ve test güdümlü yazılım geliştirme |
+| **Geliştirme Metodolojisi** | Token dostu, 16 bağımsız faza (`faz-1.md` – `faz-16.md`) bölünmüş aşamalı ve test güdümlü yazılım geliştirme |
 
 ---
 
@@ -45,7 +45,7 @@ Büyük e-ticaret pazaryerlerinin algoritmik reklam baskısı, yüksek komisyon 
 
 ## 2. Çözüm Mimarisi
 
-**Pazarist**, yukarıdaki sorunları bütüncül, güvenli, yüksek performanslı ve modüler biçimde çözmek üzere **10 fazlı** aşamalı bir mimari üzerine tasarlanmıştır. Sistem; modern standartlara uygun **Responsive Web Ön Yüzü**, **Python/FastAPI REST API Katmanı** ve **indekslenmiş ilişkisel SQL Veritabanı** olmak üzere üç ana katmandan oluşur.
+**Pazarist**, yukarıdaki sorunları bütüncül, güvenli, yüksek performanslı ve modüler biçimde çözmek üzere **16 fazlı** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & Canlı Yayın) aşamalı bir mimari üzerine tasarlanmıştır. Sistem; modern standartlara uygun **Responsive Web/PWA Ön Yüzü**, **Python/FastAPI REST API Katmanı** ve **indekslenmiş ilişkisel SQL Veritabanı** olmak üzere üç ana katmandan oluşur.
 
 ```mermaid
 flowchart TB
@@ -117,9 +117,17 @@ flowchart TB
 - Yeni sipariş, kritik stok uyarısı, gelen soru, 72 saat bekleme süresi dolumu ve mağaza doğrulama olayları için bildirim merkezi çalışır.
 - Esnaf yönetim panelinde özet **Analitik Dashboard** (en çok görüntülenen ürünler, arka raf dönüşüm oranı, sipariş özeti, kritik stok uyarıları ve ortalama mağaza puanı) sunulur.
 
-### 2.7. Kalite Güvencesi, Performans Optimizasyonu ve Test Finali (Faz 10)
+### 2.7. Kalite Güvencesi, Performans Optimizasyonu ve Çekirdek Sürüm Finali (Faz 10)
 - `pytest` ve `httpx` ile uçtan uca fonksiyonel testler, güvenlik/yetkilendirme sınır testleri, stok çakışması ve 72 saat bekleme listesi zaman aşımı gibi uç durum (edge-case) doğrulamaları tamamlanır.
-- SQL sorgu planları (`EXPLAIN`), indeks verimliliği, sayfalama, cache isabet oranı, XSS/CSRF/SQLi güvenliği ve responsive erişilebilirlik (WCAG 2.1 AA) denetimleri yapılarak proje canlıya hazır hâle getirilir.
+- SQL sorgu planları (`EXPLAIN`), indeks verimliliği, sayfalama, cache isabet oranı, XSS/CSRF/SQLi güvenliği ve responsive erişilebilirlik (WCAG 2.1 AA) denetimleri yapılarak çekirdek sürüm (`v1.0`) stabilize edilir.
+
+### 2.8. İleri Değer, İş Zekâsı, Güvenlik ve PWA Canlı Yayın Modülleri (Faz 11 – Faz 16)
+- **QR Fiziksel-Dijital Köprü & Takip (Faz 11):** Esnaf vitrinine asılabilen QR kod afişleriyle müşteriler anında dijital mağaza ve arka raf ürünlerine erişir; favori mağaza/ürün takibi ile fiyat düşüşü ve tekrar stok bildirimleri alır.
+- **Arka Raf Fırsat Paketleri & Şeffaf Fiyat Geçmişi (Faz 12):** Esnaf atıl stoklarını paketler ve mahalle sadakat kuponlarıyla eritirken, son 30 günün fiyat geçmişi kaydı sahte indirimleri engeller.
+- **Kişisel Bütçe Limiti & Tasarruf Raporu (Faz 13):** Bilinçli tüketiciler aylık harcama sınırı koyar, sepet aşım uyarısı alır ve 72 Saat Bekleme Listesi'yle korudukları bütçeyi aylık raporlarla izler.
+- **Esnaf İş Zekâsı (BI) & CSV/PDF Raporlama (Faz 14):** Arka raf dönüşüm oranı, çok görüntülenip satılmayan ürün analizleri, stok devir hızı ve muhasebe uyumlu güvenli CSV/PDF raporlar üretilir.
+- **Denetim Kayıtları, Moderasyon ve KVKK (Faz 15):** Kritik güvenlik olayları değiştirilemez `audit_logs` tablosuna işlenir; şikâyet/moderasyon akışı ve KVKK uyumlu veri dışa aktarma/hesap anonimleştirme sunulur.
+- **PWA ve Canlı Yayın Hazırlığı (Faz 16):** Web Manifest ve Service Worker ile uygulama telefon ana ekranına kurulabilir hâle gelir; veritabanı yedekleme betikleri ve üretim yapılandırmasıyla platform canlıya hazır teslim edilir.
 
 ---
 
@@ -154,4 +162,4 @@ Pazarist, yerel ekonomi ekosistemindeki üç temel paydaş grubunun ihtiyaçlar�
 
 ### 4.4. Yazılım Mühendisliği ve Akademik Kazanımlar
 - **4 Temel İlkeye Tam Uyum:** Güvenlik (`.env`, JWT, RBAC, parametreli sorgular, Pydantic, XSS), Performans (INDEX, `SELECT *` yasağı, pagination, caching, debounce), UX (Türkçe hata mesajları, loading/toast/empty state) ve Front-End Tasarım Kalitesi (responsive tasarım, renk/tipografi sistemi, erişilebilir kontrast, modüler bileşenler) standartlarının eksiksiz uygulanması.
-- **Token Dostu, İzlenebilir 10 Fazlı Geliştirme Disiplini:** Her fazın ayrı bir yol haritası dosyasında (`docs/roadmap/faz-1.md` – `faz-10.md`) ve ayrı bir sohbet oturumunda, doğrulanabilir `[ ]` kontrol listeleri ve testlerle yürütülmesi.
+- **Token Dostu, İzlenebilir 16 Fazlı Geliştirme Disiplini:** Her fazın ayrı bir yol haritası dosyasında (`docs/roadmap/faz-1.md` – `faz-16.md`) ve ayrı bir sohbet oturumunda, doğrulanabilir `[ ]` kontrol listeleri ve testlerle yürütülmesi.
