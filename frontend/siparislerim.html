@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Siparişlerim — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Siparişlerim ve Gel-Al Kodlarım</h1>
+          <p class="section-subtitle">
+            Yerel esnaflardan verdiğiniz siparişlerin durumunu ve teslimat kodlarını takip edin.
+          </p>
+        </div>
+        <div class="form-group" style="min-width: 220px">
+          <label class="sr-only" for="orders-status-filter">Sipariş durumu filtresi</label>
+          <select id="orders-status-filter" class="select">
+            <option value="">Tüm Siparişler</option>
+            <option value="beklemede">Onay Bekleyenler</option>
+            <option value="onaylandi">Onaylananlar</option>
+            <option value="hazirlaniyor">Hazırlananlar</option>
+            <option value="teslime_hazir">Teslime Hazır</option>
+            <option value="tamamlandi">Tamamlananlar</option>
+            <option value="iptal">İptal Edilenler</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="orders-list" class="stack" aria-live="polite"></div>
+      <div id="orders-pagination"></div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/siparislerim.js"></script>
+  </body>
+</html>

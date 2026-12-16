@@ -1,0 +1,191 @@
+/**
+ * Pazarist Ortak Üst Gezinme Çubuğu ve Alt Bilgi Bileşeni (XSS-Güvenli)
+ */
+import { clearElement, createEl, initSession } from "../api/client.js";
+import { logoutUser } from "../api/auth.js";
+import { getUnreadNotificationCount } from "../api/engagement.js";
+import { showToast } from "./toast.js";
+
+const ROLE_LABELS = Object.freeze({
+  musteri: "Müşteri",
+  esnaf: "Esnaf",
+  admin: "Yönetici",
+});
+
+/**
+ * Ortak navbar ve footer'ı başlatır ve aktif kullanıcıyı döndürür.
+ * @param {{ activePage?: string }} [options]
+ * @returns {Promise<Record<string, any> | null>}
+ */
+export async function initNavbar({ activePage = "" } = {}) {
+  const headerEl = document.getElementById("site-header");
+  const footerEl = document.getElementById("site-footer");
+
+  const user = await initSession();
+
+  if (headerEl) {
+    renderHeader(headerEl, user, activePage);
+    if (user) {
+      getUnreadNotificationCount()
+        .then((count) => {
+          const badge = document.getElementById("nav-unread-badge");
+          if (badge && count > 0) {
+            badge.textContent = String(count);
+            badge.hidden = false;
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  if (footerEl) {
+    renderFooter(footerEl);
+  }
+
+  return user;
+}
+
+function makeNavLink(href, label, id, activePage, extraChildren = []) {
+  const isCurrent = activePage === id;
+  return createEl("a", {
+    className: "nav-link",
+    text: label,
+    attrs: {
+      href,
+      "aria-current": isCurrent ? "page" : null,
+    },
+    children: extraChildren,
+  });
+}
+
+function renderHeader(headerEl, user, activePage) {
+  clearElement(headerEl);
+  headerEl.className = "site-header";
+
+  const brand = createEl("a", {
+    className: "brand-link",
+    attrs: { href: "./index.html" },
+    children: [
+      createEl("span", { className: "brand-mark", text: "P", attrs: { "aria-hidden": "true" } }),
+      createEl("span", { text: "Pazarist" }),
+    ],
+  });
+
+  const navLinks = createEl("div", { className: "nav-links" });
+  navLinks.appendChild(makeNavLink("./index.html", "Ana Sayfa", "home", activePage));
+  navLinks.appendChild(makeNavLink("./kesif.html", "Keşfet", "discover", activePage));
+  navLinks.appendChild(makeNavLink("./suzgec.html", "Akıllı Süzgeç", "suzgec", activePage));
+
+  if (user?.role === "musteri") {
+    navLinks.appendChild(makeNavLink("./sepet.html", "Sepetim", "cart", activePage));
+    navLinks.appendChild(makeNavLink("./siparislerim.html", "Siparişlerim", "orders", activePage));
+  } else if (user?.role === "esnaf") {
+    navLinks.appendChild(makeNavLink("./esnaf-panel.html", "Esnaf Paneli", "merchant", activePage));
+  } else if (user?.role === "admin") {
+    navLinks.appendChild(makeNavLink("./admin-panel.html", "Admin Paneli", "admin", activePage));
+  }
+
+  const navActions = createEl("div", { className: "nav-actions" });
+
+  if (user) {
+    const unreadBadge = createEl("span", {
+      className: "badge badge-danger",
+      text: "0",
+      attrs: { id: "nav-unread-badge", hidden: true },
+    });
+    const notifLink = makeNavLink("./bildirimler.html", "Bildirimler ", "notifications", activePage, [
+      unreadBadge,
+    ]);
+    navActions.appendChild(notifLink);
+
+    const roleText = ROLE_LABELS[user.role] || "Üye";
+    navActions.appendChild(
+      createEl("span", {
+        className: "nav-user-pill",
+        text: `${user.full_name || user.email} (${roleText})`,
+      })
+    );
+
+    const logoutBtn = createEl("button", {
+      className: "btn btn-outline btn-sm",
+      text: "Çıkış Yap",
+      attrs: { type: "button" },
+    });
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await logoutUser();
+        showToast("Oturumunuz güvenli biçimde kapatıldı.", { type: "info" });
+        window.location.href = "./index.html";
+      } catch {
+        window.location.href = "./index.html";
+      }
+    });
+    navActions.appendChild(logoutBtn);
+  } else {
+    navActions.appendChild(
+      createEl("a", {
+        className: "btn btn-outline btn-sm",
+        text: "Giriş Yap",
+        attrs: { href: "./giris.html" },
+      })
+    );
+    navActions.appendChild(
+      createEl("a", {
+        className: "btn btn-sm",
+        text: "Kayıt Ol",
+        attrs: { href: "./kayit.html" },
+      })
+    );
+  }
+
+  const menuEl = createEl("div", {
+    className: "nav-menu",
+    attrs: { id: "pazarist-nav-menu" },
+    children: [navLinks, navActions],
+  });
+
+  const toggleBtn = createEl("button", {
+    className: "nav-toggle",
+    text: "Menü",
+    attrs: {
+      type: "button",
+      "aria-expanded": "false",
+      "aria-controls": "pazarist-nav-menu",
+      "aria-label": "Gezinme menüsünü aç veya kapat",
+    },
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    const isOpen = menuEl.classList.toggle("is-open");
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  const inner = createEl("div", {
+    className: "container navbar-inner",
+    children: [brand, toggleBtn, menuEl],
+  });
+
+  headerEl.appendChild(inner);
+}
+
+function renderFooter(footerEl) {
+  clearElement(footerEl);
+  footerEl.className = "site-footer";
+  const inner = createEl("div", {
+    className: "container footer-inner",
+    children: [
+      createEl("span", {
+        text: "Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu",
+      }),
+      createEl("div", {
+        className: "cluster",
+        children: [
+          createEl("a", { text: "Keşfet", attrs: { href: "./kesif.html" } }),
+          createEl("a", { text: "Akıllı Süzgeç", attrs: { href: "./suzgec.html" } }),
+          createEl("a", { text: "Esnaf Başvurusu", attrs: { href: "./kayit.html" } }),
+        ],
+      }),
+    ],
+  });
+  footerEl.appendChild(inner);
+}

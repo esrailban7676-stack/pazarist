@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bildirim Merkezi — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Bildirim Merkezi</h1>
+          <p class="section-subtitle">
+            Sipariş güncellemeleri, soru yanıtları ve bekleme listesi hatırlatmalarınız.
+          </p>
+        </div>
+        <div class="cluster">
+          <label class="checkbox-row">
+            <input id="notif-unread-only" type="checkbox" />
+            <span>Yalnızca okunmamışlar</span>
+          </label>
+          <button id="notif-read-all-btn" class="btn btn-outline btn-sm" type="button">
+            Tümünü Okundu İşaretle
+          </button>
+        </div>
+      </div>
+
+      <div id="notifications-list" class="stack" aria-live="polite"></div>
+      <div id="notifications-pagination"></div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/bildirimler.js"></script>
+  </body>
+</html>

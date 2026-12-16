@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Akıllı Ürün Süzgeci &amp; 72 Saat Bekleme Listesi — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section class="hero-banner">
+        <span class="badge badge-arka-raf">Bilinçli Tüketim Motoru</span>
+        <h1 class="hero-title">Akıllı Ürün Süzgeci &amp; 72 Saat Bekleme Listesi</h1>
+        <p class="hero-lead">
+          Bir ürünü satın almadan önce gerçek ihtiyacınızı, bütçe uyumunuzu ve kullanım sıklığınızı
+          puanlayın. Emin değilseniz 72 saatlik soğuma listesine kilitleyin.
+        </p>
+      </section>
+
+      <section id="summary-stats" class="grid-4" aria-label="Bilinçli Tüketim Özeti">
+        <article class="stat-card">
+          <p class="stat-label">Korunan Bütçe</p>
+          <p id="stat-saved-tl" class="stat-value">0,00 TL</p>
+          <p class="stat-hint">Vazgeçilen dürtüsel harcamalar</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Toplam Değerlendirme</p>
+          <p id="stat-eval-count" class="stat-value">0</p>
+          <p class="stat-hint">Akıllı Süzgeç analizi</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">72 Saat Bekleyen</p>
+          <p id="stat-wait-active" class="stat-value">0</p>
+          <p class="stat-hint">Aktif soğuma süreci</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Vazgeçilen Ürün</p>
+          <p id="stat-abandoned" class="stat-value">0</p>
+          <p class="stat-hint">Bilinçli tasarruf kararı</p>
+        </article>
+      </section>
+
+      <div class="grid-2">
+        <section class="card card-lg stack" aria-labelledby="evaluate-heading">
+          <h2 id="evaluate-heading" class="section-title" style="font-size: var(--text-xl)">
+            Ürünü Skorla (0–100)
+          </h2>
+
+          <form id="smart-filter-form" class="stack">
+            <div class="form-group">
+              <label class="form-label" for="sf-product-select">Değerlendirilecek Ürün</label>
+              <select id="sf-product-select" class="select" required>
+                <option value="">Ürün seçin veya aşağıdan ID girin...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="sf-need">
+                Gerçek İhtiyaç Düzeyi: <strong id="sf-need-val">3</strong> / 5
+              </label>
+              <input id="sf-need" type="range" min="1" max="5" value="3" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="sf-budget">
+                Bütçeye Uygunluk: <strong id="sf-budget-val">3</strong> / 5
+              </label>
+              <input id="sf-budget" type="range" min="1" max="5" value="3" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="sf-usage">
+                Beklenen Kullanım Sıklığı: <strong id="sf-usage-val">3</strong> / 5
+              </label>
+              <input id="sf-usage" type="range" min="1" max="5" value="3" />
+            </div>
+
+            <label class="checkbox-row">
+              <input id="sf-similar" type="checkbox" />
+              <span>Evde benzer bir ürüne zaten sahibim</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input id="sf-planned" type="checkbox" />
+              <span>Bu alışverişi önceden planlamıştım</span>
+            </label>
+
+            <div class="form-group">
+              <label class="form-label" for="sf-note">Kendime Düşünme Notu (İsteğe Bağlı)</label>
+              <textarea
+                id="sf-note"
+                class="textarea"
+                maxlength="300"
+                placeholder="Örn: Bu ayki mutfak bütçemden sonra gerçekten gerekli mi?"
+              ></textarea>
+            </div>
+
+            <button id="sf-submit-btn" class="btn" type="submit">
+              Bilinçli Satın Alma Skorunu Hesapla
+            </button>
+          </form>
+        </section>
+
+        <section class="card card-lg stack" aria-labelledby="score-result-heading" aria-live="polite">
+          <h2 id="score-result-heading" class="section-title" style="font-size: var(--text-xl)">
+            Değerlendirme Sonucu
+          </h2>
+          <div id="sf-result-box" class="stack">
+            <div class="empty-state">
+              <h3 class="empty-state-title">Henüz skor hesaplanmadı</h3>
+              <p class="empty-state-desc">
+                Soldaki formdan bir ürün seçip kriterleri işaretleyerek 0–100 Bilinçli Satın Alma
+                Skorunuzu görebilirsiniz.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="stack" aria-labelledby="waitlist-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="waitlist-heading" class="section-title">72 Saat Bekleme Listem</h2>
+            <p class="section-subtitle">
+              Canlı geri sayım tamamlandığında satın alma veya vazgeçme kararınızı verin.
+            </p>
+          </div>
+          <div class="form-group" style="min-width: 200px">
+            <label class="sr-only" for="waitlist-status-filter">Durum filtresi</label>
+            <select id="waitlist-status-filter" class="select">
+              <option value="">Tümü</option>
+              <option value="beklemede">Beklemede (Kilitli)</option>
+              <option value="sure_doldu">Süresi Doldu</option>
+              <option value="vazgecildi">Vazgeçildi</option>
+              <option value="satin_alindi">Satın Alındı</option>
+            </select>
+          </div>
+        </div>
+        <div id="waitlist-grid" class="grid-2"></div>
+        <div id="waitlist-pagination"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/suzgec.js"></script>
+  </body>
+</html>

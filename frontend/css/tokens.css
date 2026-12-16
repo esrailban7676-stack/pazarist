@@ -4,46 +4,78 @@
   --color-bg: #faf7f2;
   --color-surface: #ffffff;
   --color-surface-muted: #f2ece1;
+  --color-surface-elevated: #fffdf9;
   --color-border: #dfd6c7;
+  --color-border-strong: #c8bba6;
 
+  /* Ana & İkincil Marka Renkleri (Beyaz metinle >= 4.5:1 kontrast) */
   --color-primary: #9e3d1e;
   --color-primary-hover: #7f2f15;
+  --color-primary-soft: #fbeee9;
   --color-secondary: #245746;
+  --color-secondary-hover: #1a4134;
   --color-secondary-soft: #e6f2ee;
 
+  /* Metin Hiyerarşisi */
   --color-text: #1f1b18;
   --color-text-muted: #574f49;
   --color-on-primary: #ffffff;
+  --color-on-secondary: #ffffff;
 
+  /* Durum Renkleri (WCAG 2.1 AA uyumlu) */
   --color-success: #1d6b42;
   --color-success-bg: #e7f6ee;
   --color-warning: #8a5300;
   --color-warning-bg: #fff5e0;
   --color-danger: #a61e22;
   --color-danger-bg: #fdecec;
+  --color-info: #1b5278;
+  --color-info-bg: #e8f3fa;
 
-  /* Tipografi */
+  /* Tipografi Hiyerarşisi */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 2rem;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.5rem;      /* 24px */
+  --text-2xl: 2rem;       /* 32px */
+  --text-3xl: 2.5rem;     /* 40px */
 
-  /* 8px Boşluk Ritmi */
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2rem;
-  --space-6: 3rem;
+  /* 8px Boşluk Ölçeği */
+  --space-0-5: 0.25rem;   /* 4px */
+  --space-1: 0.5rem;      /* 8px */
+  --space-1-5: 0.75rem;   /* 12px */
+  --space-2: 1rem;        /* 16px */
+  --space-3: 1.5rem;      /* 24px */
+  --space-4: 2rem;        /* 32px */
+  --space-5: 2.5rem;      /* 40px */
+  --space-6: 3rem;        /* 48px */
+  --space-8: 4rem;        /* 64px */
 
-  /* Köşe ve Gölge */
+  /* Köşe Yarıçapları */
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* Gölgeler */
   --shadow-sm: 0 2px 8px rgba(31, 27, 24, 0.06);
   --shadow-md: 0 8px 24px rgba(31, 27, 24, 0.09);
+  --shadow-lg: 0 16px 40px rgba(31, 27, 24, 0.14);
+
+  /* Katman Sırası (Z-Index) */
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-modal: 80;
+  --z-toast: 100;
 
   /* Mikro Etkileşim */
-  --transition-fast: 180ms ease;
+  --transition-fast: 160ms ease;
+  --transition-base: 220ms ease;
+
+  /* Kırılım Referansları (CSS bilgilendirme): 360px+ mobil, 768px+ tablet, 1200px+ masaüstü */
+  --container-max: 1200px;
 }

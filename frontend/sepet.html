@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sepetim ve Sipariş Oluşturma — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Sepetim</h1>
+          <p class="section-subtitle">
+            Ürünleriniz yerel mağaza bazında gruplanır. Gel-Al veya yerel teslimat seçerek sipariş
+            verebilirsiniz.
+          </p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="./kesif.html">Alışverişe Devam Et</a>
+      </div>
+
+      <div id="cart-cooling-alert" class="alert alert-warning" hidden></div>
+
+      <div id="cart-content" class="stack" aria-live="polite">
+        <div class="skeleton-card">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/sepet.js"></script>
+  </body>
+</html>

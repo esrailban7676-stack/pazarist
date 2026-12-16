@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kayıt Ol — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main">
+      <div style="max-width: 500px; margin-inline: auto">
+        <section class="card card-lg stack" aria-labelledby="register-heading">
+          <div>
+            <h1 id="register-heading" class="section-title">Pazarist Hesabı Oluştur</h1>
+            <p class="section-subtitle">
+              Bilinçli müşteri olarak keşfe başlayın veya yerel esnaf mağazanızı açın.
+            </p>
+          </div>
+
+          <div id="register-error-box" class="alert alert-danger" hidden role="alert"></div>
+
+          <form id="register-form" class="stack" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-role">Hesap Türü</label>
+              <select id="reg-role" name="role" class="select">
+                <option value="musteri">Müşteri (Bilinçli Alışveriş &amp; Keşif)</option>
+                <option value="esnaf">Yerel Esnaf (Dijital Vitrin Aç)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Ad Soyad</label>
+              <input
+                id="reg-name"
+                name="full_name"
+                class="input"
+                type="text"
+                required
+                minlength="2"
+                maxlength="120"
+                autocomplete="name"
+                placeholder="Ayşe Yılmaz"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">E-posta Adresi</label>
+              <input
+                id="reg-email"
+                name="email"
+                class="input"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="ayse@ornek.com"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-phone">Telefon (İsteğe Bağlı)</label>
+              <input
+                id="reg-phone"
+                name="phone"
+                class="input"
+                type="tel"
+                autocomplete="tel"
+                placeholder="05XX XXX XX XX"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Parola (En az 8 karakter)</label>
+              <input
+                id="reg-password"
+                name="password"
+                class="input"
+                type="password"
+                required
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="Güçlü bir parola belirleyin"
+              />
+            </div>
+
+            <button id="register-submit-btn" class="btn btn-block" type="submit">
+              Hesap Oluştur
+            </button>
+          </form>
+
+          <hr class="divider" />
+          <p class="meta-text">
+            Zaten hesabınız var mı?
+            <a href="./giris.html">Giriş yapın</a>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/authPages.js"></script>
+  </body>
+</html>

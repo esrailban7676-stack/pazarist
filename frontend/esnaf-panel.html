@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Esnaf Yönetim ve Analitik Paneli — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Esnaf Yönetim ve Analitik Paneli</h1>
+          <p id="merchant-store-subtitle" class="section-subtitle">
+            Dijital vitrininizi, arka raf ürünlerinizi, siparişlerinizi ve müşteri sorularınızı
+            yönetin.
+          </p>
+        </div>
+        <div id="merchant-store-actions" class="cluster"></div>
+      </div>
+
+      <section id="merchant-create-store-section" class="card card-lg stack" hidden>
+        <h2 class="section-title" style="font-size: var(--text-xl)">
+          Dijital Mağazanızı Oluşturun
+        </h2>
+        <p class="meta-text">
+          Başvurunuz yönetici onayının ardından "Doğrulanmış Yerel Esnaf" rozetiyle yayına alınır.
+        </p>
+        <form id="create-store-form" class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="cs-name">Mağaza Adı</label>
+            <input id="cs-name" class="input" type="text" required minlength="2" maxlength="120" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cs-tagline">Kısa Vitrin Sloganı</label>
+            <input id="cs-tagline" class="input" type="text" maxlength="180" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cs-city">İl</label>
+            <input id="cs-city" class="input" type="text" required minlength="2" maxlength="60" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cs-district">İlçe</label>
+            <input id="cs-district" class="input" type="text" required minlength="2" maxlength="60" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cs-neighborhood">Mahalle</label>
+            <input
+              id="cs-neighborhood"
+              class="input"
+              type="text"
+              required
+              minlength="2"
+              maxlength="60"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cs-hours">Çalışma Saatleri</label>
+            <input
+              id="cs-hours"
+              class="input"
+              type="text"
+              placeholder="Hafta içi 09:00 - 19:00"
+              maxlength="200"
+            />
+          </div>
+          <div class="form-group" style="grid-column: 1 / -1">
+            <label class="form-label" for="cs-address">Açık Adres</label>
+            <input
+              id="cs-address"
+              class="input"
+              type="text"
+              required
+              minlength="5"
+              maxlength="300"
+            />
+          </div>
+          <div class="cluster" style="grid-column: 1 / -1">
+            <label class="checkbox-row">
+              <input id="cs-pickup" type="checkbox" checked />
+              <span>Mağazadan Gel-Al sunuyorum</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="cs-delivery" type="checkbox" />
+              <span>Yerel teslimat sunuyorum</span>
+            </label>
+          </div>
+          <div style="grid-column: 1 / -1">
+            <button id="cs-submit-btn" class="btn" type="submit">Mağaza Başvurusunu Gönder</button>
+          </div>
+        </form>
+      </section>
+
+      <div id="merchant-dashboard-body" class="stack" hidden>
+        <section id="merchant-verification-alert" class="alert" hidden></section>
+
+        <section class="grid-4" aria-label="Mağaza Analitik Özeti">
+          <article class="stat-card">
+            <p class="stat-label">Vitrin Görüntülenme</p>
+            <p id="an-views" class="stat-value">0</p>
+            <p class="stat-hint">Toplam ziyaret</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">Vitrin / Arka Raf</p>
+            <p id="an-products" class="stat-value">0 / 0</p>
+            <p class="stat-hint">Ana Vitrin · Arka Raf</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">Bekleyen Sipariş</p>
+            <p id="an-orders" class="stat-value">0</p>
+            <p class="stat-hint">İşlem bekleyen siparişler</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">Ortalama Puan</p>
+            <p id="an-rating" class="stat-value">0.0</p>
+            <p id="an-low-stock" class="stat-hint">Kritik stok: 0 ürün</p>
+          </article>
+        </section>
+
+        <div class="tabs" role="tablist" aria-label="Esnaf Paneli Sekmeleri">
+          <button id="mp-tab-products" class="tab-btn" type="button" role="tab" aria-selected="true">
+            Ürünler &amp; Vitrin Yönetimi
+          </button>
+          <button id="mp-tab-orders" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Sipariş Yönetimi
+          </button>
+          <button
+            id="mp-tab-questions"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Soru-Cevap Yönetimi
+          </button>
+        </div>
+
+        <section id="mp-section-products" class="stack">
+          <div class="card card-lg stack">
+            <h2 class="section-title" style="font-size: var(--text-lg)">Yeni Ürün Ekle</h2>
+            <form id="create-product-form" class="grid-3">
+              <div class="form-group">
+                <label class="form-label" for="np-name">Ürün Adı</label>
+                <input id="np-name" class="input" type="text" required minlength="2" maxlength="160" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-category">Kategori</label>
+                <select id="np-category" class="select" required>
+                  <option value="">Kategori seçin...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-price">Fiyat (TL)</label>
+                <input id="np-price" class="input" type="number" step="0.01" min="0.01" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-stock">Başlangıç Stoğu</label>
+                <input id="np-stock" class="input" type="number" min="0" value="5" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-visibility">Vitrin Konumu</label>
+                <select id="np-visibility" class="select">
+                  <option value="vitrin">Ana Vitrin</option>
+                  <option value="arka_raf">Arka Raftan Sergile</option>
+                  <option value="taslak">Taslak</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="np-image">Ürün Görseli (Maks. 5 MB)</label>
+                <input id="np-image" class="input" type="file" accept="image/jpeg,image/png,image/webp" />
+              </div>
+              <div id="np-preview-wrap" class="form-group" hidden>
+                <span class="form-label">Görsel Önizleme</span>
+                <img
+                  id="np-preview-img"
+                  alt="Seçilen ürün görseli önizlemesi"
+                  style="max-height: 120px; width: auto; border-radius: var(--radius-sm)"
+                />
+              </div>
+              <div style="grid-column: 1 / -1">
+                <button id="np-submit-btn" class="btn" type="submit">Ürünü Kaydet</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="mp-products-list" class="stack"></div>
+          <div id="mp-products-pagination"></div>
+        </section>
+
+        <section id="mp-section-orders" class="stack" hidden>
+          <div id="mp-orders-list" class="stack"></div>
+          <div id="mp-orders-pagination"></div>
+        </section>
+
+        <section id="mp-section-questions" class="stack" hidden>
+          <div id="mp-questions-list" class="stack"></div>
+          <div id="mp-questions-pagination"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/esnafPanel.js"></script>
+  </body>
+</html>

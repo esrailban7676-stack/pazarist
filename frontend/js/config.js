@@ -22,6 +22,8 @@ export const ADMIN_ENDPOINTS = Object.freeze({
   categories: `${API_BASE_URL}/api/v1/admin/categories`,
   categoryById: (categoryId) =>
     `${API_BASE_URL}/api/v1/admin/categories/${encodeURIComponent(categoryId)}`,
+  deleteReview: (reviewId) =>
+    `${API_BASE_URL}/api/v1/admin/reviews/${encodeURIComponent(reviewId)}`,
 });
 
 export const STORE_ENDPOINTS = Object.freeze({
@@ -30,8 +32,15 @@ export const STORE_ENDPOINTS = Object.freeze({
   me: `${API_BASE_URL}/api/v1/stores/me`,
   myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
   myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
+  myOrders: `${API_BASE_URL}/api/v1/stores/me/orders`,
+  myOrderStatus: (orderId) =>
+    `${API_BASE_URL}/api/v1/stores/me/orders/${encodeURIComponent(orderId)}/status`,
+  myQuestions: `${API_BASE_URL}/api/v1/stores/me/questions`,
+  answerQuestion: (questionId) =>
+    `${API_BASE_URL}/api/v1/stores/me/questions/${encodeURIComponent(questionId)}/answer`,
   bySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}`,
   productsBySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/products`,
+  reviewsBySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/reviews`,
 });
 
 export const CATEGORY_ENDPOINTS = Object.freeze({
@@ -54,6 +63,8 @@ export const SEARCH_ENDPOINTS = Object.freeze({
 
 export const PRODUCT_ENDPOINTS = Object.freeze({
   publicById: (productId) => `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}`,
+  questions: (productId) =>
+    `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/questions`,
   myList: `${API_BASE_URL}/api/v1/stores/me/products`,
   myCreate: `${API_BASE_URL}/api/v1/stores/me/products`,
   myLowStock: `${API_BASE_URL}/api/v1/stores/me/products/low-stock`,
@@ -69,4 +80,43 @@ export const PRODUCT_ENDPOINTS = Object.freeze({
     `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageId)}`,
   myImageCover: (productId, imageId) =>
     `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/images/${encodeURIComponent(imageId)}/cover`,
+});
+
+export const SMART_FILTER_ENDPOINTS = Object.freeze({
+  evaluate: `${API_BASE_URL}/api/v1/smart-filter/evaluate`,
+  history: `${API_BASE_URL}/api/v1/smart-filter/history`,
+  summary: `${API_BASE_URL}/api/v1/smart-filter/summary`,
+});
+
+export const WAITLIST_ENDPOINTS = Object.freeze({
+  list: `${API_BASE_URL}/api/v1/waitlist`,
+  create: `${API_BASE_URL}/api/v1/waitlist`,
+  decision: (itemId) => `${API_BASE_URL}/api/v1/waitlist/${encodeURIComponent(itemId)}/decision`,
+  byId: (itemId) => `${API_BASE_URL}/api/v1/waitlist/${encodeURIComponent(itemId)}`,
+});
+
+export const CART_ENDPOINTS = Object.freeze({
+  get: `${API_BASE_URL}/api/v1/cart`,
+  addItem: `${API_BASE_URL}/api/v1/cart/items`,
+  itemById: (itemId) => `${API_BASE_URL}/api/v1/cart/items/${encodeURIComponent(itemId)}`,
+});
+
+export const ORDER_ENDPOINTS = Object.freeze({
+  create: `${API_BASE_URL}/api/v1/orders`,
+  myList: `${API_BASE_URL}/api/v1/orders/me`,
+  byId: (orderId) => `${API_BASE_URL}/api/v1/orders/${encodeURIComponent(orderId)}`,
+  cancel: (orderId) => `${API_BASE_URL}/api/v1/orders/${encodeURIComponent(orderId)}/cancel`,
+  review: (orderId) => `${API_BASE_URL}/api/v1/orders/${encodeURIComponent(orderId)}/review`,
+});
+
+export const NOTIFICATION_ENDPOINTS = Object.freeze({
+  list: `${API_BASE_URL}/api/v1/notifications`,
+  unreadCount: `${API_BASE_URL}/api/v1/notifications/unread-count`,
+  readAll: `${API_BASE_URL}/api/v1/notifications/read-all`,
+  readOne: (notificationId) =>
+    `${API_BASE_URL}/api/v1/notifications/${encodeURIComponent(notificationId)}/read`,
+});
+
+export const QUESTION_ENDPOINTS = Object.freeze({
+  myList: `${API_BASE_URL}/api/v1/questions/me`,
 });

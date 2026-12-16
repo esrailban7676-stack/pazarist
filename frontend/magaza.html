@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Esnaf Dijital Vitrini — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section id="store-header-card" class="card card-lg stack" aria-live="polite">
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Mağaza Vitrin Sekmeleri">
+        <button id="store-tab-vitrin" class="tab-btn" type="button" role="tab" aria-selected="true">
+          Ana Vitrin
+        </button>
+        <button
+          id="store-tab-arka-raf"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+        >
+          Arka Raftan Sergile
+        </button>
+        <button
+          id="store-tab-reviews"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+        >
+          Müşteri Yorumları
+        </button>
+      </div>
+
+      <section id="store-products-section" class="stack">
+        <div id="store-products-grid" class="grid-3"></div>
+        <div id="store-products-pagination"></div>
+      </section>
+
+      <section id="store-reviews-section" class="stack" hidden>
+        <div id="store-reviews-summary" class="card"></div>
+        <div id="store-reviews-list" class="stack"></div>
+        <div id="store-reviews-pagination"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/magaza.js"></script>
+  </body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keşfet &amp; Ürün Ara — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Konum Bazlı Yerel Keşif</h1>
+          <p class="section-subtitle">
+            İl, ilçe ve mahallenize göre doğrulanmış esnafları, Ana Vitrin ve Arka Raf ürünlerini
+            süzün.
+          </p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Keşif görünümü" style="margin-bottom: 0">
+          <button
+            id="tab-btn-products"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            Ürünler
+          </button>
+          <button
+            id="tab-btn-stores"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Yerel Esnaflar
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-layout">
+        <aside class="card stack" aria-label="Arama ve Filtreler">
+          <div class="form-group">
+            <label class="form-label" for="filter-q">Arama (300 ms canlı süzme)</label>
+            <input
+              id="filter-q"
+              class="input"
+              type="search"
+              placeholder="Ürün veya mağaza adı..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-city">İl</label>
+            <select id="filter-city" class="select">
+              <option value="">Tüm İller</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-district">İlçe</label>
+            <select id="filter-district" class="select" disabled>
+              <option value="">Tüm İlçeler</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-neighborhood">Mahalle</label>
+            <select id="filter-neighborhood" class="select" disabled>
+              <option value="">Tüm Mahalleler</option>
+            </select>
+          </div>
+
+          <div id="product-only-filters" class="stack">
+            <div class="form-group">
+              <label class="form-label" for="filter-category">Kategori</label>
+              <select id="filter-category" class="select">
+                <option value="">Tüm Kategoriler</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="filter-visibility">Vitrin Konumu</label>
+              <select id="filter-visibility" class="select">
+                <option value="all">Tümü (Vitrin + Arka Raf)</option>
+                <option value="vitrin">Ana Vitrin</option>
+                <option value="arka_raf">Arka Raftan Sergile</option>
+              </select>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="filter-min-price">Min (TL)</label>
+                <input id="filter-min-price" class="input" type="number" min="0" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="filter-max-price">Maks (TL)</label>
+                <input id="filter-max-price" class="input" type="number" min="0" placeholder="5000" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="filter-sort">Sıralama</label>
+              <select id="filter-sort" class="select">
+                <option value="newest">En Yeniler</option>
+                <option value="price_asc">Fiyat: Artan</option>
+                <option value="price_desc">Fiyat: Azalan</option>
+                <option value="rating_desc">Mağaza Puanı Yüksek</option>
+              </select>
+            </div>
+
+            <label class="checkbox-row">
+              <input id="filter-in-stock" type="checkbox" />
+              <span>Yalnızca stoktakileri göster</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filter-delivery">Teslimat Seçeneği</label>
+            <select id="filter-delivery" class="select">
+              <option value="">Tümü</option>
+              <option value="gel_al">Mağazadan Gel-Al</option>
+              <option value="yerel_teslimat">Yerel Teslimat</option>
+            </select>
+          </div>
+
+          <button id="filter-reset-btn" class="btn btn-outline btn-block" type="button">
+            Filtreleri Temizle
+          </button>
+        </aside>
+
+        <section class="stack" aria-live="polite">
+          <div id="active-chips" class="chip-group"></div>
+          <p id="results-summary" class="meta-text"></p>
+          <div id="results-grid" class="grid-3"></div>
+          <div id="results-pagination"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/kesif.js"></script>
+  </body>
+</html>
