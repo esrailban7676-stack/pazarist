@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Favorilerim — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Favorilerim</h1>
+          <p class="section-subtitle">
+            Takip ettiğiniz yerel esnaf mağazaları ve fiyat düşüşü / tekrar stokta uyarıları
+            aldığınız ürünler.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="./kesif.html">Yeni Mağazalar Keşfet</a>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Favori Listesi Sekmeleri">
+        <button id="fav-tab-products" class="tab-btn" type="button" role="tab" aria-selected="true">
+          Favori Ürünler
+        </button>
+        <button id="fav-tab-stores" class="tab-btn" type="button" role="tab" aria-selected="false">
+          Favori Mağazalar
+        </button>
+      </div>
+
+      <section id="fav-section-products" class="stack">
+        <div id="fav-products-grid" class="grid-3"></div>
+        <div id="fav-products-pagination"></div>
+      </section>
+
+      <section id="fav-section-stores" class="stack" hidden>
+        <div id="fav-stores-grid" class="grid-2"></div>
+        <div id="fav-stores-pagination"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/favorilerim.js"></script>
+  </body>
+</html>

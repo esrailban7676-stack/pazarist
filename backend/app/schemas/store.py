@@ -505,6 +505,24 @@ class StoreAnalyticsResponse(BaseModel):
     back_shelf_order_item_count: int = Field(default=0, ge=0)
     back_shelf_order_share_percent: float = Field(default=0.0, ge=0.0, le=100.0)
     back_shelf_completed_revenue: Decimal = Field(default=Decimal("0.00"))
+    # Faz 11 — QR Köprüsü analitik özeti
+    qr_vitrin_scans: int = Field(default=0, ge=0)
+    qr_arka_raf_scans: int = Field(default=0, ge=0)
+    total_qr_scans: int = Field(default=0, ge=0)
+
+
+QrTarget = Literal["vitrin", "arka_raf"]
+QrFormat = Literal["png", "svg"]
+QrMode = Literal["poster", "qr"]
+QrSource = Literal["qr_vitrin", "qr_arka_raf"]
+
+
+class QrPosterQuery(StrictSchema):
+    """Mağaza QR afişi üretim parametreleri (`extra='forbid'`)."""
+
+    target: QrTarget = Field(default="vitrin", description="QR hedef vitrin sekmesi")
+    format: QrFormat = Field(default="png", description="Çıktı dosya formatı (png veya svg)")
+    mode: QrMode = Field(default="poster", description="Yazdırılabilir afiş (poster) veya yalnızca QR")
 
 
 def build_verification_badge(status_value: str) -> StoreVerificationBadge:

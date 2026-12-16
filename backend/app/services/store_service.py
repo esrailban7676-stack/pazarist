@@ -22,9 +22,18 @@ from app.models.commerce import Order, OrderItem
 from app.models.store import Store, StoreVerification
 from app.models.user import User
 from app.services.notification_service import notify_store_verification
+from app.services.qr_service import (
+    build_qr_target_url,
+    get_qr_scan_counts,
+    record_qr_scan,
+    render_qr_png,
+    render_qr_svg,
+)
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.store import (
     PendingStoreItemResponse,
+    QrPosterQuery,
+    QrSource,
     StoreAnalyticsResponse,
     StoreCreateRequest,
     StoreDetailResponse,
@@ -626,7 +635,12 @@ def verify_store_by_admin(
     return _to_detail_response(db, store)
 
 
-def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
+def get_public_store_by_slug(
+    db: Session,
+    *,
+    slug: str,
+    qr_source: QrSource | None = None,
+) -> StorePublicResponse:
     """Herkese açık mağaza vitrinini TTL önbellekleme ve açık kolon seçimiyle döndürür."""
     normalized_slug = slug.strip().lower()
     cache_key = store_slug_cache_key(normalized_slug)
@@ -639,7 +653,10 @@ def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
             .values(view_count=Store.view_count + 1)
         )
         db.commit()
-        return StorePublicResponse.model_validate(cached_data)
+        response = StorePublicResponse.model_validate(cached_data)
+        if qr_source is not None:
+            record_qr_scan(db, store_id=response.id, source=qr_source)
+        return response
 
     store = db.scalars(
         select(Store)
@@ -665,6 +682,8 @@ def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
         .values(view_count=Store.view_count + 1)
     )
     db.commit()
+    if qr_source is not None:
+        record_qr_scan(db, store_id=store.id, source=qr_source)
 
     raw_counts = _fetch_product_counts_by_store(db, [store.id]).get(store.id)
     response = _to_public_response(store, product_counts=_to_product_counts(raw_counts))
@@ -843,6 +862,8 @@ def get_merchant_store_analytics(
         else Decimal("0.00")
     )
 
+    qr_vitrin_scans, qr_arka_raf_scans = get_qr_scan_counts(db, store_id=store.id)
+
     return StoreAnalyticsResponse(
         store_id=store.id,
         store_name=store.name,
@@ -871,4 +892,39 @@ def get_merchant_store_analytics(
         back_shelf_order_item_count=back_shelf_order_item_count,
         back_shelf_order_share_percent=back_shelf_order_share_percent,
         back_shelf_completed_revenue=back_shelf_completed_revenue,
+        qr_vitrin_scans=qr_vitrin_scans,
+        qr_arka_raf_scans=qr_arka_raf_scans,
+        total_qr_scans=qr_vitrin_scans + qr_arka_raf_scans,
     )
+
+
+def generate_merchant_qr_poster(
+    db: Session,
+    *,
+    current_user: User,
+    query: QrPosterQuery,
+    base_url: str | None = None,
+) -> tuple[bytes | str, str, str]:
+    """Esnafın kendi mağazası için yazdırılabilir PNG/SVG QR kod afişi üretir."""
+    store = _get_owned_store_or_404(db, current_user=current_user)
+    target_url = build_qr_target_url(store.slug, query.target, base_url=base_url)
+    suffix = "arka-raf" if query.target == "arka_raf" else "vitrin"
+    kind = "afis" if query.mode == "poster" else "qr"
+    filename = f"{store.slug}-{suffix}-{kind}.{query.format}"
+
+    if query.format == "svg":
+        svg_text = render_qr_svg(
+            store=store,
+            target=query.target,
+            mode=query.mode,
+            target_url=target_url,
+        )
+        return svg_text, "image/svg+xml; charset=utf-8", filename
+
+    png_bytes = render_qr_png(
+        store=store,
+        target=query.target,
+        mode=query.mode,
+        target_url=target_url,
+    )
+    return png_bytes, "image/png", filename
