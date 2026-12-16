@@ -18,14 +18,14 @@
 
 ## 1. Uçtan Uca (E2E) Fonksiyonel Akış Testleri (`pytest 8.3.4` + `httpx 0.28.1`)
 
-- [ ] **Tam Esnaf Yaşam Döngüsü Testi:** Esnaf kaydı → mağaza oluşturma → Admin doğrulama onayı → ürün & görsel ekleme → `Ana Vitrin` / `Arka Raftan Sergile` geçişi → gelen siparişi onaylama/tamamlama → soru yanıtlama → analitik özet kontrolü.
-- [ ] **Tam Bilinçli Tüketici Yaşam Döngüsü Testi:** Müşteri kaydı → il/ilçe/mahalle keşfi → çok kriterli ürün arama → Akıllı Ürün Süzgeci değerlendirmesi → 72 Saat Bekleme Listesi kaydı → sepet & Gel-Al siparişi → sipariş sonrası doğrulanmış yorum → bildirim okuma.
+- [x] **Tam Esnaf Yaşam Döngüsü Testi:** Esnaf kaydı → mağaza oluşturma → Admin doğrulama onayı → ürün & görsel ekleme → `Ana Vitrin` / `Arka Raftan Sergile` geçişi → gelen siparişi onaylama/tamamlama → soru yanıtlama → analitik özet kontrolü.
+- [x] **Tam Bilinçli Tüketici Yaşam Döngüsü Testi:** Müşteri kaydı → il/ilçe/mahalle keşfi → çok kriterli ürün arama → Akıllı Ürün Süzgeci değerlendirmesi → 72 Saat Bekleme Listesi kaydı → sepet & Gel-Al siparişi → sipariş sonrası doğrulanmış yorum → bildirim okuma.
 
 ## 2. Uç Durum (Edge-Case) ve Güvenlik Doğrulamaları
 
-- [ ] **Eşzamanlı Stok Çakışması & Negatif Stok Testi:** Son 1 adet kalan ürüne aynı anda iki sipariş geldiğinde yalnızca birinin başarılı olması, diğerinin temiz Türkçe yetersiz stok hatası alması ve stokun asla negatif olmaması.
-- [ ] **72 Saat Bekleme Listesi Zaman Sınırı Testi:** 72 saat dolmadan yapılan erken satın alma girişiminde uyarının tetiklenmesi; süre dolduktan sonra normal karar akışının açılması ve vazgeçilen ürünlerin tasarruf toplamına doğru işlenmesi.
-- [ ] **Güvenlik & Yetki Sınır Testleri:**
+- [x] **Eşzamanlı Stok Çakışması & Negatif Stok Testi:** Son 1 adet kalan ürüne aynı anda iki sipariş geldiğinde yalnızca birinin başarılı olması, diğerinin temiz Türkçe yetersiz stok hatası alması ve stokun asla negatif olmaması.
+- [x] **72 Saat Bekleme Listesi Zaman Sınırı Testi:** 72 saat dolmadan yapılan erken satın alma girişiminde uyarının tetiklenmesi; süre dolduktan sonra normal karar akışının açılması ve vazgeçilen ürünlerin tasarruf toplamına doğru işlenmesi.
+- [x] **Güvenlik & Yetki Sınır Testleri:**
   - SQL Injection payload'larının (`' OR 1=1 --` vb.) arama, konum ve giriş uç noktalarında etkisiz kalması.
   - XSS payload'larının (`<script>alert(1)</script>`) ürün açıklaması, soru ve yorumlarda engellenmesi/kaçışlanması.
   - Yetkisiz rol erişimleri (`musteri` → esnaf/admin endpoint, `esnaf` → başka esnafın mağaza/ürün/siparişi) için eksiksiz `403 Forbidden`.
@@ -34,15 +34,15 @@
 
 ## 3. Performans, Veritabanı ve Ön Yüz Optimizasyonu
 
-- [ ] Kritik arama, keşif, vitrin ve sipariş sorgularında `MySQL 8.0 / MariaDB 10.4.32` `EXPLAIN` çıktısını incele; tam tablo taraması (`ALL`) yapan sorguları indeks veya sorgu iyileştirmesiyle gider.
-- [ ] Kod tabanında `SELECT *` kullanımı, N+1 sorgu deseni ve sayfasız (`unpaginated`) liste uç noktası kalmadığını denetle.
-- [ ] Önbellek (`caching`) isabet/temizleme davranışlarını ve ön yüz arama girdilerinde `300 ms` `debounce` + `AbortController` çalışmasını doğrula.
-- [ ] Tüm sayfalarda mobil (`360px`), tablet (`768px`) ve masaüstü (`1440px`) responsive düzen, `WCAG 2.1 AA` kontrast (`>= 4.5:1`), klavye navigasyonu ve Türkçe hata/loading/toast/empty state akışlarını son kez test et.
+- [x] Kritik arama, keşif, vitrin ve sipariş sorgularında `MySQL 8.0 / MariaDB 10.4.32` `EXPLAIN` çıktısını incele; tam tablo taraması (`ALL`) yapan sorguları indeks veya sorgu iyileştirmesiyle gider.
+- [x] Kod tabanında `SELECT *` kullanımı, N+1 sorgu deseni ve sayfasız (`unpaginated`) liste uç noktası kalmadığını denetle.
+- [x] Önbellek (`caching`) isabet/temizleme davranışlarını ve ön yüz arama girdilerinde `300 ms` `debounce` + `AbortController` çalışmasını doğrula.
+- [x] Tüm sayfalarda mobil (`360px`), tablet (`768px`) ve masaüstü (`1440px`) responsive düzen, `WCAG 2.1 AA` kontrast (`>= 4.5:1`), klavye navigasyonu ve Türkçe hata/loading/toast/empty state akışlarını son kez test et.
 
 ## 4. Dokümantasyon Finali ve Proje Teslim Kontrolü
 
-- [ ] Kurulum ve çalıştırma rehberini (`README.md` / `docs/KURULUM.md`) adım adım güncelleyip temiz ortamda sıfırdan kurulumu test et (`.env.example` → `.env`, migration, seed, backend başlatma, frontend açma, `pytest`).
-- [ ] API dokümantasyonunu (FastAPI `/docs` OpenAPI açıklamaları ve örnek istek/yanıtlar) gözden geçir.
-- [ ] `TODO.md` ve `docs/roadmap/README.md` içindeki Faz 1–10 çekirdek sürüm (v1.0) durum tablosunu güncelleyip tamamlandığını işaretle.
-- [ ] **(i) Güvenlik**, **(ii) Performans ve Hız**, **(iii) Kullanıcı Deneyimi (UX)** ve **(iv) Front-End Tasarım Kalitesi** final kontrol maddelerini eksiksiz onayla.
-- [ ] Tüm `[ ]` maddelerini `[x]` olarak işaretle ve `chore(release): complete e2e tests, edge-case validation, optimization and final docs` mesajıyla GitHub'a commit/push yap.
+- [x] Kurulum ve çalıştırma rehberini (`README.md` / `docs/KURULUM.md`) adım adım güncelleyip temiz ortamda sıfırdan kurulumu test et (`.env.example` → `.env`, migration, seed, backend başlatma, frontend açma, `pytest`).
+- [x] API dokümantasyonunu (FastAPI `/docs` OpenAPI açıklamaları ve örnek istek/yanıtlar) gözden geçir.
+- [x] `TODO.md` ve `docs/roadmap/README.md` içindeki Faz 1–10 çekirdek sürüm (v1.0) durum tablosunu güncelleyip tamamlandığını işaretle.
+- [x] **(i) Güvenlik**, **(ii) Performans ve Hız**, **(iii) Kullanıcı Deneyimi (UX)** ve **(iv) Front-End Tasarım Kalitesi** final kontrol maddelerini eksiksiz onayla.
+- [x] Tüm `[ ]` maddelerini `[x]` olarak işaretle ve `chore(release): complete e2e tests, edge-case validation, optimization and final docs` mesajıyla GitHub'a commit/push yap.

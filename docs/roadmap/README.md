@@ -33,12 +33,12 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 | **Faz 2** | Kimlik Doğrulama (Kayıt/Giriş), JWT Oturum Yönetimi ve Rol Bazlı Yetkilendirme (`Esnaf` / `Müşteri` / `Admin`) | [`faz-2.md`](./faz-2.md) | ✅ Tamamlandı |
 | **Faz 3** | Yerel Esnaf Profili, Mağaza Doğrulama ve Dijital Vitrin Yönetim API'leri | [`faz-3.md`](./faz-3.md) | ✅ Tamamlandı |
 | **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`faz-4.md`](./faz-4.md) | ✅ Tamamlandı |
-| **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`faz-5.md`](./faz-5.md) | ⬜ Planlandı |
-| **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`faz-6.md`](./faz-6.md) | ⬜ Planlandı |
-| **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`faz-7.md`](./faz-7.md) | ⬜ Planlandı |
-| **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`faz-8.md`](./faz-8.md) | ⬜ Planlandı |
-| **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`faz-9.md`](./faz-9.md) | ⬜ Planlandı |
-| **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`faz-10.md`](./faz-10.md) | ⬜ Planlandı |
+| **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`faz-5.md`](./faz-5.md) | ✅ Tamamlandı |
+| **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`faz-6.md`](./faz-6.md) | ✅ Tamamlandı |
+| **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`faz-7.md`](./faz-7.md) | ✅ Tamamlandı |
+| **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`faz-8.md`](./faz-8.md) | ✅ Tamamlandı |
+| **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`faz-9.md`](./faz-9.md) | ✅ Tamamlandı |
+| **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`faz-10.md`](./faz-10.md) | ✅ Tamamlandı |
 | **Faz 11** | QR Kodlu Fiziksel-Dijital Mağaza Köprüsü, Favori Mağazalar ve Arka Raf Fırsat Takibi | [`faz-11.md`](./faz-11.md) | ⬜ Planlandı |
 | **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Şeffaf Fiyat Geçmişi | [`faz-12.md`](./faz-12.md) | ⬜ Planlandı |
 | **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`faz-13.md`](./faz-13.md) | ⬜ Planlandı |

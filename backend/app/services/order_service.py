@@ -370,9 +370,26 @@ def create_order_from_cart(
                     ),
                 )
 
-            # Atomik stok düşümü ve sunucu kaynaklı fiyat anlık görüntüsü
-            previous_stock = int(product.stock_quantity)
-            product.stock_quantity -= cart_item.quantity
+            # Koşullu atomik stok düşümü (eşzamanlı siparişlerde negatif stoku önler)
+            decrement_stmt = (
+                update(Product)
+                .where(
+                    Product.id == product.id,
+                    Product.stock_quantity >= cart_item.quantity,
+                )
+                .values(stock_quantity=Product.stock_quantity - cart_item.quantity)
+            )
+            decrement_result = db.execute(decrement_stmt)
+            if decrement_result.rowcount != 1:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"'{product.name}' ürünü için stok yetersiz. "
+                        "Siparişiniz oluşturulmadı."
+                    ),
+                )
+            db.refresh(product, attribute_names=["stock_quantity"])
+            previous_stock = int(product.stock_quantity) + cart_item.quantity
             if (
                 previous_stock > int(product.low_stock_threshold)
                 and int(product.stock_quantity) <= int(product.low_stock_threshold)

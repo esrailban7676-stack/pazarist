@@ -2,7 +2,7 @@
 
 > **"Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci"**
 >
-> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
+> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`docs/KURULUM.md` (Kurulum & Test)](./docs/KURULUM.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
 
 | Proje Bilgisi | Açıklama |
 | :--- | :--- |

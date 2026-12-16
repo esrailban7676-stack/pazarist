@@ -24,7 +24,7 @@
 | **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`docs/roadmap/faz-7.md`](./docs/roadmap/faz-7.md) | ✅ Tamamlandı |
 | **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`docs/roadmap/faz-8.md`](./docs/roadmap/faz-8.md) | ✅ Tamamlandı |
 | **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`docs/roadmap/faz-9.md`](./docs/roadmap/faz-9.md) | ✅ Tamamlandı |
-| **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`docs/roadmap/faz-10.md`](./docs/roadmap/faz-10.md) | ⬜ Planlandı |
+| **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`docs/roadmap/faz-10.md`](./docs/roadmap/faz-10.md) | ✅ Tamamlandı |
 
 ### Bölüm B — İleri Değer, İş Zekâsı, Güvenlik ve Canlı Yayın (Faz 11 – Faz 16)
 
