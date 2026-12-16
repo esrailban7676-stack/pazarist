@@ -20,7 +20,7 @@
 | **Faz 3** | Yerel Esnaf Profili, Mağaza Doğrulama ve Dijital Vitrin Yönetim API'leri | [`docs/roadmap/faz-3.md`](./docs/roadmap/faz-3.md) | ✅ Tamamlandı |
 | **Faz 4** | Ürün Kataloğu, Kategori Yönetimi, Stok Takibi ve Görsel Yükleme Modülü | [`docs/roadmap/faz-4.md`](./docs/roadmap/faz-4.md) | ✅ Tamamlandı |
 | **Faz 5** | Konum (İl/İlçe/Mahalle) Bazlı Esnaf Keşfi ve Gelişmiş Çok Kriterli Ürün Arama/Filtreleme API'si | [`docs/roadmap/faz-5.md`](./docs/roadmap/faz-5.md) | ✅ Tamamlandı |
-| **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`docs/roadmap/faz-6.md`](./docs/roadmap/faz-6.md) | ⬜ Planlandı |
+| **Faz 6** | Akıllı Ürün Süzgeci ve Dürtüsel Harcama Önleyici Karar Destek Motoru (Skorlama + 72 Saat Bekleme Listesi) | [`docs/roadmap/faz-6.md`](./docs/roadmap/faz-6.md) | ✅ Tamamlandı |
 | **Faz 7** | Sepet Yönetimi, Sipariş Oluşturma ve Yerel Teslimat / Mağazadan Teslim Alma Akışı | [`docs/roadmap/faz-7.md`](./docs/roadmap/faz-7.md) | ⬜ Planlandı |
 | **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`docs/roadmap/faz-8.md`](./docs/roadmap/faz-8.md) | ⬜ Planlandı |
 | **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`docs/roadmap/faz-9.md`](./docs/roadmap/faz-9.md) | ⬜ Planlandı |

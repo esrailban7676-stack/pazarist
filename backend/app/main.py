@@ -28,6 +28,7 @@ from app.routers.search import (
     locations_router,
     search_router,
 )
+from app.routers.smart_filter import smart_filter_router, waitlist_router
 from app.routers.stores import router as stores_router
 
 
@@ -70,6 +71,8 @@ def create_app() -> FastAPI:
     app.include_router(locations_router)
     app.include_router(discover_router)
     app.include_router(search_router)
+    app.include_router(smart_filter_router)
+    app.include_router(waitlist_router)
     # `/api/v1/stores/me/products/...` rotaları dinamik `/{slug}` ve `/{store_id}` rotalarından önce kaydedilir
     app.include_router(merchant_products_router)
     app.include_router(stores_router)
