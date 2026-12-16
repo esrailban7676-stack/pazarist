@@ -645,6 +645,7 @@ async def upload_product_image_for_merchant(
         delete_product_image_files(saved.thumb_url, saved.card_url, saved.detail_url)
         raise
 
+    invalidate_store_cache(product.store.slug)
     return _to_image_response(image_row, fallback_alt=product.name)
 
 
@@ -675,6 +676,7 @@ def set_product_cover_image_for_merchant(
     db.commit()
     db.refresh(target)
     db.expire(product, ["images"])
+    invalidate_store_cache(product.store.slug)
     return _to_image_response(target, fallback_alt=product.name)
 
 
@@ -717,6 +719,7 @@ def delete_product_image_for_merchant(
 
     db.commit()
     db.expire(product, ["images"])
+    invalidate_store_cache(product.store.slug)
     delete_product_image_files(*urls_to_remove)
     return {"product_id": product.id, "image_id": image_id}
 

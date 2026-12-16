@@ -38,6 +38,20 @@ export const CATEGORY_ENDPOINTS = Object.freeze({
   list: `${API_BASE_URL}/api/v1/categories`,
 });
 
+export const LOCATION_ENDPOINTS = Object.freeze({
+  cities: `${API_BASE_URL}/api/v1/locations/cities`,
+  districts: `${API_BASE_URL}/api/v1/locations/districts`,
+  neighborhoods: `${API_BASE_URL}/api/v1/locations/neighborhoods`,
+});
+
+export const DISCOVER_ENDPOINTS = Object.freeze({
+  stores: `${API_BASE_URL}/api/v1/discover/stores`,
+});
+
+export const SEARCH_ENDPOINTS = Object.freeze({
+  products: `${API_BASE_URL}/api/v1/search/products`,
+});
+
 export const PRODUCT_ENDPOINTS = Object.freeze({
   publicById: (productId) => `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}`,
   myList: `${API_BASE_URL}/api/v1/stores/me/products`,

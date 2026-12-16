@@ -121,6 +121,12 @@ storefront_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
 # Sık okunan kategori ağacı ve düz kategori listesi için TTL önbelleği
 category_cache = TTLCache(default_ttl_seconds=300.0, maxsize=128)
 
+# Konum (İl / İlçe / Mahalle) referans uç noktaları için TTL önbelleği
+location_cache = TTLCache(default_ttl_seconds=300.0, maxsize=512)
+
+# Esnaf keşfi ve çok kriterli ürün arama sonuçları için kısa süreli (60 sn) TTL önbelleği
+search_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
+
 
 def store_slug_cache_key(slug: str) -> str:
     """Tekil mağaza vitrini için standart önbellek anahtarı üretir."""
@@ -147,12 +153,96 @@ def store_list_cache_key(
     )
 
 
+def location_cities_cache_key() -> str:
+    """İl listesi için önbellek anahtarı üretir."""
+    return "locations:cities"
+
+
+def location_districts_cache_key(city: str) -> str:
+    """Seçili ile ait ilçe listesi için önbellek anahtarı üretir."""
+    return f"locations:districts:c={city.strip().lower()}"
+
+
+def location_neighborhoods_cache_key(city: str, district: str) -> str:
+    """Seçili il ve ilçeye ait mahalle listesi için önbellek anahtarı üretir."""
+    return f"locations:neighborhoods:c={city.strip().lower()}:d={district.strip().lower()}"
+
+
+def discover_stores_cache_key(
+    *,
+    city: str | None = None,
+    district: str | None = None,
+    neighborhood: str | None = None,
+    verified_only: bool = True,
+    delivery_type: str | None = None,
+    q: str | None = None,
+    page: int = 1,
+    limit: int = 20,
+) -> str:
+    """Konum bazlı esnaf keşfi için parametre bazlı önbellek anahtarı üretir."""
+    return (
+        f"discover:stores:c={(city or '').strip().lower()}"
+        f":d={(district or '').strip().lower()}"
+        f":n={(neighborhood or '').strip().lower()}"
+        f":v={int(verified_only)}"
+        f":dt={(delivery_type or '').strip().lower()}"
+        f":q={(q or '').strip().lower()}"
+        f":p={page}:l={limit}"
+    )
+
+
+def product_search_cache_key(
+    *,
+    q: str | None = None,
+    city: str | None = None,
+    district: str | None = None,
+    neighborhood: str | None = None,
+    category_id: int | None = None,
+    min_price: Any = None,
+    max_price: Any = None,
+    visibility: str = "all",
+    in_stock_only: bool = False,
+    verified_store_only: bool = True,
+    delivery_type: str | None = None,
+    sort: str = "newest",
+    page: int = 1,
+    limit: int = 20,
+) -> str:
+    """Çok kriterli ürün arama sorgusu için parametre bazlı önbellek anahtarı üretir."""
+    return (
+        f"search:products:q={(q or '').strip().lower()}"
+        f":c={(city or '').strip().lower()}"
+        f":d={(district or '').strip().lower()}"
+        f":n={(neighborhood or '').strip().lower()}"
+        f":cat={category_id}"
+        f":minp={min_price}:maxp={max_price}"
+        f":vis={visibility.strip().lower()}"
+        f":st={int(in_stock_only)}:vs={int(verified_store_only)}"
+        f":dt={(delivery_type or '').strip().lower()}"
+        f":sort={sort.strip().lower()}"
+        f":p={page}:l={limit}"
+    )
+
+
+def invalidate_location_cache() -> None:
+    """Konum veya mağaza değişikliği sonrası konum referans önbelleğini temizler."""
+    location_cache.delete_prefix("locations:")
+
+
+def invalidate_search_cache() -> None:
+    """Ürün, mağaza veya kategori yazma işlemleri sonrası keşif/arama önbelleğini temizler."""
+    search_cache.delete_prefix("search:")
+    search_cache.delete_prefix("discover:")
+
+
 def invalidate_store_cache(*slugs: str) -> None:
-    """Mağaza oluşturma/güncelleme/doğrulama sonrası ilgili vitrin ve liste önbelleklerini temizler."""
+    """Mağaza/ürün oluşturma, güncelleme veya doğrulama sonrası vitrin, keşif, arama ve konum önbelleklerini temizler."""
     for slug in slugs:
         if slug:
             storefront_cache.delete(store_slug_cache_key(slug))
     storefront_cache.delete_prefix("stores:list:")
+    invalidate_search_cache()
+    invalidate_location_cache()
 
 
 def category_list_cache_key(*, view: str) -> str:
@@ -161,5 +251,6 @@ def category_list_cache_key(*, view: str) -> str:
 
 
 def invalidate_category_cache() -> None:
-    """Kategori ekleme/güncelleme/pasife alma sonrası tüm kategori önbelleğini temizler."""
+    """Kategori ekleme/güncelleme/pasife alma sonrası kategori ve arama önbelleğini temizler."""
     category_cache.delete_prefix("categories:")
+    invalidate_search_cache()

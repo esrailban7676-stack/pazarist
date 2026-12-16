@@ -33,7 +33,13 @@ class Product(TimestampMixin, Base):
         Index("ix_products_store_visibility", "store_id", "visibility_status"),
         Index("ix_products_category_id", "category_id"),
         Index("ix_products_price", "price"),
-        Index("ix_products_cat_vis_price", "category_id", "visibility_status", "price"),
+        Index(
+            "ix_products_cat_vis_price_stock",
+            "category_id",
+            "visibility_status",
+            "price",
+            "stock_quantity",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

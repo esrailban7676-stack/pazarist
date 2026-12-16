@@ -20,7 +20,7 @@ os.environ["DB_NAME"] = "pazarist_test_db"
 os.environ["DB_USER"] = "test_user"
 os.environ["DB_PASSWORD"] = "test_pass"
 
-from app.core.cache import category_cache, storefront_cache
+from app.core.cache import category_cache, location_cache, search_cache, storefront_cache
 from app.core.config import get_settings
 from app.core.security import login_rate_limiter, revoked_token_cache
 from app.db.base import Base
@@ -31,16 +31,20 @@ import app.models  # noqa: F401
 
 @pytest.fixture(autouse=True)
 def reset_security_state() -> Generator[None, None, None]:
-    """Her test öncesi/sonrası bellek içi hız sınırlayıcı, iptal, vitrin ve kategori önbelleklerini sıfırlar."""
+    """Her test öncesi/sonrası bellek içi hız sınırlayıcı, iptal, vitrin, kategori, konum ve arama önbelleklerini sıfırlar."""
     login_rate_limiter.reset()
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
+    location_cache.clear()
+    search_cache.clear()
     yield
     login_rate_limiter.reset()
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
+    location_cache.clear()
+    search_cache.clear()
 
 
 @pytest.fixture()

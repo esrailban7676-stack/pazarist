@@ -14,6 +14,13 @@ class Store(TimestampMixin, Base):
     __table_args__ = (
         Index("ix_stores_owner_id", "owner_id"),
         Index("ix_stores_location", "city", "district", "neighborhood"),
+        Index(
+            "ix_stores_location_published",
+            "city",
+            "district",
+            "neighborhood",
+            "is_published",
+        ),
         Index("ix_stores_verification_published", "verification_status", "is_published"),
     )
 
