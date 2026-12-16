@@ -19,9 +19,9 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Order, OrderItem
-from app.models.engagement import Notification
 from app.models.store import Store, StoreVerification
 from app.models.user import User
+from app.services.notification_service import notify_store_verification
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.store import (
     PendingStoreItemResponse,
@@ -596,22 +596,10 @@ def verify_store_by_admin(
         store.verification_status = "onaylandi"
         store.rejection_reason = None
         store.is_published = True
-        notif_title = "Mağazanız doğrulandı!"
-        notif_msg = (
-            f"'{store.name}' mağazanız yönetici tarafından onaylandı. "
-            "'Doğrulanmış Esnaf' rozetiniz aktif edildi ve dijital vitrininiz yayına alındı."
-        )
-        notif_type = "store_verified"
     else:
         store.verification_status = "reddedildi"
         store.rejection_reason = payload.rejection_reason
         store.is_published = False
-        notif_title = "Mağaza doğrulama başvurunuz güncellenmeli"
-        notif_msg = (
-            f"'{store.name}' mağazanızın doğrulama başvurusu reddedildi. "
-            f"Açıklama: {payload.rejection_reason}"
-        )
-        notif_type = "store_verification_rejected"
 
     db.add(
         StoreVerification(
@@ -623,15 +611,13 @@ def verify_store_by_admin(
             reviewed_at=reviewed_at,
         )
     )
-    db.add(
-        Notification(
-            user_id=store.owner_id,
-            notification_type=notif_type,
-            title=notif_title,
-            message=notif_msg[:350],
-            target_url=f"/magaza/{store.slug}",
-            is_read=False,
-        )
+    notify_store_verification(
+        db,
+        merchant_user_id=store.owner_id,
+        store_name=store.name,
+        store_slug=store.slug,
+        approved=(payload.status == "onaylandi"),
+        rejection_reason=payload.rejection_reason,
     )
     db.commit()
     db.refresh(store)

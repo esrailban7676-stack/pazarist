@@ -13,10 +13,15 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Cart, CartItem, Order, OrderItem
-from app.models.engagement import Notification
 from app.models.smart_filter import WaitlistItem
 from app.models.store import Store
 from app.models.user import User
+from app.services.notification_service import (
+    notify_low_stock,
+    notify_new_order,
+    notify_order_cancelled_by_customer,
+    notify_order_status_updated,
+)
 from app.schemas.commerce import (
     DELIVERY_METHOD_LABELS,
     ORDER_STATUS_LABELS,
@@ -328,6 +333,7 @@ def create_order_from_cart(
                     Product.name,
                     Product.price,
                     Product.stock_quantity,
+                    Product.low_stock_threshold,
                     Product.visibility_status,
                     Product.is_deleted,
                 )
@@ -339,6 +345,7 @@ def create_order_from_cart(
         product_map = {p.id: p for p in locked_products}
 
         order_items_to_create: list[OrderItem] = []
+        low_stock_alerts: list[tuple[int, str, int, int]] = []
         total_amount = Decimal("0.00")
 
         for cart_item in target_cart_items:
@@ -364,7 +371,20 @@ def create_order_from_cart(
                 )
 
             # Atomik stok düşümü ve sunucu kaynaklı fiyat anlık görüntüsü
+            previous_stock = int(product.stock_quantity)
             product.stock_quantity -= cart_item.quantity
+            if (
+                previous_stock > int(product.low_stock_threshold)
+                and int(product.stock_quantity) <= int(product.low_stock_threshold)
+            ):
+                low_stock_alerts.append(
+                    (
+                        product.id,
+                        product.name,
+                        int(product.stock_quantity),
+                        int(product.low_stock_threshold),
+                    )
+                )
             unit_price = Decimal(product.price).quantize(Decimal("0.01"))
             line_total = (unit_price * cart_item.quantity).quantize(Decimal("0.01"))
             total_amount += line_total
@@ -418,25 +438,29 @@ def create_order_from_cart(
             .values(status="satin_alindi", decided_at=utc_now())
         )
 
-        # Esnafa yeni sipariş bildirimi gönder
+        # Esnafa yeni sipariş bildirimi ve varsa kritik stok uyarısı gönder
         delivery_text = (
             f"Gel-Al (Kod: {pickup_code})"
             if pickup_code
             else "Yerel Teslimat"
         )
-        db.add(
-            Notification(
-                user_id=store.owner_id,
-                notification_type="order_created",
-                title="Yeni siparişiniz var!",
-                message=(
-                    f"{order.order_number} numaralı yeni {delivery_text} siparişi alındı. "
-                    f"Toplam tutar: {order.total_amount} TL."
-                )[:350],
-                target_url=f"/esnaf/siparisler/{order.id}",
-                is_read=False,
-            )
+        notify_new_order(
+            db,
+            merchant_user_id=store.owner_id,
+            order_id=order.id,
+            order_number=order.order_number,
+            delivery_text=delivery_text,
+            total_amount=order.total_amount,
         )
+        for prod_id, prod_name, rem_stock, threshold in low_stock_alerts:
+            notify_low_stock(
+                db,
+                merchant_user_id=store.owner_id,
+                product_id=prod_id,
+                product_name=prod_name,
+                stock_quantity=rem_stock,
+                low_stock_threshold=threshold,
+            )
 
         db.commit()
     except HTTPException:
@@ -555,15 +579,11 @@ def cancel_customer_order(
         _restore_order_stock(db, order=order)
         order.status = "iptal"
 
-        db.add(
-            Notification(
-                user_id=order.store.owner_id,
-                notification_type="order_cancelled",
-                title="Bir sipariş müşteri tarafından iptal edildi",
-                message=f"{order.order_number} numaralı sipariş müşteri tarafından iptal edildi.",
-                target_url=f"/esnaf/siparisler/{order.id}",
-                is_read=False,
-            )
+        notify_order_cancelled_by_customer(
+            db,
+            merchant_user_id=order.store.owner_id,
+            order_id=order.id,
+            order_number=order.order_number,
         )
         db.commit()
     except HTTPException:
@@ -668,18 +688,12 @@ def update_merchant_order_status(
 
         order.status = payload.status
         target_label = ORDER_STATUS_LABELS.get(payload.status, payload.status)
-        db.add(
-            Notification(
-                user_id=order.user_id,
-                notification_type="order_status_updated",
-                title=f"Siparişiniz güncellendi: {target_label}",
-                message=(
-                    f"{order.order_number} numaralı siparişinizin durumu "
-                    f"'{target_label}' olarak güncellendi."
-                )[:350],
-                target_url=f"/siparislerim/{order.id}",
-                is_read=False,
-            )
+        notify_order_status_updated(
+            db,
+            customer_user_id=order.user_id,
+            order_id=order.id,
+            order_number=order.order_number,
+            status_label=target_label,
         )
         db.commit()
     except HTTPException:

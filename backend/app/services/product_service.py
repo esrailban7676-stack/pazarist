@@ -32,6 +32,7 @@ from app.services.media_service import (
     delete_product_image_files,
     validate_and_save_product_image,
 )
+from app.services.notification_service import notify_low_stock
 from app.utils.sanitize import sanitize_plain_text
 from app.utils.slug import generate_unique_product_slug
 
@@ -527,6 +528,16 @@ def update_merchant_product_stock(
 
     if payload.low_stock_threshold is not None:
         product.low_stock_threshold = int(payload.low_stock_threshold)
+
+    if int(product.stock_quantity) <= int(product.low_stock_threshold):
+        notify_low_stock(
+            db,
+            merchant_user_id=product.store.owner_id,
+            product_id=product.id,
+            product_name=product.name,
+            stock_quantity=int(product.stock_quantity),
+            low_stock_threshold=int(product.low_stock_threshold),
+        )
 
     store_slug = product.store.slug
     db.commit()
