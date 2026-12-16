@@ -5,7 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, load_only
 
@@ -18,6 +18,7 @@ from app.core.cache import (
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
+from app.models.commerce import Order, OrderItem
 from app.models.engagement import Notification
 from app.models.store import Store, StoreVerification
 from app.models.user import User
@@ -782,6 +783,80 @@ def get_merchant_store_analytics(
     )
     badge = build_verification_badge(store.verification_status)
 
+    order_stats = db.execute(
+        select(
+            func.count(Order.id),
+            func.coalesce(func.sum(case((Order.status == "tamamlandi", 1), else_=0)), 0),
+            func.coalesce(func.sum(case((Order.status == "iptal", 1), else_=0)), 0),
+            func.coalesce(func.sum(case((Order.status == "beklemede", 1), else_=0)), 0),
+            func.coalesce(
+                func.sum(case((Order.delivery_method == "magazadan_teslim", 1), else_=0)), 0
+            ),
+            func.coalesce(
+                func.sum(case((Order.delivery_method == "yerel_teslimat", 1), else_=0)), 0
+            ),
+            func.coalesce(
+                func.sum(case((Order.status == "tamamlandi", Order.total_amount), else_=0)),
+                Decimal("0.00"),
+            ),
+        ).where(Order.store_id == store.id)
+    ).first()
+
+    total_orders = int(order_stats[0] or 0) if order_stats else 0
+    completed_orders = int(order_stats[1] or 0) if order_stats else 0
+    cancelled_orders = int(order_stats[2] or 0) if order_stats else 0
+    pending_orders = int(order_stats[3] or 0) if order_stats else 0
+    pickup_order_count = int(order_stats[4] or 0) if order_stats else 0
+    local_delivery_order_count = int(order_stats[5] or 0) if order_stats else 0
+    completed_revenue = (
+        Decimal(order_stats[6]).quantize(Decimal("0.01"))
+        if order_stats and order_stats[6] is not None
+        else Decimal("0.00")
+    )
+
+    item_stats = db.execute(
+        select(
+            func.coalesce(func.sum(OrderItem.quantity), 0),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (OrderItem.visibility_snapshot == "arka_raf", OrderItem.quantity),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            (Order.status == "tamamlandi")
+                            & (OrderItem.visibility_snapshot == "arka_raf"),
+                            OrderItem.line_total,
+                        ),
+                        else_=0,
+                    )
+                ),
+                Decimal("0.00"),
+            ),
+        )
+        .join(Order, Order.id == OrderItem.order_id)
+        .where(Order.store_id == store.id, Order.status != "iptal")
+    ).first()
+
+    non_cancelled_item_qty = int(item_stats[0] or 0) if item_stats else 0
+    back_shelf_order_item_count = int(item_stats[1] or 0) if item_stats else 0
+    back_shelf_order_share_percent = (
+        round((back_shelf_order_item_count / non_cancelled_item_qty) * 100.0, 2)
+        if non_cancelled_item_qty > 0
+        else 0.0
+    )
+    back_shelf_completed_revenue = (
+        Decimal(item_stats[2]).quantize(Decimal("0.01"))
+        if item_stats and item_stats[2] is not None
+        else Decimal("0.00")
+    )
+
     return StoreAnalyticsResponse(
         store_id=store.id,
         store_name=store.name,
@@ -800,4 +875,14 @@ def get_merchant_store_analytics(
         is_verified=badge.is_verified,
         verification_badge=badge,
         rejection_reason=store.rejection_reason,
+        total_orders=total_orders,
+        completed_orders=completed_orders,
+        cancelled_orders=cancelled_orders,
+        pending_orders=pending_orders,
+        pickup_order_count=pickup_order_count,
+        local_delivery_order_count=local_delivery_order_count,
+        completed_revenue=completed_revenue,
+        back_shelf_order_item_count=back_shelf_order_item_count,
+        back_shelf_order_share_percent=back_shelf_order_share_percent,
+        back_shelf_completed_revenue=back_shelf_completed_revenue,
     )

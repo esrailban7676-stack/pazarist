@@ -34,6 +34,7 @@ class CartItem(TimestampMixin, Base):
     quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 
     cart: Mapped["Cart"] = relationship("Cart", back_populates="items")
+    product: Mapped["Product"] = relationship("Product")
 
 
 class Order(TimestampMixin, Base):
@@ -41,6 +42,8 @@ class Order(TimestampMixin, Base):
     __table_args__ = (
         Index("ix_orders_user_status", "user_id", "status"),
         Index("ix_orders_store_status", "store_id", "status"),
+        Index("ix_orders_user_status_created", "user_id", "status", "created_at"),
+        Index("ix_orders_store_status_created", "store_id", "status", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -62,6 +65,8 @@ class Order(TimestampMixin, Base):
         back_populates="order",
         cascade="all, delete-orphan",
     )
+    store: Mapped["Store"] = relationship("Store")
+    user: Mapped["User"] = relationship("User")
 
 
 class OrderItem(Base):

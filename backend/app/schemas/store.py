@@ -494,6 +494,17 @@ class StoreAnalyticsResponse(BaseModel):
     is_verified: bool
     verification_badge: StoreVerificationBadge
     rejection_reason: str | None = None
+    # Faz 7 — Sipariş analitik özeti
+    total_orders: int = Field(default=0, ge=0)
+    completed_orders: int = Field(default=0, ge=0)
+    cancelled_orders: int = Field(default=0, ge=0)
+    pending_orders: int = Field(default=0, ge=0)
+    pickup_order_count: int = Field(default=0, ge=0)
+    local_delivery_order_count: int = Field(default=0, ge=0)
+    completed_revenue: Decimal = Field(default=Decimal("0.00"))
+    back_shelf_order_item_count: int = Field(default=0, ge=0)
+    back_shelf_order_share_percent: float = Field(default=0.0, ge=0.0, le=100.0)
+    back_shelf_completed_revenue: Decimal = Field(default=Decimal("0.00"))
 
 
 def build_verification_badge(status_value: str) -> StoreVerificationBadge:

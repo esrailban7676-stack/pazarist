@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import require_roles
 from app.db.session import get_db
 from app.models.user import User
+from app.schemas.commerce import OrderResponse, OrderStatus, OrderStatusUpdateRequest
 from app.schemas.common import ApiResponse, PaginatedResponse, PaginationParams
 from app.schemas.store import (
     StoreAnalyticsResponse,
@@ -17,6 +18,7 @@ from app.schemas.store import (
     StoreUpdateRequest,
     StoreVisibilityUpdateRequest,
 )
+from app.services.order_service import list_merchant_orders, update_merchant_order_status
 from app.services.store_service import (
     create_store_for_merchant,
     get_merchant_store,
@@ -180,6 +182,69 @@ def get_my_store_analytics_endpoint(
         success=True,
         message="Mağaza analitik özeti başarıyla getirildi.",
         data=analytics,
+    )
+
+
+@router.get(
+    "/me/orders",
+    response_model=PaginatedResponse[OrderResponse],
+    summary="Esnafın kendi mağazasına gelen siparişleri duruma göre filtreli ve sayfalı listeler",
+)
+def list_my_store_orders_endpoint(
+    pagination: PaginationParams = Depends(),
+    status_filter: OrderStatus | None = Query(
+        default=None,
+        alias="status",
+        description="Sipariş durumuna göre filtrele",
+    ),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[OrderResponse]:
+    items, meta = list_merchant_orders(
+        db,
+        current_user=current_user,
+        pagination=pagination,
+        status_filter=status_filter,
+    )
+    message = (
+        "Mağaza siparişleriniz başarıyla listelendi."
+        if items
+        else "Seçilen kriterlere uygun mağaza siparişi bulunmuyor."
+    )
+    return PaginatedResponse[OrderResponse](
+        success=True,
+        message=message,
+        items=items,
+        pagination=meta,
+    )
+
+
+@router.patch(
+    "/me/orders/{order_id}/status",
+    response_model=ApiResponse[OrderResponse],
+    summary="Esnafın kendi mağazasına ait siparişin durumunu günceller (iptalde stokları iade eder)",
+)
+def update_my_store_order_status_endpoint(
+    payload: OrderStatusUpdateRequest,
+    order_id: int = Path(..., ge=1, description="Güncellenecek sipariş kimliği"),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ApiResponse[OrderResponse]:
+    order = update_merchant_order_status(
+        db,
+        current_user=current_user,
+        order_id=order_id,
+        payload=payload,
+    )
+    message = (
+        "Sipariş iptal edildi ve ürün stokları mağazaya geri iade edildi."
+        if order.status == "iptal"
+        else f"Sipariş durumu '{order.status_label}' olarak güncellendi."
+    )
+    return ApiResponse[OrderResponse](
+        success=True,
+        message=message,
+        data=order,
     )
 
 
