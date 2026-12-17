@@ -64,6 +64,28 @@ class Product(TimestampMixin, Base):
         back_populates="product",
         cascade="all, delete-orphan",
     )
+    price_history: Mapped[list["PriceHistory"]] = relationship(
+        "PriceHistory",
+        back_populates="product",
+        cascade="all, delete-orphan",
+    )
+
+
+class PriceHistory(Base):
+    """Ürün fiyat değişim geçmişi (Son 30 gün şeffaflık ve sahte indirim denetimi)."""
+
+    __tablename__ = "price_history"
+    __table_args__ = (
+        Index("ix_price_history_product_changed_at", "product_id", "changed_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    previous_price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    product: Mapped["Product"] = relationship("Product", back_populates="price_history")
 
 
 class ProductImage(Base):

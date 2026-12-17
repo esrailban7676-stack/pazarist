@@ -13,9 +13,11 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Cart, CartItem, Order, OrderItem
+from app.models.promotions import Coupon, CouponUsage
 from app.models.smart_filter import WaitlistItem
 from app.models.store import Store
 from app.models.user import User
+from app.services.promotions_service import validate_and_calculate_coupon
 from app.services.notification_service import (
     notify_low_stock,
     notify_new_order,
@@ -68,6 +70,9 @@ def _order_load_options():
             Order.pickup_time_slot,
             Order.pickup_code,
             Order.customer_note,
+            Order.coupon_id,
+            Order.coupon_code,
+            Order.discount_amount,
             Order.total_amount,
             Order.status,
             Order.created_at,
@@ -173,6 +178,8 @@ def _to_order_response(order: Order) -> OrderResponse:
         pickup_code=order.pickup_code,
         pickup_card=pickup_card,
         customer_note=order.customer_note,
+        coupon_code=order.coupon_code,
+        discount_amount=Decimal(order.discount_amount or 0).quantize(Decimal("0.01")),
         total_amount=Decimal(order.total_amount),
         status=status_val,
         status_label=ORDER_STATUS_LABELS[status_val],
@@ -417,6 +424,34 @@ def create_order_from_cart(
                 )
             )
 
+        applied_coupon: Coupon | None = None
+        discount_amount = Decimal("0.00")
+        final_total = total_amount.quantize(Decimal("0.01"))
+
+        if payload.coupon_code:
+            applied_coupon, discount_amount, final_total = validate_and_calculate_coupon(
+                db,
+                user_id=current_user.id,
+                store_id=store.id,
+                subtotal=total_amount.quantize(Decimal("0.01")),
+                coupon_code=payload.coupon_code,
+                lock_for_update=True,
+            )
+            coupon_inc_result = db.execute(
+                update(Coupon)
+                .where(
+                    Coupon.id == applied_coupon.id,
+                    Coupon.is_active.is_(True),
+                    Coupon.used_count < Coupon.usage_limit,
+                )
+                .values(used_count=Coupon.used_count + 1)
+            )
+            if coupon_inc_result.rowcount != 1:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"'{applied_coupon.code}' kuponunun kullanım limiti doldu. Siparişiniz oluşturulmadı.",
+                )
+
         pickup_code = (
             _generate_unique_pickup_code(db, store_id=store.id)
             if payload.delivery_method == "magazadan_teslim"
@@ -433,12 +468,25 @@ def create_order_from_cart(
             pickup_time_slot=payload.pickup_time_slot,
             pickup_code=pickup_code,
             customer_note=payload.customer_note,
-            total_amount=total_amount.quantize(Decimal("0.01")),
+            coupon_id=applied_coupon.id if applied_coupon else None,
+            coupon_code=applied_coupon.code if applied_coupon else None,
+            discount_amount=discount_amount,
+            total_amount=final_total,
             status="beklemede",
         )
         order.items = order_items_to_create
         db.add(order)
         db.flush()
+
+        if applied_coupon is not None:
+            db.add(
+                CouponUsage(
+                    coupon_id=applied_coupon.id,
+                    user_id=current_user.id,
+                    order_id=order.id,
+                    discount_amount=discount_amount,
+                )
+            )
 
         # Sepetten sipariş verilen kalemleri temizle
         for cart_item in target_cart_items:

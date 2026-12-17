@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session, load_only, selectinload
 
 from app.core.cache import invalidate_store_cache
 from app.core.dependencies import verify_ownership
-from app.models.catalog import Category, Product, ProductImage
+from app.db.base import utc_now
+from app.models.catalog import Category, PriceHistory, Product, ProductImage
 from app.models.store import Store
 from app.models.user import User
 from app.schemas.catalog import (
@@ -284,6 +285,15 @@ def create_product_for_merchant(
         is_deleted=False,
     )
     db.add(product)
+    db.flush()
+    db.add(
+        PriceHistory(
+            product_id=product.id,
+            price=Decimal(product.price).quantize(Decimal("0.01")),
+            previous_price=None,
+            changed_at=utc_now(),
+        )
+    )
     db.commit()
 
     invalidate_store_cache(store.slug)
@@ -439,7 +449,18 @@ def update_merchant_product(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Ürün fiyatı boş bırakılamaz ve 0'dan büyük olmalıdır.",
             )
-        product.price = payload.price
+        old_price = Decimal(product.price).quantize(Decimal("0.01"))
+        new_price = Decimal(payload.price).quantize(Decimal("0.01"))
+        product.price = new_price
+        if new_price != old_price:
+            db.add(
+                PriceHistory(
+                    product_id=product.id,
+                    price=new_price,
+                    previous_price=old_price,
+                    changed_at=utc_now(),
+                )
+            )
 
     if "stock_quantity" in fields_set:
         if payload.stock_quantity is None:

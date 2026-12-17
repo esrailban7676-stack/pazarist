@@ -1,7 +1,7 @@
 """Add user_budgets table and orders(user_id, created_at, status) index (Phase 13)
 
-Revision ID: 0006_add_user_budgets
-Revises: 0005_add_qr_favorites_stock_alerts
+Revision ID: 0007_add_user_budgets
+Revises: 0006_add_promotions_and_price_history
 Create Date: 2026-12-17 13:25:00
 """
 
@@ -12,8 +12,8 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-revision: str = "0006_add_user_budgets"
-down_revision: Union[str, None] = "0005_add_qr_favorites_stock_alerts"
+revision: str = "0007_add_user_budgets"
+down_revision: Union[str, None] = "0006_add_promotions_and_price_history"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
