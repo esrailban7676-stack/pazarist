@@ -1,7 +1,7 @@
 /**
  * Pazarist Esnaf Dijital Vitrini Sayfa Denetleyicisi
  */
-import { clearElement, createEl, formatDateTime } from "../api/client.js";
+import { clearElement, createEl, formatCurrency, formatDateTime } from "../api/client.js";
 import { listPublicStoreProducts } from "../api/catalog.js";
 import {
   addCartItem,
@@ -9,6 +9,7 @@ import {
   listProductQuestions,
   listStoreReviews,
 } from "../api/engagement.js";
+import { listStoreBundles } from "../api/promotions.js";
 import { getStoreBySlug } from "../api/stores.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { openModal } from "../components/modal.js";
@@ -21,11 +22,16 @@ import { showToast } from "../components/toast.js";
 const storeHeaderCard = document.getElementById("store-header-card");
 const tabVitrin = document.getElementById("store-tab-vitrin");
 const tabArkaRaf = document.getElementById("store-tab-arka-raf");
+const tabBundles = document.getElementById("store-tab-bundles");
 const tabReviews = document.getElementById("store-tab-reviews");
 
 const productsSection = document.getElementById("store-products-section");
 const productsGrid = document.getElementById("store-products-grid");
 const productsPagination = document.getElementById("store-products-pagination");
+
+const bundlesSection = document.getElementById("store-bundles-section");
+const bundlesGrid = document.getElementById("store-bundles-grid");
+const bundlesPagination = document.getElementById("store-bundles-pagination");
 
 const reviewsSection = document.getElementById("store-reviews-section");
 const reviewsSummaryEl = document.getElementById("store-reviews-summary");
@@ -36,6 +42,7 @@ const slug = new URLSearchParams(window.location.search).get("slug") || "";
 let currentUser = null;
 let currentTab = "vitrin";
 let productPage = 1;
+let bundlePage = 1;
 let reviewPage = 1;
 
 async function handleAddToCart(product) {
@@ -343,19 +350,133 @@ async function loadReviews() {
   }
 }
 
+async function loadBundles() {
+  if (!slug) return;
+  renderSkeletonCards(bundlesGrid, 2);
+  try {
+    const res = await listStoreBundles(slug, { page: bundlePage, limit: 10 });
+    clearElement(bundlesGrid);
+    const items = res.items || [];
+    if (items.length === 0) {
+      clearElement(bundlesPagination);
+      renderEmptyState(bundlesGrid, {
+        title: "Aktif fırsat paketi bulunmuyor",
+        description: "Esnafımız yakında arka raf ürünlerinden özel fırsat paketleri oluşturduğunda burada görünecektir.",
+      });
+      return;
+    }
+
+    for (const bundle of items) {
+      const itemsUl = createEl("ul", {
+        className: "stack",
+        attrs: { style: "margin:0;padding-left:1.25rem;gap:0.25rem" },
+        children: (bundle.items || []).map((bi) =>
+          createEl("li", {
+            text: `${bi.product_name} × ${bi.quantity} (${formatCurrency(bi.unit_price)})`,
+          })
+        ),
+      });
+
+      const addBundleBtn = createEl("button", {
+        className: "btn btn-sm",
+        text: bundle.is_in_stock ? "Paket Ürünlerini Sepete Ekle" : "Stok Yetersiz",
+        attrs: { type: "button", disabled: !bundle.is_in_stock },
+      });
+      addBundleBtn.addEventListener("click", async () => {
+        if (!currentUser) {
+          showToast("Sepete eklemek için giriş yapmalısınız.", { type: "warning" });
+          window.location.href = `./giris.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+          return;
+        }
+        if (currentUser.role !== "musteri") {
+          showToast("Yalnızca müşteri hesapları sepete ürün ekleyebilir.", { type: "warning" });
+          return;
+        }
+        addBundleBtn.disabled = true;
+        try {
+          for (const bi of bundle.items || []) {
+            await addCartItem(bi.product_id, bi.quantity);
+          }
+          showToast(`'${bundle.title}' paketindeki ürünler sepetinize eklendi!`, { type: "success" });
+        } catch (err) {
+          showToast(err.message || "Paket sepete eklenemedi.", { type: "danger" });
+        } finally {
+          addBundleBtn.disabled = !bundle.is_in_stock;
+        }
+      });
+
+      bundlesGrid.appendChild(
+        createEl("article", {
+          className: "bundle-card card stack",
+          children: [
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("h3", { text: bundle.title, attrs: { style: "margin:0;font-size:var(--text-lg)" } }),
+                createEl("span", {
+                  className: "badge badge-success",
+                  text: `%${bundle.savings_percentage} Tasarruf`,
+                }),
+              ],
+            }),
+            bundle.description
+              ? createEl("p", { className: "meta-text", text: bundle.description, attrs: { style: "margin:0" } })
+              : null,
+            itemsUl,
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between;align-items:center" },
+              children: [
+                createEl("div", {
+                  className: "cluster",
+                  children: [
+                    createEl("span", {
+                      className: "meta-text",
+                      text: formatCurrency(bundle.regular_total_price),
+                      attrs: { style: "text-decoration:line-through" },
+                    }),
+                    createEl("strong", {
+                      text: formatCurrency(bundle.bundle_price),
+                      attrs: { style: "font-size:var(--text-xl);color:var(--color-primary)" },
+                    }),
+                  ],
+                }),
+                addBundleBtn,
+              ],
+            }),
+          ],
+        })
+      );
+    }
+
+    renderPagination(bundlesPagination, res.pagination, (nextPage) => {
+      bundlePage = nextPage;
+      loadBundles();
+    });
+  } catch (err) {
+    clearElement(bundlesGrid);
+    showToast(err.message || "Fırsat paketleri yüklenemedi.", { type: "danger" });
+  }
+}
+
 function setTab(nextTab) {
   currentTab = nextTab;
   tabVitrin?.setAttribute("aria-selected", String(nextTab === "vitrin"));
   tabArkaRaf?.setAttribute("aria-selected", String(nextTab === "arka_raf"));
+  tabBundles?.setAttribute("aria-selected", String(nextTab === "bundles"));
   tabReviews?.setAttribute("aria-selected", String(nextTab === "reviews"));
 
+  productsSection.hidden = nextTab !== "vitrin" && nextTab !== "arka_raf";
+  bundlesSection.hidden = nextTab !== "bundles";
+  reviewsSection.hidden = nextTab !== "reviews";
+
   if (nextTab === "reviews") {
-    productsSection.hidden = true;
-    reviewsSection.hidden = false;
     loadReviews();
+  } else if (nextTab === "bundles") {
+    bundlePage = 1;
+    loadBundles();
   } else {
-    productsSection.hidden = false;
-    reviewsSection.hidden = true;
     productPage = 1;
     loadProducts();
   }
@@ -363,6 +484,7 @@ function setTab(nextTab) {
 
 tabVitrin?.addEventListener("click", () => setTab("vitrin"));
 tabArkaRaf?.addEventListener("click", () => setTab("arka_raf"));
+tabBundles?.addEventListener("click", () => setTab("bundles"));
 tabReviews?.addEventListener("click", () => setTab("reviews"));
 
 initNavbar({ activePage: "store" }).then(async (user) => {

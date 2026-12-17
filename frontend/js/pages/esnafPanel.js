@@ -24,6 +24,14 @@ import {
   updateMerchantOrderStatus,
 } from "../api/engagement.js";
 import {
+  createMyBundle,
+  createMyCoupon,
+  deactivateMyBundle,
+  deactivateMyCoupon,
+  listMyBundles,
+  listMyCoupons,
+} from "../api/promotions.js";
+import {
   createStore,
   getMyStore,
   getMyStoreAnalytics,
@@ -45,10 +53,20 @@ const verificationAlert = document.getElementById("merchant-verification-alert")
 const tabProductsBtn = document.getElementById("mp-tab-products");
 const tabOrdersBtn = document.getElementById("mp-tab-orders");
 const tabQuestionsBtn = document.getElementById("mp-tab-questions");
+const tabPromotionsBtn = document.getElementById("mp-tab-promotions");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
 const sectionQuestions = document.getElementById("mp-section-questions");
+const sectionPromotions = document.getElementById("mp-section-promotions");
+
+const createCouponForm = document.getElementById("create-coupon-form");
+const createBundleForm = document.getElementById("create-bundle-form");
+const bundleChecklistEl = document.getElementById("bn-products-checklist");
+const couponsListEl = document.getElementById("mp-coupons-list");
+const couponsPaginationEl = document.getElementById("mp-coupons-pagination");
+const bundlesListEl = document.getElementById("mp-bundles-list");
+const bundlesPaginationEl = document.getElementById("mp-bundles-pagination");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -66,6 +84,8 @@ const questionsPaginationEl = document.getElementById("mp-questions-pagination")
 let productsPage = 1;
 let ordersPage = 1;
 let questionsPage = 1;
+let couponsPage = 1;
+let bundlesPage = 1;
 let currentStore = null;
 
 async function loadAnalytics() {
@@ -406,18 +426,271 @@ async function loadQuestions() {
   }
 }
 
+async function loadPromotionsTab() {
+  await Promise.all([loadBundleProductChecklist(), loadCoupons(), loadBundles()]);
+}
+
+async function loadBundleProductChecklist() {
+  if (!bundleChecklistEl) return;
+  clearElement(bundleChecklistEl);
+  try {
+    const res = await listMyProducts({ page: 1, limit: 50 });
+    const products = (res.items || []).filter(
+      (p) => (p.visibility_status === "vitrin" || p.visibility_status === "arka_raf") && p.stock_quantity > 0
+    );
+    if (products.length < 2) {
+      bundleChecklistEl.appendChild(
+        createEl("p", {
+          className: "meta-text",
+          text: "Fırsat paketi oluşturmak için stokta en az 2 aktif ürününüz olmalıdır.",
+        })
+      );
+      return;
+    }
+    for (const p of products) {
+      const chk = createEl("input", {
+        attrs: { type: "checkbox", name: "bn-product", value: String(p.id) },
+      });
+      bundleChecklistEl.appendChild(
+        createEl("label", {
+          className: "checkbox-row",
+          children: [
+            chk,
+            document.createTextNode(`${p.name} (${formatCurrency(p.price)} · Stok: ${p.stock_quantity})`),
+          ],
+        })
+      );
+    }
+  } catch {
+    bundleChecklistEl.appendChild(
+      createEl("p", { className: "meta-text", text: "Ürün listesi yüklenemedi." })
+    );
+  }
+}
+
+async function loadCoupons() {
+  if (!couponsListEl) return;
+  renderSkeletonCards(couponsListEl, 2);
+  try {
+    const res = await listMyCoupons({ page: couponsPage, limit: 10 });
+    clearElement(couponsListEl);
+    const items = res.items || [];
+    if (items.length === 0) {
+      clearElement(couponsPaginationEl);
+      renderEmptyState(couponsListEl, {
+        title: "Henüz kupon oluşturmadınız",
+        description: "Müşterilerinize özel sadakat kuponları tanımlayabilirsiniz.",
+      });
+      return;
+    }
+    for (const c of items) {
+      const discountText =
+        c.discount_type === "yuzde" ? `%${c.discount_value} indirim` : `${formatCurrency(c.discount_value)} indirim`;
+      const actions = [];
+      if (c.is_active) {
+        const deactBtn = createEl("button", {
+          className: "btn btn-outline btn-sm",
+          text: "Pasifleştir",
+          attrs: { type: "button" },
+        });
+        deactBtn.addEventListener("click", async () => {
+          try {
+            const dRes = await deactivateMyCoupon(c.id);
+            showToast(dRes.message || "Kupon pasifleştirildi.", { type: "info" });
+            loadCoupons();
+          } catch (err) {
+            showToast(err.message || "Kupon pasifleştirilemedi.", { type: "danger" });
+          }
+        });
+        actions.push(deactBtn);
+      }
+
+      couponsListEl.appendChild(
+        createEl("article", {
+          className: "card stack",
+          children: [
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("div", {
+                  className: "cluster",
+                  children: [
+                    createEl("strong", { text: c.code }),
+                    createEl("span", {
+                      className: c.is_currently_valid ? "badge badge-success" : "badge",
+                      text: c.is_currently_valid ? "Aktif" : c.is_active ? "Süre/Limit Dışı" : "Pasif",
+                    }),
+                  ],
+                }),
+                ...actions,
+              ],
+            }),
+            createEl("p", {
+              className: "meta-text",
+              text: `${discountText} · Min. Sepet: ${formatCurrency(c.min_cart_amount)} · Kullanım: ${c.used_count}/${c.usage_limit}`,
+              attrs: { style: "margin:0" },
+            }),
+          ],
+        })
+      );
+    }
+    renderPagination(couponsPaginationEl, res.pagination, (nextPage) => {
+      couponsPage = nextPage;
+      loadCoupons();
+    });
+  } catch (err) {
+    showToast(err.message || "Kuponlar yüklenemedi.", { type: "danger" });
+  }
+}
+
+async function loadBundles() {
+  if (!bundlesListEl) return;
+  renderSkeletonCards(bundlesListEl, 2);
+  try {
+    const res = await listMyBundles({ page: bundlesPage, limit: 10 });
+    clearElement(bundlesListEl);
+    const items = res.items || [];
+    if (items.length === 0) {
+      clearElement(bundlesPaginationEl);
+      renderEmptyState(bundlesListEl, {
+        title: "Henüz fırsat paketi oluşturmadınız",
+        description: "2–4 ürünü birleştirip avantajlı fiyatla sunabilirsiniz.",
+      });
+      return;
+    }
+    for (const b of items) {
+      const actions = [];
+      if (b.is_active) {
+        const deactBtn = createEl("button", {
+          className: "btn btn-outline btn-sm",
+          text: "Pasifleştir",
+          attrs: { type: "button" },
+        });
+        deactBtn.addEventListener("click", async () => {
+          try {
+            const dRes = await deactivateMyBundle(b.id);
+            showToast(dRes.message || "Fırsat paketi pasifleştirildi.", { type: "info" });
+            loadBundles();
+          } catch (err) {
+            showToast(err.message || "Fırsat paketi pasifleştirilemedi.", { type: "danger" });
+          }
+        });
+        actions.push(deactBtn);
+      }
+
+      bundlesListEl.appendChild(
+        createEl("article", {
+          className: "card stack",
+          children: [
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("div", {
+                  className: "cluster",
+                  children: [
+                    createEl("strong", { text: b.title }),
+                    createEl("span", {
+                      className: b.is_active ? "badge badge-success" : "badge",
+                      text: b.is_active ? `%${b.savings_percentage} Tasarruf` : "Pasif",
+                    }),
+                  ],
+                }),
+                ...actions,
+              ],
+            }),
+            createEl("p", {
+              className: "meta-text",
+              text: `Paket Fiyatı: ${formatCurrency(b.bundle_price)} (Normal: ${formatCurrency(b.regular_total_price)}) · ${(b.items || []).map((i) => i.product_name).join(", ")}`,
+              attrs: { style: "margin:0" },
+            }),
+          ],
+        })
+      );
+    }
+    renderPagination(bundlesPaginationEl, res.pagination, (nextPage) => {
+      bundlesPage = nextPage;
+      loadBundles();
+    });
+  } catch (err) {
+    showToast(err.message || "Fırsat paketleri yüklenemedi.", { type: "danger" });
+  }
+}
+
+createCouponForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("cp-submit-btn");
+  btn.disabled = true;
+  try {
+    const now = new Date();
+    const days = Math.max(1, Number(document.getElementById("cp-days").value || 30));
+    const ends = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+    const res = await createMyCoupon({
+      code: document.getElementById("cp-code").value.trim().toUpperCase(),
+      discount_type: document.getElementById("cp-type").value,
+      discount_value: Number(document.getElementById("cp-value").value),
+      min_cart_amount: Number(document.getElementById("cp-min").value || 0),
+      usage_limit: Number(document.getElementById("cp-limit").value || 50),
+      per_user_limit: 1,
+      starts_at: now.toISOString(),
+      ends_at: ends.toISOString(),
+    });
+    showToast(res.message || "Kupon oluşturuldu!", { type: "success" });
+    createCouponForm.reset();
+    couponsPage = 1;
+    loadCoupons();
+  } catch (err) {
+    showToast(err.message || "Kupon oluşturulamadı.", { type: "danger" });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+createBundleForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const selectedIds = Array.from(
+    document.querySelectorAll('input[name="bn-product"]:checked')
+  ).map((el) => Number(el.value));
+  if (selectedIds.length < 2 || selectedIds.length > 4) {
+    showToast("Fırsat paketi için en az 2, en fazla 4 ürün seçmelisiniz.", { type: "warning" });
+    return;
+  }
+  const btn = document.getElementById("bn-submit-btn");
+  btn.disabled = true;
+  try {
+    const res = await createMyBundle({
+      title: document.getElementById("bn-title").value.trim(),
+      description: document.getElementById("bn-desc").value.trim() || null,
+      bundle_price: Number(document.getElementById("bn-price").value),
+      items: selectedIds.map((id) => ({ product_id: id, quantity: 1 })),
+    });
+    showToast(res.message || "Fırsat paketi oluşturuldu!", { type: "success" });
+    createBundleForm.reset();
+    bundlesPage = 1;
+    loadBundles();
+  } catch (err) {
+    showToast(err.message || "Fırsat paketi oluşturulamadı.", { type: "danger" });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 function setTab(tab) {
   tabProductsBtn?.setAttribute("aria-selected", String(tab === "products"));
   tabOrdersBtn?.setAttribute("aria-selected", String(tab === "orders"));
   tabQuestionsBtn?.setAttribute("aria-selected", String(tab === "questions"));
+  tabPromotionsBtn?.setAttribute("aria-selected", String(tab === "promotions"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
   sectionQuestions.hidden = tab !== "questions";
+  if (sectionPromotions) sectionPromotions.hidden = tab !== "promotions";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
-  else loadQuestions();
+  else if (tab === "questions") loadQuestions();
+  else if (tab === "promotions") loadPromotionsTab();
 }
 
 npImageInput?.addEventListener("change", () => {
@@ -492,6 +765,7 @@ createStoreForm?.addEventListener("submit", async (e) => {
 tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabOrdersBtn?.addEventListener("click", () => setTab("orders"));
 tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
+tabPromotionsBtn?.addEventListener("click", () => setTab("promotions"));
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

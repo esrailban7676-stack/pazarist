@@ -240,6 +240,7 @@ def invalidate_store_cache(*slugs: str) -> None:
     for slug in slugs:
         if slug:
             storefront_cache.delete(store_slug_cache_key(slug))
+            storefront_cache.delete_prefix(f"store:{slug}:bundles:")
     storefront_cache.delete_prefix("stores:list:")
     invalidate_search_cache()
     invalidate_location_cache()
