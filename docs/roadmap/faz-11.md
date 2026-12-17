@@ -19,27 +19,27 @@
 
 ## 1. QR Kodlu Fiziksel-Dijital Mağaza Köprüsü
 
-- [ ] `GET /api/v1/stores/me/qr-poster` (`esnaf`): mağazanın `/magaza/{slug}` ve doğrudan `/magaza/{slug}?tab=arka_raf` ("Arka Raftaki Ürünlerimizi Keşfet") bağlantılarına yönlendiren yüksek çözünürlüklü PNG/SVG QR kod ve yazdırılabilir vitrin afişi üret.
-- [ ] QR bağlantılarından gelen ziyaretleri (`?src=qr_vitrin` / `?src=qr_arka_raf`) gizlilik dostu biçimde sayan `qr_scan_events` kaydını ve esnaf analitik özetine yansımasını ekle.
-- [ ] Esnaf paneline "Vitrin QR Afişini İndir / Yazdır" modüler bileşenini ekle.
+- [x] `GET /api/v1/stores/me/qr-poster` (`esnaf`): mağazanın `/magaza/{slug}` ve doğrudan `/magaza/{slug}?tab=arka_raf` ("Arka Raftaki Ürünlerimizi Keşfet") bağlantılarına yönlendiren yüksek çözünürlüklü PNG/SVG QR kod ve yazdırılabilir vitrin afişi üret.
+- [x] QR bağlantılarından gelen ziyaretleri (`?src=qr_vitrin` / `?src=qr_arka_raf`) gizlilik dostu biçimde sayan `qr_scan_events` kaydını ve esnaf analitik özetine yansımasını ekle.
+- [x] Esnaf paneline "Vitrin QR Afişini İndir / Yazdır" modüler bileşenini ekle.
 
 ## 2. Favori Mağazalar ve Ürün Takip Sistemi
 
-- [ ] `favorite_stores(user_id, store_id)` ve `favorite_products(user_id, product_id)` tablolarını benzersiz bileşik `INDEX` (`UNIQUE(user_id, target_id)`) ile oluştur ve migration'ını uygula.
-- [ ] `POST /api/v1/favorites/stores/{store_id}`, `DELETE /api/v1/favorites/stores/{store_id}` ve `GET /api/v1/favorites/stores` (zorunlu sayfalama) uç noktalarını yaz.
-- [ ] `POST /api/v1/favorites/products/{product_id}`, `DELETE /api/v1/favorites/products/{product_id}` ve `GET /api/v1/favorites/products` (zorunlu sayfalama) uç noktalarını yaz.
+- [x] `favorite_stores(user_id, store_id)` ve `favorite_products(user_id, product_id)` tablolarını benzersiz bileşik `INDEX` (`UNIQUE(user_id, target_id)`) ile oluştur ve migration'ını uygula.
+- [x] `POST /api/v1/favorites/stores/{store_id}`, `DELETE /api/v1/favorites/stores/{store_id}` ve `GET /api/v1/favorites/stores` (zorunlu sayfalama) uç noktalarını yaz.
+- [x] `POST /api/v1/favorites/products/{product_id}`, `DELETE /api/v1/favorites/products/{product_id}` ve `GET /api/v1/favorites/products` (zorunlu sayfalama) uç noktalarını yaz.
 
 ## 3. Fiyat Düşüşü ve "Tekrar Stokta" Bildirim Tetikleyicileri
 
-- [ ] Tükenen (`stock_quantity == 0`) ürünler için müşterilerin `POST /api/v1/products/{product_id}/stock-alert` ile tekrar stok bildirimi talep etmesini sağla.
-- [ ] Esnaf ürün stokunu `0`'dan pozitif değere çıkardığında veya fiyatını en az `%5` düşürdüğünde, ilgili takipçi/favori müşterilere Faz 8 bildirim servisi üzerinden otomatik Türkçe bildirim oluştur.
-- [ ] Ön yüzde mağaza ve ürün kartlarına erişilebilir favori butonu (`aria-pressed`, `150–250 ms` mikro etkileşim) ve `favorilerim.html` sayfasını ekle.
+- [x] Tükenen (`stock_quantity == 0`) ürünler için müşterilerin `POST /api/v1/products/{product_id}/stock-alert` ile tekrar stok bildirimi talep etmesini sağla.
+- [x] Esnaf ürün stokunu `0`'dan pozitif değere çıkardığında veya fiyatını en az `%5` düşürdüğünde, ilgili takipçi/favori müşterilere Faz 8 bildirim servisi üzerinden otomatik Türkçe bildirim oluştur.
+- [x] Ön yüzde mağaza ve ürün kartlarına erişilebilir favori butonu (`aria-pressed`, `150–250 ms` mikro etkileşim) ve `favorilerim.html` sayfasını ekle.
 
 ## 4. 4 Temel İlke Doğrulaması ve Faz 11 Kapanışı
 
-- [ ] **(i) Güvenlik:** Favori ve stok uyarı kayıtları yalnızca ilgili kullanıcıya ait (`user_id == current_user.id`); QR parametreleri `Pydantic 2.10.3` ile doğrulanıyor; tüm SQL sorguları parametreli `SQLAlchemy 2.0.36`.
-- [ ] **(ii) Performans ve Hız:** `favorite_stores`, `favorite_products` ve `stock_alerts` tablolarında bileşik indeksler aktif; `SELECT *` yok; tüm favori listeleri sayfalı (`pagination`).
-- [ ] **(iii) Kullanıcı Deneyimi (UX):** Favori ekleme/çıkarma anında `toast` geri bildirimi, boş favori listesinde keşfe yönlendiren `empty state` ve sade Türkçe uyarılar çalışıyor.
-- [ ] **(iv) Front-End Tasarım Kalitesi:** Favori kartları ve QR indirme alanı mobil, tablet ve masaüstü uyumlu (`responsive`), `>= 4.5:1` kontrastlı ve `44x44 px` dokunma alanlı.
-- [ ] `pytest 8.3.4` + `httpx 0.28.1` ile QR üretimi, favori ekleme/silme, stok yenileme/fiyat düşüşü bildirim tetikleme ve IDOR testlerini yazıp geçir.
-- [ ] Tamamlanan maddeleri `[x]` işaretle ve `feat(engagement): add QR storefront bridge, favorites and restock/price-drop alerts` mesajıyla GitHub'a commit/push yap.
+- [x] **(i) Güvenlik:** Favori ve stok uyarı kayıtları yalnızca ilgili kullanıcıya ait (`user_id == current_user.id`); QR parametreleri `Pydantic 2.10.3` ile doğrulanıyor; tüm SQL sorguları parametreli `SQLAlchemy 2.0.36`.
+- [x] **(ii) Performans ve Hız:** `favorite_stores`, `favorite_products` ve `stock_alerts` tablolarında bileşik indeksler aktif; `SELECT *` yok; tüm favori listeleri sayfalı (`pagination`).
+- [x] **(iii) Kullanıcı Deneyimi (UX):** Favori ekleme/çıkarma anında `toast` geri bildirimi, boş favori listesinde keşfe yönlendiren `empty state` ve sade Türkçe uyarılar çalışıyor.
+- [x] **(iv) Front-End Tasarım Kalitesi:** Favori kartları ve QR indirme alanı mobil, tablet ve masaüstü uyumlu (`responsive`), `>= 4.5:1` kontrastlı ve `44x44 px` dokunma alanlı.
+- [x] `pytest 8.3.4` + `httpx 0.28.1` ile QR üretimi, favori ekleme/silme, stok yenileme/fiyat düşüşü bildirim tetikleme ve IDOR testlerini yazıp geçir.
+- [x] Tamamlanan maddeleri `[x]` işaretle ve `feat(engagement): add QR storefront bridge, favorites and restock/price-drop alerts` mesajıyla GitHub'a commit/push yap.

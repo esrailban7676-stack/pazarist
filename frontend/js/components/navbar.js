@@ -82,6 +82,7 @@ function renderHeader(headerEl, user, activePage) {
   navLinks.appendChild(makeNavLink(`${root}/suzgec.html`, "Akıllı Süzgeç", "suzgec", activePage));
 
   if (user?.role === "musteri") {
+    navLinks.appendChild(makeNavLink(`${root}/favorilerim.html`, "Favorilerim", "favorites", activePage));
     navLinks.appendChild(makeNavLink(`${root}/sepet.html`, "Sepetim", "cart", activePage));
     navLinks.appendChild(makeNavLink(`${root}/siparislerim.html`, "Siparişlerim", "orders", activePage));
     navLinks.appendChild(makeNavLink(`${root}/pages/butcem.html`, "Bütçem", "budget", activePage));

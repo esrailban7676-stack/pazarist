@@ -3,7 +3,15 @@
 from app.models.budget import UserBudget
 from app.models.catalog import Category, Product, ProductImage
 from app.models.commerce import Cart, CartItem, Order, OrderItem
-from app.models.engagement import Notification, Question, Review
+from app.models.engagement import (
+    FavoriteProduct,
+    FavoriteStore,
+    Notification,
+    QrScanEvent,
+    Question,
+    Review,
+    StockAlert,
+)
 from app.models.location import Location
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
 from app.models.store import Store, StoreVerification
@@ -28,4 +36,8 @@ __all__ = [
     "Review",
     "Notification",
     "UserBudget",
+    "FavoriteStore",
+    "FavoriteProduct",
+    "StockAlert",
+    "QrScanEvent",
 ]

@@ -2,6 +2,7 @@
  * Pazarist Modüler Yerel Esnaf Mağaza Kartı Bileşeni (XSS-Güvenli)
  */
 import { createEl } from "../api/client.js";
+import { createFavoriteButton } from "./favoriteButton.js";
 
 /**
  * Mağaza nesnesinden erişilebilir mağaza kartı DOM öğesi üretir.
@@ -75,6 +76,16 @@ export function createStoreCard(store) {
         text: "Vitrini İncele",
         attrs: { href: `./magaza.html?slug=${encodeURIComponent(store.slug)}` },
       }),
+      ...(store.id
+        ? [
+            createFavoriteButton({
+              type: "store",
+              targetId: store.id,
+              targetName: store.name,
+              initialPressed: Boolean(store.is_favorite),
+            }),
+          ]
+        : []),
     ],
   });
 

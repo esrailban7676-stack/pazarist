@@ -8,7 +8,7 @@
  */
 
 import { ADMIN_ENDPOINTS, STORE_ENDPOINTS } from "../config.js";
-import { AuthApiError, authorizedFetch } from "./auth.js";
+import { AuthApiError, authorizedFetch, getAccessToken } from "./auth.js";
 
 /**
  * @param {string} url
@@ -72,10 +72,12 @@ export async function listPublicStores(params = {}) {
 /**
  * Benzersiz slug ile herkese açık dijital vitrin başlığını getirir (`GET /api/v1/stores/{slug}`).
  * @param {string} slug
- * @param {{ signal?: AbortSignal }} [options]
+ * @param {{ signal?: AbortSignal, src?: string }} [options]
  */
 export async function getStoreBySlug(slug, options = {}) {
-  const payload = await fetchPublicJson(STORE_ENDPOINTS.bySlug(slug), options);
+  const { src, ...fetchOptions } = options;
+  const query = src === "qr_vitrin" || src === "qr_arka_raf" ? `?src=${encodeURIComponent(src)}` : "";
+  const payload = await fetchPublicJson(`${STORE_ENDPOINTS.bySlug(slug)}${query}`, fetchOptions);
   return payload.data;
 }
 
@@ -153,4 +155,33 @@ export async function verifyStore(storeId, decision) {
     body: JSON.stringify(decision),
   });
   return payload.data;
+}
+
+/**
+ * Esnafın kendi mağazası için PNG/SVG QR kod afişini indirilebilir Blob olarak getirir.
+ * @param {{ target?: "vitrin" | "arka_raf", format?: "png" | "svg", mode?: "poster" | "qr" }} [params]
+ */
+export async function fetchMyStoreQrPoster({
+  target = "vitrin",
+  format = "png",
+  mode = "poster",
+} = {}) {
+  const search = new URLSearchParams({ target, format, mode });
+  const token = getAccessToken();
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const response = await fetch(`${STORE_ENDPOINTS.myQrPoster}?${search.toString()}`, {
+    method: "GET",
+    headers,
+  });
+  if (!response.ok) {
+    throw new AuthApiError("QR vitrin afişi üretilemedi. Lütfen mağaza profilinizi kontrol edin.", {
+      status: response.status,
+      errorCode: `HTTP_${response.status}`,
+    });
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const filename = match ? match[1] : `pazarist-qr-${target}.${format}`;
+  return { blob, filename };
 }
