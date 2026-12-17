@@ -45,6 +45,10 @@ export async function initNavbar({ activePage = "" } = {}) {
   return user;
 }
 
+function getFrontendRoot() {
+  return window.location.pathname.includes("/pages/") ? ".." : ".";
+}
+
 function makeNavLink(href, label, id, activePage, extraChildren = []) {
   const isCurrent = activePage === id;
   return createEl("a", {
@@ -61,10 +65,11 @@ function makeNavLink(href, label, id, activePage, extraChildren = []) {
 function renderHeader(headerEl, user, activePage) {
   clearElement(headerEl);
   headerEl.className = "site-header";
+  const root = getFrontendRoot();
 
   const brand = createEl("a", {
     className: "brand-link",
-    attrs: { href: "./index.html" },
+    attrs: { href: `${root}/index.html` },
     children: [
       createEl("span", { className: "brand-mark", text: "P", attrs: { "aria-hidden": "true" } }),
       createEl("span", { text: "Pazarist" }),
@@ -72,17 +77,18 @@ function renderHeader(headerEl, user, activePage) {
   });
 
   const navLinks = createEl("div", { className: "nav-links" });
-  navLinks.appendChild(makeNavLink("./index.html", "Ana Sayfa", "home", activePage));
-  navLinks.appendChild(makeNavLink("./kesif.html", "Keşfet", "discover", activePage));
-  navLinks.appendChild(makeNavLink("./suzgec.html", "Akıllı Süzgeç", "suzgec", activePage));
+  navLinks.appendChild(makeNavLink(`${root}/index.html`, "Ana Sayfa", "home", activePage));
+  navLinks.appendChild(makeNavLink(`${root}/kesif.html`, "Keşfet", "discover", activePage));
+  navLinks.appendChild(makeNavLink(`${root}/suzgec.html`, "Akıllı Süzgeç", "suzgec", activePage));
 
   if (user?.role === "musteri") {
-    navLinks.appendChild(makeNavLink("./sepet.html", "Sepetim", "cart", activePage));
-    navLinks.appendChild(makeNavLink("./siparislerim.html", "Siparişlerim", "orders", activePage));
+    navLinks.appendChild(makeNavLink(`${root}/sepet.html`, "Sepetim", "cart", activePage));
+    navLinks.appendChild(makeNavLink(`${root}/siparislerim.html`, "Siparişlerim", "orders", activePage));
+    navLinks.appendChild(makeNavLink(`${root}/pages/butcem.html`, "Bütçem", "budget", activePage));
   } else if (user?.role === "esnaf") {
-    navLinks.appendChild(makeNavLink("./esnaf-panel.html", "Esnaf Paneli", "merchant", activePage));
+    navLinks.appendChild(makeNavLink(`${root}/esnaf-panel.html`, "Esnaf Paneli", "merchant", activePage));
   } else if (user?.role === "admin") {
-    navLinks.appendChild(makeNavLink("./admin-panel.html", "Admin Paneli", "admin", activePage));
+    navLinks.appendChild(makeNavLink(`${root}/admin-panel.html`, "Admin Paneli", "admin", activePage));
   }
 
   const navActions = createEl("div", { className: "nav-actions" });
@@ -93,7 +99,7 @@ function renderHeader(headerEl, user, activePage) {
       text: "0",
       attrs: { id: "nav-unread-badge", hidden: true },
     });
-    const notifLink = makeNavLink("./bildirimler.html", "Bildirimler ", "notifications", activePage, [
+    const notifLink = makeNavLink(`${root}/bildirimler.html`, "Bildirimler ", "notifications", activePage, [
       unreadBadge,
     ]);
     navActions.appendChild(notifLink);
@@ -115,9 +121,9 @@ function renderHeader(headerEl, user, activePage) {
       try {
         await logoutUser();
         showToast("Oturumunuz güvenli biçimde kapatıldı.", { type: "info" });
-        window.location.href = "./index.html";
+        window.location.href = `${root}/index.html`;
       } catch {
-        window.location.href = "./index.html";
+        window.location.href = `${root}/index.html`;
       }
     });
     navActions.appendChild(logoutBtn);
@@ -126,14 +132,14 @@ function renderHeader(headerEl, user, activePage) {
       createEl("a", {
         className: "btn btn-outline btn-sm",
         text: "Giriş Yap",
-        attrs: { href: "./giris.html" },
+        attrs: { href: `${root}/giris.html` },
       })
     );
     navActions.appendChild(
       createEl("a", {
         className: "btn btn-sm",
         text: "Kayıt Ol",
-        attrs: { href: "./kayit.html" },
+        attrs: { href: `${root}/kayit.html` },
       })
     );
   }

@@ -31,6 +31,7 @@ from app.schemas.smart_filter import (
     WaitlistItemResponse,
     WaitlistStatus,
 )
+from app.services.budget_service import get_smart_filter_budget_context
 
 COOLING_OFF_HOURS = 72
 ACTIVE_WAITLIST_STATUSES: tuple[str, ...] = ("beklemede", "sure_doldu")
@@ -244,6 +245,14 @@ def evaluate_product(
         )
     )
 
+    budget_context = get_smart_filter_budget_context(
+        db,
+        user_id=current_user.id,
+        product_price=product.price,
+    )
+    if budget_context is not None:
+        reasons.append(budget_context.guidance_message)
+
     record = SmartFilterScore(
         user_id=current_user.id,
         product_id=product.id,
@@ -289,6 +298,7 @@ def evaluate_product(
         suggest_waitlist=suggest_waitlist,
         waitlist_action_hint=waitlist_action_hint,
         waitlist_endpoint=waitlist_endpoint,
+        budget_context=budget_context,
         user_note=record.user_note,
         created_at=_ensure_utc(record.created_at),
     )

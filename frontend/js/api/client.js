@@ -157,6 +157,14 @@ export function apiPost(urlOrPath, body, options = {}) {
   });
 }
 
+export function apiPut(urlOrPath, body, options = {}) {
+  return apiRequest(urlOrPath, {
+    ...options,
+    method: "PUT",
+    body: body instanceof FormData ? body : JSON.stringify(body ?? {}),
+  });
+}
+
 export function apiPatch(urlOrPath, body, options = {}) {
   return apiRequest(urlOrPath, {
     ...options,

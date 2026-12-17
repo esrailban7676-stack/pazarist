@@ -4,6 +4,7 @@
  */
 
 import {
+  BUDGET_ENDPOINTS,
   CART_ENDPOINTS,
   NOTIFICATION_ENDPOINTS,
   ORDER_ENDPOINTS,
@@ -13,7 +14,7 @@ import {
   STORE_ENDPOINTS,
   WAITLIST_ENDPOINTS,
 } from "../config.js";
-import { apiDelete, apiGet, apiPatch, apiPost, buildQueryString } from "./client.js";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut, buildQueryString } from "./client.js";
 
 /* --- Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi --- */
 
@@ -193,4 +194,36 @@ export async function markNotificationRead(notificationId) {
 export async function markAllNotificationsRead() {
   const res = await apiPatch(NOTIFICATION_ENDPOINTS.readAll, {}, { auth: true });
   return res;
+}
+
+/* --- Kişisel Bütçe Yönetimi ve Tasarruf Raporu --- */
+
+export async function upsertMyBudget({
+  year_month = null,
+  monthly_limit,
+  warning_threshold_pct = 80,
+}) {
+  const body = {
+    monthly_limit: Number(monthly_limit),
+    warning_threshold_pct: Number(warning_threshold_pct),
+  };
+  if (year_month) {
+    body.year_month = year_month;
+  }
+  const res = await apiPut(BUDGET_ENDPOINTS.me, body, { auth: true });
+  return res;
+}
+
+export async function getMyBudgetStatus(month = "") {
+  const res = await apiGet(`${BUDGET_ENDPOINTS.status}${buildQueryString({ month })}`, {
+    auth: true,
+  });
+  return res.data;
+}
+
+export async function getMySavingsReport(months = 6) {
+  const res = await apiGet(`${BUDGET_ENDPOINTS.savingsReport}${buildQueryString({ months })}`, {
+    auth: true,
+  });
+  return res.data;
 }

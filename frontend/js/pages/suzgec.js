@@ -182,6 +182,18 @@ function renderEvaluationResult(data) {
   actions.appendChild(cartBtn);
 
   resultBox.appendChild(scoreBox);
+  if (data.budget_context && data.budget_context.has_budget) {
+    const bc = data.budget_context;
+    resultBox.appendChild(
+      createEl("div", {
+        className: bc.fits_remaining_budget ? "alert alert-info" : "alert alert-warning",
+        children: [
+          createEl("strong", { text: "Aylık Bütçe Rehberi: " }),
+          createEl("span", { text: bc.guidance_message }),
+        ],
+      })
+    );
+  }
   resultBox.appendChild(createEl("h3", { text: "Skorlama Gerekçeleri", attrs: { style: "margin:0;font-size:1rem" } }));
   resultBox.appendChild(reasonList);
   if (data.waitlist_action_hint) {

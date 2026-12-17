@@ -14,6 +14,7 @@ import { showToast } from "../components/toast.js";
 
 const cartContent = document.getElementById("cart-content");
 const coolingAlert = document.getElementById("cart-cooling-alert");
+const budgetAlert = document.getElementById("cart-budget-alert");
 
 async function loadCart() {
   clearElement(cartContent);
@@ -49,6 +50,43 @@ function renderCart(cart) {
     coolingAlert.hidden = false;
   } else {
     coolingAlert.hidden = true;
+  }
+
+  if (budgetAlert) {
+    clearElement(budgetAlert);
+    if (cart.budget_warning && cart.budget_warning.active) {
+      budgetAlert.appendChild(
+        createEl("div", {
+          className: "stack-sm",
+          children: [
+            createEl("strong", { text: "Aylık Bütçe Aşım Uyarısı" }),
+            createEl("p", {
+              text: cart.budget_warning.message,
+              attrs: { style: "margin:0" },
+            }),
+            createEl("div", {
+              className: "row",
+              attrs: { style: "gap:8px;flex-wrap:wrap" },
+              children: [
+                createEl("a", {
+                  className: "btn btn-outline btn-sm",
+                  text: "72 Saat Bekleme Listesi",
+                  attrs: { href: "./suzgec.html" },
+                }),
+                createEl("a", {
+                  className: "btn btn-outline btn-sm",
+                  text: "Bütçemi Yönet",
+                  attrs: { href: "./pages/butcem.html" },
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+      budgetAlert.hidden = false;
+    } else {
+      budgetAlert.hidden = true;
+    }
   }
 
   const stores = cart.stores || [];

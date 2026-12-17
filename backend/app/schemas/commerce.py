@@ -80,6 +80,19 @@ class CartCoolingOffNotice(BaseModel):
     message: str
 
 
+class CartBudgetWarning(BaseModel):
+    """Sepet tutarı kullanıcının aktif aylık bütçe limitini aştığında gösterilen uyarı."""
+
+    active: bool = True
+    year_month: str
+    monthly_limit: Decimal
+    total_spent: Decimal
+    remaining_budget: Decimal
+    cart_total: Decimal
+    exceeded_amount: Decimal
+    message: str
+
+
 class CartItemResponse(BaseModel):
     """Sepetteki tekil ürün kalemi yanıtı."""
 
@@ -125,6 +138,7 @@ class CartResponse(BaseModel):
     has_cooling_off_notice: bool = False
     cooling_off_notice: CartCoolingOffNotice | None = None
     cooling_off_notices: list[CartCoolingOffNotice] = Field(default_factory=list)
+    budget_warning: CartBudgetWarning | None = None
     stores: list[CartStoreGroupResponse] = Field(default_factory=list)
 
 

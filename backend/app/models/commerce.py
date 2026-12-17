@@ -43,6 +43,7 @@ class Order(TimestampMixin, Base):
         Index("ix_orders_user_status", "user_id", "status"),
         Index("ix_orders_store_status", "store_id", "status"),
         Index("ix_orders_user_status_created", "user_id", "status", "created_at"),
+        Index("ix_orders_user_created_status", "user_id", "created_at", "status"),
         Index("ix_orders_store_status_created", "store_id", "status", "created_at"),
     )
 

@@ -44,6 +44,19 @@ class SmartFilterEvaluateRequest(StrictSchema):
         return cleaned or None
 
 
+class SmartFilterBudgetContext(BaseModel):
+    """Akıllı Ürün Süzgeci'nde kullanıcının aktif aylık bütçe bağlamı."""
+
+    has_budget: bool = True
+    year_month: str
+    monthly_limit: float
+    remaining_budget: float
+    remaining_budget_ratio_pct: float
+    product_price_ratio_of_remaining_pct: float | None = None
+    fits_remaining_budget: bool
+    guidance_message: str
+
+
 class SmartFilterEvaluateResponse(BaseModel):
     """Bilinçli Satın Alma Skoru, gerekçeler ve 72 saat bekleme önerisi yanıtı."""
 
@@ -62,6 +75,7 @@ class SmartFilterEvaluateResponse(BaseModel):
     suggest_waitlist: bool
     waitlist_action_hint: str
     waitlist_endpoint: str | None = None
+    budget_context: SmartFilterBudgetContext | None = None
     user_note: str | None = None
     created_at: datetime
 

@@ -120,3 +120,9 @@ export const NOTIFICATION_ENDPOINTS = Object.freeze({
 export const QUESTION_ENDPOINTS = Object.freeze({
   myList: `${API_BASE_URL}/api/v1/questions/me`,
 });
+
+export const BUDGET_ENDPOINTS = Object.freeze({
+  me: `${API_BASE_URL}/api/v1/budget/me`,
+  status: `${API_BASE_URL}/api/v1/budget/me/status`,
+  savingsReport: `${API_BASE_URL}/api/v1/budget/me/savings-report`,
+});
