@@ -9,6 +9,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
+from app.core.cache import invalidate_analytics_cache
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
@@ -480,6 +481,7 @@ def create_order_from_cart(
             )
 
         db.commit()
+        invalidate_analytics_cache(store.id)
     except HTTPException:
         db.rollback()
         raise
@@ -603,6 +605,7 @@ def cancel_customer_order(
             order_number=order.order_number,
         )
         db.commit()
+        invalidate_analytics_cache(order.store_id)
     except HTTPException:
         db.rollback()
         raise
@@ -713,6 +716,7 @@ def update_merchant_order_status(
             status_label=target_label,
         )
         db.commit()
+        invalidate_analytics_cache(order.store_id)
     except HTTPException:
         db.rollback()
         raise

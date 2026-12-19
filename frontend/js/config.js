@@ -32,6 +32,11 @@ export const STORE_ENDPOINTS = Object.freeze({
   me: `${API_BASE_URL}/api/v1/stores/me`,
   myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
   myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
+  myAnalyticsOverview: `${API_BASE_URL}/api/v1/stores/me/analytics/overview`,
+  myBackShelfImpact: `${API_BASE_URL}/api/v1/stores/me/analytics/back-shelf-impact`,
+  myProductInsights: `${API_BASE_URL}/api/v1/stores/me/analytics/product-insights`,
+  myOrdersCsv: `${API_BASE_URL}/api/v1/stores/me/reports/orders.csv`,
+  myInventoryCsv: `${API_BASE_URL}/api/v1/stores/me/reports/inventory.csv`,
   myOrders: `${API_BASE_URL}/api/v1/stores/me/orders`,
   myOrderStatus: (orderId) =>
     `${API_BASE_URL}/api/v1/stores/me/orders/${encodeURIComponent(orderId)}/status`,

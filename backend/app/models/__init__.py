@@ -1,5 +1,6 @@
 """Tüm çekirdek SQLAlchemy 2.0.36 modellerinin merkezi dışa aktarımı."""
 
+from app.models.analytics import ProductViewEvent, QrScanEvent
 from app.models.catalog import Category, Product, ProductImage
 from app.models.commerce import Cart, CartItem, Order, OrderItem
 from app.models.engagement import Notification, Question, Review
@@ -26,4 +27,6 @@ __all__ = [
     "Question",
     "Review",
     "Notification",
+    "ProductViewEvent",
+    "QrScanEvent",
 ]
