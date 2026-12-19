@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.budget import CartBudgetWarning
 from app.schemas.common import StrictSchema
 from app.utils.sanitize import sanitize_plain_text
 
@@ -125,6 +126,7 @@ class CartResponse(BaseModel):
     has_cooling_off_notice: bool = False
     cooling_off_notice: CartCoolingOffNotice | None = None
     cooling_off_notices: list[CartCoolingOffNotice] = Field(default_factory=list)
+    budget_warning: CartBudgetWarning | None = None
     stores: list[CartStoreGroupResponse] = Field(default_factory=list)
 
 

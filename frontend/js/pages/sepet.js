@@ -14,6 +14,7 @@ import { showToast } from "../components/toast.js";
 
 const cartContent = document.getElementById("cart-content");
 const coolingAlert = document.getElementById("cart-cooling-alert");
+const budgetAlert = document.getElementById("cart-budget-alert");
 
 async function loadCart() {
   clearElement(cartContent);
@@ -49,6 +50,41 @@ function renderCart(cart) {
     coolingAlert.hidden = false;
   } else {
     coolingAlert.hidden = true;
+  }
+
+  if (budgetAlert) {
+    if (cart.budget_warning && cart.budget_warning.active) {
+      const bw = cart.budget_warning;
+      clearElement(budgetAlert);
+      budgetAlert.className = `alert alert-${bw.badge_token === "danger" ? "danger" : "warning"}`;
+      budgetAlert.appendChild(
+        createEl("div", {
+          className: "cluster",
+          attrs: { style: "justify-content:space-between;align-items:center;width:100%" },
+          children: [
+            createEl("span", { text: bw.message }),
+            createEl("div", {
+              className: "cluster",
+              children: [
+                createEl("a", {
+                  className: "btn btn-outline btn-sm",
+                  text: "72 Saat Bekleme Listesi",
+                  attrs: { href: "./suzgec.html" },
+                }),
+                createEl("a", {
+                  className: "btn btn-outline btn-sm",
+                  text: "Bütçemi Gör",
+                  attrs: { href: "./pages/butcem.html" },
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+      budgetAlert.hidden = false;
+    } else {
+      budgetAlert.hidden = true;
+    }
   }
 
   const stores = cart.stores || [];

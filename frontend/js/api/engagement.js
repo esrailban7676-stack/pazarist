@@ -4,6 +4,7 @@
  */
 
 import {
+  BUDGET_ENDPOINTS,
   CART_ENDPOINTS,
   NOTIFICATION_ENDPOINTS,
   ORDER_ENDPOINTS,
@@ -13,7 +14,7 @@ import {
   STORE_ENDPOINTS,
   WAITLIST_ENDPOINTS,
 } from "../config.js";
-import { apiDelete, apiGet, apiPatch, apiPost, buildQueryString } from "./client.js";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut, buildQueryString } from "./client.js";
 
 /* --- Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi --- */
 
@@ -54,6 +55,28 @@ export async function decideWaitlistItem(itemId, decision) {
 
 export async function deleteWaitlistItem(itemId) {
   const res = await apiDelete(WAITLIST_ENDPOINTS.byId(itemId), { auth: true });
+  return res.data;
+}
+
+/* --- Kişisel Bütçe & Tasarruf Raporu --- */
+
+export async function upsertMyBudget(input) {
+  return apiPut(BUDGET_ENDPOINTS.upsert, input, { auth: true });
+}
+
+export async function getMyBudgetStatus({ month = "" } = {}) {
+  const res = await apiGet(
+    `${BUDGET_ENDPOINTS.status}${buildQueryString({ month })}`,
+    { auth: true }
+  );
+  return res.data;
+}
+
+export async function getMySavingsReport({ months = 6 } = {}) {
+  const res = await apiGet(
+    `${BUDGET_ENDPOINTS.savingsReport}${buildQueryString({ months })}`,
+    { auth: true }
+  );
   return res.data;
 }
 

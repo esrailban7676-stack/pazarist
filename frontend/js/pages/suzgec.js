@@ -132,7 +132,14 @@ function renderEvaluationResult(data) {
           createEl("span", { className: `badge badge-${tone}`, text: data.recommendation_label }),
           createEl("strong", { text: `${data.product_name} (${formatCurrency(data.product_price)})` }),
           createEl("p", { className: "meta-text", text: data.savings_suggestion }),
-        ],
+          data.budget_context?.has_budget
+            ? createEl("p", {
+                className: "meta-text",
+                text: `Aylık Bütçe Durumu: ${data.budget_context.advisory_message}`,
+                attrs: { style: "font-weight:600" },
+              })
+            : null,
+        ].filter(Boolean),
       }),
     ],
   });

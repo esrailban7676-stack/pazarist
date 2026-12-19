@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kişisel Bütçem &amp; Tasarruf Raporu — Pazarist</title>
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section class="hero-banner">
+        <span class="badge badge-arka-raf">Bilinçli Tüketim &amp; Bütçe Kalkanı</span>
+        <h1 class="hero-title">Kişisel Bütçem &amp; Dürtüsel Tasarruf Raporu</h1>
+        <p class="hero-lead">
+          Aylık yerel alışveriş bütçe limitinizi belirleyin, kategori bazlı harcamalarınızı izleyin ve
+          72 Saat Bekleme Listesi'nden vazgeçerek elde ettiğiniz tasarrufu görün.
+        </p>
+      </section>
+
+      <section class="card card-lg stack" aria-label="Ay Seçimi">
+        <div class="cluster" style="justify-content: space-between; align-items: flex-end">
+          <div class="form-group" style="min-width: 220px">
+            <label class="form-label" for="budget-month-picker">İncelenen Ay</label>
+            <input id="budget-month-picker" class="input" type="month" />
+          </div>
+          <a class="btn btn-outline btn-sm" href="../suzgec.html">
+            72 Saat Bekleme Listesine Git
+          </a>
+        </div>
+      </section>
+
+      <section id="budget-kpi-grid" class="grid-4" aria-label="Aylık Bütçe Özet Kartları">
+        <article class="stat-card">
+          <p class="stat-label">Aylık Bütçe Limiti</p>
+          <p id="kpi-limit" class="stat-value">—</p>
+          <p id="kpi-threshold-hint" class="stat-hint">Hedef belirlenmedi</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Bu Ay Harcanan</p>
+          <p id="kpi-spent" class="stat-value">0,00 TL</p>
+          <p class="stat-hint">İptal edilmeyen siparişler</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">Kalan Bütçe</p>
+          <p id="kpi-remaining" class="stat-value">—</p>
+          <p id="kpi-usage-hint" class="stat-hint">Bütçe kullanım oranı</p>
+        </article>
+        <article class="stat-card">
+          <p class="stat-label">6 Aylık Önlenen Harcama</p>
+          <p id="kpi-savings" class="stat-value">0,00 TL</p>
+          <p id="kpi-abandoned-hint" class="stat-hint">Bekleme listesinden vazgeçilen</p>
+        </article>
+      </section>
+
+      <div class="grid-2">
+        <section class="card card-lg stack" aria-labelledby="budget-progress-heading">
+          <div class="cluster" style="justify-content: space-between; align-items: center">
+            <h2 id="budget-progress-heading" class="section-title" style="font-size: var(--text-xl)">
+              Bütçe Kullanım Durumu
+            </h2>
+            <span id="budget-status-badge" class="badge">Yükleniyor</span>
+          </div>
+
+          <div id="budget-status-skeleton" class="stack">
+            <div class="skeleton skeleton-line"></div>
+            <div class="skeleton skeleton-line short"></div>
+          </div>
+
+          <div id="budget-progress-panel" class="stack" hidden>
+            <div
+              id="budget-progressbar"
+              class="budget-progress-track"
+              role="progressbar"
+              aria-label="Aylık bütçe kullanım yüzdesi"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="budget-progress-fill" class="budget-progress-fill" data-tone="unset"></div>
+            </div>
+            <div class="cluster" style="justify-content: space-between">
+              <span id="budget-usage-label" class="meta-text">%0</span>
+              <span id="budget-limit-label" class="meta-text">Limit: —</span>
+            </div>
+            <div id="budget-status-alert" class="alert" role="status"></div>
+          </div>
+
+          <div id="budget-empty-state" hidden></div>
+        </section>
+
+        <section class="card card-lg stack" aria-labelledby="budget-form-heading">
+          <h2 id="budget-form-heading" class="section-title" style="font-size: var(--text-xl)">
+            Aylık Bütçe Hedefi Belirle / Güncelle
+          </h2>
+          <form id="budget-form" class="stack">
+            <div class="form-group">
+              <label class="form-label" for="budget-limit-input">
+                Aylık Alışveriş Limiti (TL)
+              </label>
+              <input
+                id="budget-limit-input"
+                class="input"
+                type="number"
+                step="0.01"
+                min="1"
+                max="10000000"
+                required
+                placeholder="Örn: 3500"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="budget-threshold-input">
+                Uyarı Eşiği: <strong id="budget-threshold-val">%80</strong>
+              </label>
+              <input
+                id="budget-threshold-input"
+                type="range"
+                min="50"
+                max="100"
+                step="5"
+                value="80"
+              />
+              <span class="meta-text">
+                Bütçenizin bu yüzdesine ulaşıldığında sepet ve bütçe panelinde nazik uyarı gösterilir.
+              </span>
+            </div>
+
+            <button id="budget-save-btn" class="btn" type="submit">
+              Bütçe Hedefini Kaydet
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <section class="card card-lg stack" aria-labelledby="category-breakdown-heading">
+        <h2 id="category-breakdown-heading" class="section-title" style="font-size: var(--text-xl)">
+          Kategori Bazlı Aylık Harcama Dağılımı
+        </h2>
+        <div id="category-breakdown-box" class="stack" aria-live="polite">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+      </section>
+
+      <section class="card card-lg stack" aria-labelledby="savings-report-heading">
+        <div class="cluster" style="justify-content: space-between; align-items: center">
+          <div>
+            <h2 id="savings-report-heading" class="section-title" style="font-size: var(--text-xl)">
+              Son 6 Ay: Harcama vs. Önlenen Dürtüsel Alışveriş Tasarrufu
+            </h2>
+            <p id="savings-supportive-msg" class="meta-text">Rapor hazırlanıyor...</p>
+          </div>
+          <span id="savings-ratio-badge" class="badge badge-success">%0 Tasarruf Oranı</span>
+        </div>
+
+        <div class="savings-legend">
+          <span class="savings-legend-item">
+            <span class="savings-legend-dot" style="background-color: var(--color-primary)"></span>
+            <span>Gerçekleşen Harcama (TL)</span>
+          </span>
+          <span class="savings-legend-item">
+            <span class="savings-legend-dot" style="background-color: var(--color-success)"></span>
+            <span>Önlenen Dürtüsel Harcama / Tasarruf (TL)</span>
+          </span>
+        </div>
+
+        <div id="savings-chart-container" class="savings-chart-wrap" aria-live="polite">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="../js/pages/butcem.js"></script>
+  </body>
+</html>
