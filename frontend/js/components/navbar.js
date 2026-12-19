@@ -77,11 +77,14 @@ function renderHeader(headerEl, user, activePage) {
   navLinks.appendChild(makeNavLink("./suzgec.html", "Akıllı Süzgeç", "suzgec", activePage));
 
   if (user?.role === "musteri") {
+    navLinks.appendChild(makeNavLink("./favorilerim.html", "Favorilerim", "favorites", activePage));
     navLinks.appendChild(makeNavLink("./sepet.html", "Sepetim", "cart", activePage));
     navLinks.appendChild(makeNavLink("./siparislerim.html", "Siparişlerim", "orders", activePage));
   } else if (user?.role === "esnaf") {
+    navLinks.appendChild(makeNavLink("./favorilerim.html", "Favorilerim", "favorites", activePage));
     navLinks.appendChild(makeNavLink("./esnaf-panel.html", "Esnaf Paneli", "merchant", activePage));
   } else if (user?.role === "admin") {
+    navLinks.appendChild(makeNavLink("./favorilerim.html", "Favorilerim", "favorites", activePage));
     navLinks.appendChild(makeNavLink("./admin-panel.html", "Admin Paneli", "admin", activePage));
   }
 

@@ -19,12 +19,16 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Order, OrderItem
+from app.models.engagement import QrScanEvent
 from app.models.store import Store, StoreVerification
 from app.models.user import User
 from app.services.notification_service import notify_store_verification
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.store import (
     PendingStoreItemResponse,
+    QrPosterFormat,
+    QrPosterTarget,
+    QrSourceType,
     StoreAnalyticsResponse,
     StoreCreateRequest,
     StoreDetailResponse,
@@ -37,6 +41,7 @@ from app.schemas.store import (
     build_location_card,
     build_verification_badge,
 )
+from app.utils.qr_code import render_qr_poster_png, render_qr_poster_svg
 from app.utils.slug import generate_unique_store_slug
 
 
@@ -626,7 +631,12 @@ def verify_store_by_admin(
     return _to_detail_response(db, store)
 
 
-def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
+def get_public_store_by_slug(
+    db: Session,
+    *,
+    slug: str,
+    src: QrSourceType | None = None,
+) -> StorePublicResponse:
     """Herkese açık mağaza vitrinini TTL önbellekleme ve açık kolon seçimiyle döndürür."""
     normalized_slug = slug.strip().lower()
     cache_key = store_slug_cache_key(normalized_slug)
@@ -638,6 +648,8 @@ def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
             .where(Store.slug == normalized_slug, Store.is_published.is_(True))
             .values(view_count=Store.view_count + 1)
         )
+        if src in ("qr_vitrin", "qr_arka_raf") and cached_data.get("id"):
+            db.add(QrScanEvent(store_id=int(cached_data["id"]), source=src))
         db.commit()
         return StorePublicResponse.model_validate(cached_data)
 
@@ -664,6 +676,8 @@ def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
         .where(Store.id == store.id)
         .values(view_count=Store.view_count + 1)
     )
+    if src in ("qr_vitrin", "qr_arka_raf"):
+        db.add(QrScanEvent(store_id=store.id, source=src))
     db.commit()
 
     raw_counts = _fetch_product_counts_by_store(db, [store.id]).get(store.id)
@@ -843,6 +857,21 @@ def get_merchant_store_analytics(
         else Decimal("0.00")
     )
 
+    qr_stats = db.execute(
+        select(
+            func.count(QrScanEvent.id),
+            func.coalesce(
+                func.sum(case((QrScanEvent.source == "qr_vitrin", 1), else_=0)), 0
+            ),
+            func.coalesce(
+                func.sum(case((QrScanEvent.source == "qr_arka_raf", 1), else_=0)), 0
+            ),
+        ).where(QrScanEvent.store_id == store.id)
+    ).first()
+    qr_total_scans = int(qr_stats[0] or 0) if qr_stats else 0
+    qr_vitrin_scans = int(qr_stats[1] or 0) if qr_stats else 0
+    qr_arka_raf_scans = int(qr_stats[2] or 0) if qr_stats else 0
+
     return StoreAnalyticsResponse(
         store_id=store.id,
         store_name=store.name,
@@ -871,4 +900,51 @@ def get_merchant_store_analytics(
         back_shelf_order_item_count=back_shelf_order_item_count,
         back_shelf_order_share_percent=back_shelf_order_share_percent,
         back_shelf_completed_revenue=back_shelf_completed_revenue,
+        qr_total_scans=qr_total_scans,
+        qr_vitrin_scans=qr_vitrin_scans,
+        qr_arka_raf_scans=qr_arka_raf_scans,
     )
+
+
+def generate_merchant_qr_poster(
+    db: Session,
+    *,
+    current_user: User,
+    target: QrPosterTarget,
+    fmt: QrPosterFormat,
+    base_url: str,
+) -> tuple[bytes, str, str]:
+    """Esnafın vitrin veya arka raf bağlantısı için yazdırılabilir PNG/SVG QR afişi üretir."""
+    store = _get_owned_store_or_404(db, current_user=current_user)
+    clean_base = base_url.rstrip("/")
+    if target == "arka_raf":
+        target_url = f"{clean_base}/magaza/{store.slug}?tab=arka_raf&src=qr_arka_raf"
+        headline = "Arka Raftaki Ürünlerimizi Keşfet"
+        subtitle = "Kameranızla okutun, dükkândaki özel ürünleri hemen inceleyin."
+        suffix = "arka-raf"
+    else:
+        target_url = f"{clean_base}/magaza/{store.slug}?src=qr_vitrin"
+        headline = "Dijital Vitrinimizi Ziyaret Edin"
+        subtitle = "Tüm ürünlerimiz ve stok durumu için QR kodu okutun."
+        suffix = "vitrin"
+
+    if fmt == "svg":
+        content = render_qr_poster_svg(
+            store_name=store.name,
+            target_url=target_url,
+            headline=headline,
+            subtitle=subtitle,
+        )
+        media_type = "image/svg+xml"
+        filename = f"pazarist-{store.slug}-{suffix}-qr.svg"
+    else:
+        content = render_qr_poster_png(
+            store_name=store.name,
+            target_url=target_url,
+            headline=headline,
+            subtitle=subtitle,
+        )
+        media_type = "image/png"
+        filename = f"pazarist-{store.slug}-{suffix}-qr.png"
+
+    return content, media_type, filename

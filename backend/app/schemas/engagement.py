@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -217,3 +218,67 @@ class NotificationsReadAllResponse(BaseModel):
     """Tüm bildirimleri okundu işaretleme yanıtı."""
 
     updated_count: int = Field(ge=0)
+
+
+# ---------------------------------------------------------------------------
+# 4. Favori Mağaza, Favori Ürün ve Tekrar Stokta Uyarı Şemaları (Faz 11)
+# ---------------------------------------------------------------------------
+
+
+class FavoriteStoreItemResponse(BaseModel):
+    """Favori mağaza listesi öğesi."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    store_id: int
+    name: str
+    slug: str
+    storefront_path: str
+    tagline: str | None = None
+    city: str
+    district: str
+    neighborhood: str
+    logo_url: str | None = None
+    average_rating: Decimal
+    review_count: int = Field(ge=0)
+    is_published: bool
+    is_verified: bool
+    favorited_at: datetime
+
+
+class FavoriteProductItemResponse(BaseModel):
+    """Favori ürün listesi öğesi."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    product_id: int
+    store_id: int
+    store_name: str
+    store_slug: str
+    name: str
+    slug: str
+    price: Decimal
+    stock_quantity: int = Field(ge=0)
+    visibility_status: str
+    is_out_of_stock: bool
+    cover_image_url: str | None = None
+    favorited_at: datetime
+
+
+class FavoriteActionResponse(BaseModel):
+    """Favori ekleme/çıkarma işlem yanıtı."""
+
+    target_id: int
+    is_favorite: bool
+
+
+class StockAlertResponse(BaseModel):
+    """Tükenen ürün için tekrar stokta bildirim talebi yanıtı."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    product_id: int
+    product_name: str
+    is_active: bool
+    created_at: datetime

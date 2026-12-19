@@ -103,7 +103,7 @@
           <article class="stat-card">
             <p class="stat-label">Vitrin Görüntülenme</p>
             <p id="an-views" class="stat-value">0</p>
-            <p class="stat-hint">Toplam ziyaret</p>
+            <p id="an-qr-scans" class="stat-hint">QR tarama: 0</p>
           </article>
           <article class="stat-card">
             <p class="stat-label">Vitrin / Arka Raf</p>
@@ -137,6 +137,15 @@
             aria-selected="false"
           >
             Soru-Cevap Yönetimi
+          </button>
+          <button
+            id="mp-tab-qr"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Vitrin QR Afişi
           </button>
         </div>
 
@@ -200,6 +209,44 @@
         <section id="mp-section-questions" class="stack" hidden>
           <div id="mp-questions-list" class="stack"></div>
           <div id="mp-questions-pagination"></div>
+        </section>
+
+        <section id="mp-section-qr" class="card card-lg stack" hidden>
+          <div class="qr-poster-grid">
+            <div class="stack no-print">
+              <h2 class="section-title" style="font-size: var(--text-xl)">
+                Vitrin QR Afişini İndir / Yazdır
+              </h2>
+              <p class="meta-text">
+                Dükkânınızın camına veya arka raf köşesine asabileceğiniz yüksek çözünürlüklü QR afişi
+                üretin. Müşterileriniz telefon kamerasıyla okutup doğrudan vitrininize ulaşır.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="qr-target-select">QR Bağlantı Hedefi</label>
+                <select id="qr-target-select" class="select">
+                  <option value="vitrin">Ana Vitrin (/magaza/slug)</option>
+                  <option value="arka_raf">Arka Raftaki Ürünlerimizi Keşfet (?tab=arka_raf)</option>
+                </select>
+              </div>
+              <div class="cluster">
+                <button id="qr-download-png-btn" class="btn" type="button">
+                  PNG Afiş İndir
+                </button>
+                <button id="qr-download-svg-btn" class="btn btn-secondary" type="button">
+                  SVG Vektör İndir
+                </button>
+                <button id="qr-print-btn" class="btn btn-outline" type="button">
+                  Yazdır
+                </button>
+              </div>
+            </div>
+            <div class="qr-poster-preview">
+              <img id="qr-preview-img" alt="Mağaza Vitrin QR Afişi Ön İzleme" hidden />
+              <p id="qr-preview-hint" class="meta-text">
+                Önizleme yükleniyor...
+              </p>
+            </div>
+          </div>
         </section>
       </div>
     </main>

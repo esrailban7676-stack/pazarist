@@ -747,3 +747,97 @@
 .text-muted {
   color: var(--color-text-muted);
 }
+
+/* Faz 11 — Favori Kalp Etkileşimi (44x44 px dokunma alanı, 150-250 ms mikro etkileşim) */
+.btn-favorite {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.btn-favorite:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-muted);
+  transform: translateY(-1px);
+}
+
+.btn-favorite[aria-pressed="true"] {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.btn-favorite:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-favorite {
+    transition: none;
+  }
+  .btn-favorite:hover,
+  .btn-favorite:active {
+    transform: none;
+  }
+}
+
+/* Faz 11 — Vitrin QR Afişi Ön İzleme & Yazdırma Alanı */
+.qr-poster-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .qr-poster-grid {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+
+.qr-poster-preview {
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.qr-poster-preview img {
+  width: min(320px, 100%);
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+  .qr-poster-preview {
+    border: none;
+    box-shadow: none;
+  }
+}

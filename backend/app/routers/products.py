@@ -5,9 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, File, Form, Path, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import require_roles
+from app.core.dependencies import get_current_user, require_roles
 from app.db.session import get_db
 from app.models.user import User
+from app.schemas.engagement import StockAlertResponse
+from app.services.favorite_service import create_stock_alert
 from app.schemas.catalog import (
     ProductCreateRequest,
     ProductImageResponse,
@@ -369,6 +371,25 @@ def get_public_product_endpoint(
         success=True,
         message="Ürün bilgileri başarıyla getirildi.",
         data=product,
+    )
+
+
+@public_products_router.post(
+    "/{product_id}/stock-alert",
+    response_model=ApiResponse[StockAlertResponse],
+    status_code=status.HTTP_201_CREATED,
+    summary="Tükenen ürün için tekrar stokta bildirimi talep eder",
+)
+def create_product_stock_alert_endpoint(
+    product_id: int = Path(..., ge=1, description="Stok bildirimi istenecek ürün kimliği"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ApiResponse[StockAlertResponse]:
+    alert = create_stock_alert(db, current_user=current_user, product_id=product_id)
+    return ApiResponse[StockAlertResponse](
+        success=True,
+        message="Ürün tekrar stoğa girdiğinde size bildirim göndereceğiz.",
+        data=alert,
     )
 
 

@@ -32,7 +32,10 @@ const reviewsSummaryEl = document.getElementById("store-reviews-summary");
 const reviewsListEl = document.getElementById("store-reviews-list");
 const reviewsPagination = document.getElementById("store-reviews-pagination");
 
-const slug = new URLSearchParams(window.location.search).get("slug") || "";
+const urlParams = new URLSearchParams(window.location.search);
+const slug = urlParams.get("slug") || "";
+const qrSrcParam = urlParams.get("src") || "";
+const initialTabParam = urlParams.get("tab") || "vitrin";
 let currentUser = null;
 let currentTab = "vitrin";
 let productPage = 1;
@@ -168,7 +171,7 @@ async function loadStoreHeader() {
   }
 
   try {
-    const store = await getStoreBySlug(slug);
+    const store = await getStoreBySlug(slug, { src: qrSrcParam });
     document.title = `${store.name} — Pazarist Dijital Vitrin`;
     clearElement(storeHeaderCard);
 
@@ -369,6 +372,9 @@ initNavbar({ activePage: "store" }).then(async (user) => {
   currentUser = user;
   const ok = await loadStoreHeader();
   if (ok) {
-    setTab("vitrin");
+    const allowedInitial = ["vitrin", "arka_raf", "reviews"].includes(initialTabParam)
+      ? initialTabParam
+      : "vitrin";
+    setTab(allowedInitial);
   }
 });

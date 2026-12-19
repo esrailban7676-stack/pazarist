@@ -75,7 +75,9 @@ export async function listPublicStores(params = {}) {
  * @param {{ signal?: AbortSignal }} [options]
  */
 export async function getStoreBySlug(slug, options = {}) {
-  const payload = await fetchPublicJson(STORE_ENDPOINTS.bySlug(slug), options);
+  const { src, ...fetchOpts } = options;
+  const qs = src === "qr_vitrin" || src === "qr_arka_raf" ? `?src=${encodeURIComponent(src)}` : "";
+  const payload = await fetchPublicJson(`${STORE_ENDPOINTS.bySlug(slug)}${qs}`, fetchOpts);
   return payload.data;
 }
 

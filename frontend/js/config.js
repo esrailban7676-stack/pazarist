@@ -32,6 +32,7 @@ export const STORE_ENDPOINTS = Object.freeze({
   me: `${API_BASE_URL}/api/v1/stores/me`,
   myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
   myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
+  myQrPoster: `${API_BASE_URL}/api/v1/stores/me/qr-poster`,
   myOrders: `${API_BASE_URL}/api/v1/stores/me/orders`,
   myOrderStatus: (orderId) =>
     `${API_BASE_URL}/api/v1/stores/me/orders/${encodeURIComponent(orderId)}/status`,
@@ -63,6 +64,8 @@ export const SEARCH_ENDPOINTS = Object.freeze({
 
 export const PRODUCT_ENDPOINTS = Object.freeze({
   publicById: (productId) => `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}`,
+  stockAlert: (productId) =>
+    `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/stock-alert`,
   questions: (productId) =>
     `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/questions`,
   myList: `${API_BASE_URL}/api/v1/stores/me/products`,
@@ -119,4 +122,13 @@ export const NOTIFICATION_ENDPOINTS = Object.freeze({
 
 export const QUESTION_ENDPOINTS = Object.freeze({
   myList: `${API_BASE_URL}/api/v1/questions/me`,
+});
+
+export const FAVORITE_ENDPOINTS = Object.freeze({
+  stores: `${API_BASE_URL}/api/v1/favorites/stores`,
+  storeById: (storeId) =>
+    `${API_BASE_URL}/api/v1/favorites/stores/${encodeURIComponent(storeId)}`,
+  products: `${API_BASE_URL}/api/v1/favorites/products`,
+  productById: (productId) =>
+    `${API_BASE_URL}/api/v1/favorites/products/${encodeURIComponent(productId)}`,
 });

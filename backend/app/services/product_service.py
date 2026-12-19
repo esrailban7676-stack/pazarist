@@ -32,7 +32,11 @@ from app.services.media_service import (
     delete_product_image_files,
     validate_and_save_product_image,
 )
-from app.services.notification_service import notify_low_stock
+from app.services.notification_service import (
+    notify_low_stock,
+    notify_product_price_dropped,
+    notify_product_restocked,
+)
 from app.utils.sanitize import sanitize_plain_text
 from app.utils.slug import generate_unique_product_slug
 
@@ -384,6 +388,7 @@ def get_merchant_product_detail(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
     return _to_product_response(product)
 
 
@@ -398,6 +403,9 @@ def update_merchant_product(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
+    old_stock = int(product.stock_quantity)
+    old_price = Decimal(product.price)
     fields_set = payload.model_fields_set
 
     if "category_id" in fields_set:
@@ -462,6 +470,27 @@ def update_merchant_product(
     if "shelf_note" in fields_set:
         product.shelf_note = payload.shelf_note
 
+    if old_stock == 0 and int(product.stock_quantity) > 0:
+        notify_product_restocked(
+            db,
+            product_id=product.id,
+            product_name=product.name,
+            store_slug=product.store.slug,
+            store_name=product.store.name,
+            stock_quantity=int(product.stock_quantity),
+        )
+
+    if "price" in fields_set and Decimal(product.price) <= (old_price * Decimal("0.95")):
+        notify_product_price_dropped(
+            db,
+            product_id=product.id,
+            product_name=product.name,
+            store_slug=product.store.slug,
+            store_name=product.store.name,
+            old_price=old_price,
+            new_price=Decimal(product.price),
+        )
+
     store_slug = product.store.slug
     db.commit()
     invalidate_store_cache(store_slug)
@@ -482,6 +511,7 @@ def update_merchant_product_visibility(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
     product.visibility_status = payload.visibility_status
     if "shelf_note" in payload.model_fields_set:
         product.shelf_note = payload.shelf_note
@@ -506,6 +536,7 @@ def update_merchant_product_stock(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
 
     if payload.delta is not None:
         next_stock = int(product.stock_quantity) + int(payload.delta)
@@ -539,6 +570,16 @@ def update_merchant_product_stock(
             low_stock_threshold=int(product.low_stock_threshold),
         )
 
+    if old_stock == 0 and int(product.stock_quantity) > 0:
+        notify_product_restocked(
+            db,
+            product_id=product.id,
+            product_name=product.name,
+            store_slug=product.store.slug,
+            store_name=product.store.name,
+            stock_quantity=int(product.stock_quantity),
+        )
+
     store_slug = product.store.slug
     db.commit()
     invalidate_store_cache(store_slug)
@@ -558,6 +599,7 @@ def soft_delete_merchant_product(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
     store_slug = product.store.slug
     deleted_id = product.id
     deleted_name = product.name
@@ -588,6 +630,7 @@ async def upload_product_image_for_merchant(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
 
     existing_images = list(product.images or [])
     if len(existing_images) >= MAX_IMAGES_PER_PRODUCT:
@@ -671,6 +714,7 @@ def set_product_cover_image_for_merchant(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
     target = next((img for img in product.images if img.id == image_id), None)
     if target is None:
         raise HTTPException(
@@ -702,6 +746,7 @@ def delete_product_image_for_merchant(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
     target = next((img for img in product.images if img.id == image_id), None)
     if target is None:
         raise HTTPException(

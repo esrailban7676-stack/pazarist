@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session, load_only
 
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
-from app.models.engagement import Notification
+from app.models.engagement import FavoriteProduct, Notification, StockAlert
 from app.models.smart_filter import WaitlistItem
 from app.models.user import User
 from app.schemas.common import PaginationMeta, PaginationParams
@@ -27,6 +28,8 @@ NOTIFICATION_META: dict[str, tuple[str, str]] = {
     "store_verified": ("store", "shield-check"),
     "store_verification_rejected": ("store", "shield-alert"),
     "waitlist_unlocked": ("waitlist", "clock"),
+    "restock_alert": ("stock", "package-check"),
+    "price_drop_alert": ("price", "trending-down"),
 }
 
 
@@ -481,3 +484,108 @@ def mark_all_notifications_read(db: Session, *, current_user: User) -> int:
     )
     db.commit()
     return int(result.rowcount or 0)
+
+
+# ---------------------------------------------------------------------------
+# Faz 11 — Tekrar Stokta ve Fiyat Düşüşü Bildirim Tetikleyicileri
+# ---------------------------------------------------------------------------
+
+
+def notify_product_restocked(
+    db: Session,
+    *,
+    product_id: int,
+    product_name: str,
+    store_slug: str,
+    store_name: str,
+    stock_quantity: int,
+) -> int:
+    """Stoku 0'dan pozitife çıkan ürün için bekleyen stok uyarılarına ve favori takipçilerine bildirim üretir."""
+    alert_user_ids = list(
+        db.scalars(
+            select(StockAlert.user_id).where(
+                StockAlert.product_id == product_id,
+                StockAlert.is_active.is_(True),
+            )
+        ).all()
+    )
+    fav_user_ids = list(
+        db.scalars(
+            select(FavoriteProduct.user_id).where(
+                FavoriteProduct.product_id == product_id
+            )
+        ).all()
+    )
+
+    recipient_ids = sorted({int(uid) for uid in (*alert_user_ids, *fav_user_ids)})
+    if not recipient_ids:
+        return 0
+
+    target_url = f"/magaza/{store_slug}#urun-{product_id}"
+    for uid in recipient_ids:
+        create_notification(
+            db,
+            user_id=uid,
+            notification_type="restock_alert",
+            title="Takip ettiğiniz ürün tekrar stokta!",
+            message=(
+                f"{store_name} mağazasındaki '{product_name}' ürünü "
+                f"{stock_quantity} adet ile tekrar stoklara eklendi."
+            ),
+            target_url=target_url,
+        )
+
+    if alert_user_ids:
+        db.execute(
+            update(StockAlert)
+            .where(
+                StockAlert.product_id == product_id,
+                StockAlert.is_active.is_(True),
+            )
+            .values(is_active=False, notified_at=utc_now())
+        )
+
+    return len(recipient_ids)
+
+
+def notify_product_price_dropped(
+    db: Session,
+    *,
+    product_id: int,
+    product_name: str,
+    store_slug: str,
+    store_name: str,
+    old_price: Decimal,
+    new_price: Decimal,
+) -> int:
+    """Fiyatı en az %5 düşen ürün için favori takipçilerine bildirim üretir."""
+    if old_price <= Decimal("0") or new_price <= Decimal("0"):
+        return 0
+    if new_price > (old_price * Decimal("0.95")):
+        return 0
+
+    fav_user_ids = list(
+        db.scalars(
+            select(FavoriteProduct.user_id).where(
+                FavoriteProduct.product_id == product_id
+            )
+        ).all()
+    )
+    if not fav_user_ids:
+        return 0
+
+    drop_pct = int(((old_price - new_price) / old_price * Decimal("100")).quantize(Decimal("1")))
+    target_url = f"/magaza/{store_slug}#urun-{product_id}"
+    for uid in sorted({int(u) for u in fav_user_ids}):
+        create_notification(
+            db,
+            user_id=uid,
+            notification_type="price_drop_alert",
+            title="Favori ürününüzde fiyat düşüşü!",
+            message=(
+                f"{store_name} mağazasındaki '{product_name}' ürününün fiyatı "
+                f"%{drop_pct} düşerek {new_price} TL oldu."
+            ),
+            target_url=target_url,
+        )
+    return len(fav_user_ids)

@@ -19,6 +19,7 @@ import {
 } from "../api/catalog.js";
 import {
   answerMerchantQuestion,
+  fetchMerchantQrPoster,
   listMerchantOrders,
   listMerchantQuestions,
   updateMerchantOrderStatus,
@@ -45,10 +46,19 @@ const verificationAlert = document.getElementById("merchant-verification-alert")
 const tabProductsBtn = document.getElementById("mp-tab-products");
 const tabOrdersBtn = document.getElementById("mp-tab-orders");
 const tabQuestionsBtn = document.getElementById("mp-tab-questions");
+const tabQrBtn = document.getElementById("mp-tab-qr");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
 const sectionQuestions = document.getElementById("mp-section-questions");
+const sectionQr = document.getElementById("mp-section-qr");
+
+const qrTargetSelect = document.getElementById("qr-target-select");
+const qrDownloadPngBtn = document.getElementById("qr-download-png-btn");
+const qrDownloadSvgBtn = document.getElementById("qr-download-svg-btn");
+const qrPrintBtn = document.getElementById("qr-print-btn");
+const qrPreviewImg = document.getElementById("qr-preview-img");
+const qrPreviewHint = document.getElementById("qr-preview-hint");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -75,6 +85,10 @@ async function loadAnalytics() {
       listMyLowStockProducts({ limit: 5 }),
     ]);
     document.getElementById("an-views").textContent = String(an.view_count ?? 0);
+    const qrEl = document.getElementById("an-qr-scans");
+    if (qrEl) {
+      qrEl.textContent = `QR tarama: ${an.qr_total_scans ?? 0} (Vitrin ${an.qr_vitrin_scans ?? 0} · Arka Raf ${an.qr_arka_raf_scans ?? 0})`;
+    }
     document.getElementById("an-products").textContent = `${an.vitrin_product_count ?? 0} / ${an.arka_raf_product_count ?? 0}`;
     document.getElementById("an-orders").textContent = String(an.pending_order_count ?? 0);
     document.getElementById("an-rating").textContent = Number(an.average_rating ?? 0).toFixed(1);
@@ -406,18 +420,66 @@ async function loadQuestions() {
   }
 }
 
+let qrPreviewObjectUrl = null;
+
+async function loadQrPosterPreview() {
+  if (!qrPreviewImg || !qrPreviewHint) return;
+  const target = qrTargetSelect?.value || "vitrin";
+  qrPreviewHint.textContent = "QR vitrin afişi hazırlanıyor...";
+  qrPreviewImg.hidden = true;
+  try {
+    const { blob } = await fetchMerchantQrPoster({ target, format: "png" });
+    if (qrPreviewObjectUrl) URL.revokeObjectURL(qrPreviewObjectUrl);
+    qrPreviewObjectUrl = URL.createObjectURL(blob);
+    qrPreviewImg.src = qrPreviewObjectUrl;
+    qrPreviewImg.hidden = false;
+    qrPreviewHint.textContent =
+      target === "arka_raf"
+        ? "Hedef: Arka Raftaki Ürünlerimizi Keşfet (?tab=arka_raf)"
+        : "Hedef: Mağaza Ana Vitrini (/magaza/{slug})";
+  } catch (err) {
+    qrPreviewHint.textContent = err?.message || "QR afişi yüklenemedi.";
+  }
+}
+
+async function downloadQrPoster(format) {
+  const target = qrTargetSelect?.value || "vitrin";
+  try {
+    const { blob, filename } = await fetchMerchantQrPoster({ target, format });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast(`QR afişi (${format.toUpperCase()}) indirildi.`, { type: "success" });
+  } catch (err) {
+    showToast(err?.message || "QR afişi indirilemedi.", { type: "danger" });
+  }
+}
+
+qrTargetSelect?.addEventListener("change", loadQrPosterPreview);
+qrDownloadPngBtn?.addEventListener("click", () => downloadQrPoster("png"));
+qrDownloadSvgBtn?.addEventListener("click", () => downloadQrPoster("svg"));
+qrPrintBtn?.addEventListener("click", () => window.print());
+
 function setTab(tab) {
   tabProductsBtn?.setAttribute("aria-selected", String(tab === "products"));
   tabOrdersBtn?.setAttribute("aria-selected", String(tab === "orders"));
   tabQuestionsBtn?.setAttribute("aria-selected", String(tab === "questions"));
+  tabQrBtn?.setAttribute("aria-selected", String(tab === "qr"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
   sectionQuestions.hidden = tab !== "questions";
+  if (sectionQr) sectionQr.hidden = tab !== "qr";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
-  else loadQuestions();
+  else if (tab === "questions") loadQuestions();
+  else if (tab === "qr") loadQrPosterPreview();
 }
 
 npImageInput?.addEventListener("change", () => {
@@ -492,6 +554,7 @@ createStoreForm?.addEventListener("submit", async (e) => {
 tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabOrdersBtn?.addEventListener("click", () => setTab("orders"));
 tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
+tabQrBtn?.addEventListener("click", () => setTab("qr"));
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

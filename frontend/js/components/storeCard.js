@@ -2,6 +2,9 @@
  * Pazarist Modüler Yerel Esnaf Mağaza Kartı Bileşeni (XSS-Güvenli)
  */
 import { createEl } from "../api/client.js";
+import { getSessionUser } from "../api/auth.js";
+import { addFavoriteStore, removeFavoriteStore } from "../api/engagement.js";
+import { showToast } from "./toast.js";
 
 /**
  * Mağaza nesnesinden erişilebilir mağaza kartı DOM öğesi üretir.
@@ -67,6 +70,7 @@ export function createStoreCard(store) {
     );
   }
 
+  const storeId = store.id ?? store.store_id;
   const actions = createEl("div", {
     className: "card-actions",
     children: [
@@ -77,6 +81,46 @@ export function createStoreCard(store) {
       }),
     ],
   });
+
+  if (storeId) {
+    let isFav = Boolean(store.is_favorite);
+    const favBtn = createEl("button", {
+      className: "btn-favorite",
+      text: isFav ? "♥ Favori" : "♡ Takip Et",
+      attrs: {
+        type: "button",
+        "aria-pressed": isFav ? "true" : "false",
+        "aria-label": `${store.name || "Mağaza"} favorilere ekle/çıkar`,
+      },
+    });
+    favBtn.addEventListener("click", async () => {
+      if (!getSessionUser()) {
+        showToast("Mağazayı takip etmek için lütfen giriş yapın.", { type: "warning" });
+        return;
+      }
+      favBtn.disabled = true;
+      try {
+        if (isFav) {
+          await removeFavoriteStore(storeId);
+          isFav = false;
+          favBtn.textContent = "♡ Takip Et";
+          favBtn.setAttribute("aria-pressed", "false");
+          showToast("Mağaza favorilerinizden çıkarıldı.", { type: "info" });
+        } else {
+          await addFavoriteStore(storeId);
+          isFav = true;
+          favBtn.textContent = "♥ Favori";
+          favBtn.setAttribute("aria-pressed", "true");
+          showToast("Mağaza favorilerinize eklendi.", { type: "success" });
+        }
+      } catch (err) {
+        showToast(err?.message || "Mağaza favori işlemi tamamlanamadı.", { type: "error" });
+      } finally {
+        favBtn.disabled = false;
+      }
+    });
+    actions.appendChild(favBtn);
+  }
 
   children.push(actions);
 

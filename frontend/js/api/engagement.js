@@ -5,6 +5,7 @@
 
 import {
   CART_ENDPOINTS,
+  FAVORITE_ENDPOINTS,
   NOTIFICATION_ENDPOINTS,
   ORDER_ENDPOINTS,
   PRODUCT_ENDPOINTS,
@@ -13,6 +14,7 @@ import {
   STORE_ENDPOINTS,
   WAITLIST_ENDPOINTS,
 } from "../config.js";
+import { getAccessToken } from "./auth.js";
 import { apiDelete, apiGet, apiPatch, apiPost, buildQueryString } from "./client.js";
 
 /* --- Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi --- */
@@ -193,4 +195,55 @@ export async function markNotificationRead(notificationId) {
 export async function markAllNotificationsRead() {
   const res = await apiPatch(NOTIFICATION_ENDPOINTS.readAll, {}, { auth: true });
   return res;
+}
+
+/* --- Favori Mağazalar, Favori Ürünler, Stok Bildirimi & QR Afiş --- */
+
+export async function addFavoriteStore(storeId) {
+  return apiPost(FAVORITE_ENDPOINTS.storeById(storeId), {}, { auth: true });
+}
+
+export async function removeFavoriteStore(storeId) {
+  return apiDelete(FAVORITE_ENDPOINTS.storeById(storeId), { auth: true });
+}
+
+export async function listFavoriteStores({ page = 1, limit = 20 } = {}) {
+  return apiGet(`${FAVORITE_ENDPOINTS.stores}${buildQueryString({ page, limit })}`, {
+    auth: true,
+  });
+}
+
+export async function addFavoriteProduct(productId) {
+  return apiPost(FAVORITE_ENDPOINTS.productById(productId), {}, { auth: true });
+}
+
+export async function removeFavoriteProduct(productId) {
+  return apiDelete(FAVORITE_ENDPOINTS.productById(productId), { auth: true });
+}
+
+export async function listFavoriteProducts({ page = 1, limit = 20 } = {}) {
+  return apiGet(`${FAVORITE_ENDPOINTS.products}${buildQueryString({ page, limit })}`, {
+    auth: true,
+  });
+}
+
+export async function requestStockAlert(productId) {
+  return apiPost(PRODUCT_ENDPOINTS.stockAlert(productId), {}, { auth: true });
+}
+
+export async function fetchMerchantQrPoster({ target = "vitrin", format = "png" } = {}) {
+  const token = getAccessToken();
+  const url = `${STORE_ENDPOINTS.myQrPoster}${buildQueryString({ target, format })}`;
+  const res = await fetch(url, {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: "include",
+  });
+  if (!res.ok) {
+    throw new Error("QR vitrin afişi oluşturulamadı. Lütfen tekrar deneyin.");
+  }
+  const blob = await res.blob();
+  const ext = format === "svg" ? "svg" : "png";
+  const filename = `pazarist-${target}-qr.${ext}`;
+  return { blob, filename };
 }
