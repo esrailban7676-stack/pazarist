@@ -3,6 +3,7 @@
  */
 import { createEl, formatCurrency, resolveMediaUrl } from "../api/client.js";
 import { buildResponsiveImageProps } from "../api/catalog.js";
+import { openReportModal } from "./reportModal.js";
 
 /**
  * Ürün nesnesinden erişilebilir, responsive ürün kartı DOM öğesi üretir.
@@ -170,6 +171,29 @@ export function createProductCard(product, handlers = {}) {
     });
     askBtn.addEventListener("click", () => handlers.onAskQuestion(product));
     actions.appendChild(askBtn);
+  }
+
+  if (product.id) {
+    const reportBtn = createEl("button", {
+      className: "btn btn-outline btn-sm",
+      text: "Bildir",
+      attrs: {
+        type: "button",
+        "aria-label": `${product.name || "Ürünü"} bildir`,
+      },
+    });
+    reportBtn.addEventListener("click", () => {
+      if (typeof handlers.onReport === "function") {
+        handlers.onReport(product);
+      } else {
+        openReportModal({
+          targetType: "product",
+          targetId: product.id,
+          targetLabel: product.name || `Ürün #${product.id}`,
+        });
+      }
+    });
+    actions.appendChild(reportBtn);
   }
 
   bodyChildren.push(actions);

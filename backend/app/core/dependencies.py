@@ -165,3 +165,11 @@ def verify_ownership(
             "Yalnızca kendi kayıtlarınıza erişebilirsiniz."
         ),
     )
+
+
+def resolve_client_ip(request: Request) -> str:
+    """İstemci IP adresini X-Forwarded-For veya bağlantı bilgisinden çözer."""
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"

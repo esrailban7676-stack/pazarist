@@ -21,6 +21,7 @@ from app.schemas.engagement import (
     ReviewResponse,
     StoreReviewsSummary,
 )
+from app.services.audit_service import record_audit_log
 
 
 def _recalculate_store_rating(db: Session, *, store_id: int) -> tuple[Decimal, int]:
@@ -266,6 +267,8 @@ def moderate_remove_review_by_admin(
     db: Session,
     *,
     review_id: int,
+    admin_user_id: int | None = None,
+    client_ip: str | None = None,
 ) -> dict[str, int | float]:
     """Admin tarafından uygunsuz değerlendirmeyi yayından kaldırır ve mağaza puanını günceller."""
     review = db.scalars(
@@ -283,6 +286,15 @@ def moderate_remove_review_by_admin(
     review.is_visible = False
     db.flush()
     avg_rating, review_count = _recalculate_store_rating(db, store_id=review.store_id)
+    record_audit_log(
+        db,
+        actor_user_id=admin_user_id,
+        action="admin.review_removed",
+        target_type="review",
+        target_id=review.id,
+        ip_address=client_ip,
+        metadata={"store_id": review.store_id},
+    )
     db.commit()
 
     if store_slug:

@@ -97,6 +97,9 @@ function renderHeader(headerEl, user, activePage) {
       unreadBadge,
     ]);
     navActions.appendChild(notifLink);
+    navActions.appendChild(
+      makeNavLink("./hesap-gizlilik.html", "Hesap & Gizlilik", "privacy", activePage)
+    );
 
     const roleText = ROLE_LABELS[user.role] || "Üye";
     navActions.appendChild(

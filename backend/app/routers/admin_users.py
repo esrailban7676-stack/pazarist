@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Request
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import require_roles
+from app.core.dependencies import require_roles, resolve_client_ip
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import UserPublicResponse, UserRole, UserStatusUpdateRequest
@@ -60,6 +60,7 @@ def admin_list_users_endpoint(
 )
 def admin_update_user_status_endpoint(
     payload: UserStatusUpdateRequest,
+    request: Request,
     user_id: int = Path(..., ge=1, description="Güncellenecek kullanıcı kimliği"),
     admin_user: User = Depends(require_roles("admin")),
     db: Session = Depends(get_db),
@@ -69,6 +70,7 @@ def admin_update_user_status_endpoint(
         target_user_id=user_id,
         admin_user_id=admin_user.id,
         is_active=payload.is_active,
+        client_ip=resolve_client_ip(request),
     )
     status_label = "aktif" if updated.is_active else "pasif"
     return ApiResponse[UserPublicResponse](

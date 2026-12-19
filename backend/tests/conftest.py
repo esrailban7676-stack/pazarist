@@ -22,6 +22,7 @@ os.environ["DB_PASSWORD"] = "test_pass"
 
 from app.core.cache import category_cache, location_cache, search_cache, storefront_cache
 from app.core.config import get_settings
+from app.core.middleware import endpoint_rate_limiter
 from app.core.security import login_rate_limiter, revoked_token_cache
 from app.db.base import Base
 from app.db.session import get_db
@@ -33,6 +34,7 @@ import app.models  # noqa: F401
 def reset_security_state() -> Generator[None, None, None]:
     """Her test öncesi/sonrası bellek içi hız sınırlayıcı, iptal, vitrin, kategori, konum ve arama önbelleklerini sıfırlar."""
     login_rate_limiter.reset()
+    endpoint_rate_limiter.reset()
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
@@ -40,6 +42,7 @@ def reset_security_state() -> Generator[None, None, None]:
     search_cache.clear()
     yield
     login_rate_limiter.reset()
+    endpoint_rate_limiter.reset()
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
