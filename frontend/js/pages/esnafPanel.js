@@ -24,6 +24,13 @@ import {
   updateMerchantOrderStatus,
 } from "../api/engagement.js";
 import {
+  createMerchantBundle,
+  createMerchantCoupon,
+  deactivateMerchantCoupon,
+  listMerchantBundles,
+  listMerchantCoupons,
+} from "../api/promotions.js";
+import {
   createStore,
   getMyStore,
   getMyStoreAnalytics,
@@ -45,10 +52,18 @@ const verificationAlert = document.getElementById("merchant-verification-alert")
 const tabProductsBtn = document.getElementById("mp-tab-products");
 const tabOrdersBtn = document.getElementById("mp-tab-orders");
 const tabQuestionsBtn = document.getElementById("mp-tab-questions");
+const tabPromotionsBtn = document.getElementById("mp-tab-promotions");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
 const sectionQuestions = document.getElementById("mp-section-questions");
+const sectionPromotions = document.getElementById("mp-section-promotions");
+
+const createCouponForm = document.getElementById("create-coupon-form");
+const createBundleForm = document.getElementById("create-bundle-form");
+const bdProductCheckboxes = document.getElementById("bd-product-checkboxes");
+const couponsListEl = document.getElementById("mp-coupons-list");
+const bundlesListEl = document.getElementById("mp-bundles-list");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -406,18 +421,159 @@ async function loadQuestions() {
   }
 }
 
+async function loadPromotions() {
+  if (bdProductCheckboxes) {
+    clearElement(bdProductCheckboxes);
+    try {
+      const prodRes = await listMyProducts({ page: 1, limit: 50 });
+      const activeProds = (prodRes.items || []).filter(
+        (p) => (p.visibility_status === "vitrin" || p.visibility_status === "arka_raf") && Number(p.stock_quantity) > 0
+      );
+      if (activeProds.length < 2) {
+        bdProductCheckboxes.appendChild(
+          createEl("p", {
+            className: "meta-text",
+            text: "Fırsat paketi için stokta ve yayında en az 2 ürününüz olmalıdır.",
+          })
+        );
+      } else {
+        for (const p of activeProds) {
+          const chk = createEl("input", {
+            attrs: { type: "checkbox", name: "bd-products", value: String(p.id) },
+          });
+          bdProductCheckboxes.appendChild(
+            createEl("label", {
+              className: "checkbox-row",
+              children: [
+                chk,
+                document.createTextNode(`${p.name} (${formatCurrency(p.price)} · Stok: ${p.stock_quantity})`),
+              ],
+            })
+          );
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (couponsListEl) {
+    clearElement(couponsListEl);
+    try {
+      const res = await listMerchantCoupons({ page: 1, limit: 20 });
+      const items = res.items || [];
+      if (items.length === 0) {
+        renderEmptyState(couponsListEl, {
+          title: "Henüz kupon tanımlamadınız",
+          description: "Müşterilerinize özel sadakat kuponları oluşturabilirsiniz.",
+        });
+      } else {
+        for (const coupon of items) {
+          const valLabel =
+            coupon.discount_type === "yuzde"
+              ? `%${coupon.discount_value}`
+              : formatCurrency(coupon.discount_value);
+          const children = [
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("strong", { text: `${coupon.code} — ${valLabel} İndirim` }),
+                createEl("span", {
+                  className: coupon.is_active ? "badge badge-success" : "badge badge-danger",
+                  text: coupon.is_active ? "Aktif" : "Pasif",
+                }),
+              ],
+            }),
+            createEl("p", {
+              className: "meta-text",
+              text: `Kullanım: ${coupon.used_count} / ${coupon.usage_limit ?? "Sınırsız"} · Min. Sepet: ${formatCurrency(coupon.min_cart_amount)} · Bitiş: ${formatDateTime(coupon.expires_at)}`,
+            }),
+          ];
+          if (coupon.is_active) {
+            const deactBtn = createEl("button", {
+              className: "btn btn-outline btn-sm",
+              text: "Pasife Al",
+              attrs: { type: "button" },
+            });
+            deactBtn.addEventListener("click", async () => {
+              try {
+                await deactivateMerchantCoupon(coupon.id);
+                showToast(`'${coupon.code}' kuponu pasife alındı.`, { type: "info" });
+                loadPromotions();
+              } catch (err) {
+                showToast(err.message || "Kupon pasife alınamadı.", { type: "danger" });
+              }
+            });
+            children.push(createEl("div", { className: "cluster", children: [deactBtn] }));
+          }
+          couponsListEl.appendChild(createEl("article", { className: "card stack", children }));
+        }
+      }
+    } catch (err) {
+      showToast(err.message || "Kuponlar yüklenemedi.", { type: "danger" });
+    }
+  }
+
+  if (bundlesListEl) {
+    clearElement(bundlesListEl);
+    try {
+      const bRes = await listMerchantBundles({ page: 1, limit: 20 });
+      const bItems = bRes.items || [];
+      if (bItems.length === 0) {
+        renderEmptyState(bundlesListEl, {
+          title: "Henüz fırsat paketi oluşturmadınız",
+          description: "Arka raftaki 2-4 ürünü avantajlı fiyatla birleştirebilirsiniz.",
+        });
+      } else {
+        for (const bundle of bItems) {
+          bundlesListEl.appendChild(
+            createEl("article", {
+              className: "card bundle-card stack",
+              children: [
+                createEl("div", {
+                  className: "cluster",
+                  attrs: { style: "justify-content:space-between" },
+                  children: [
+                    createEl("strong", { text: bundle.title }),
+                    createEl("span", {
+                      className: bundle.is_in_stock ? "badge badge-discount" : "badge badge-danger",
+                      text: bundle.is_in_stock
+                        ? `%${bundle.savings_percent} Avantaj · Stok: ${bundle.available_stock}`
+                        : "Stok Yetersiz",
+                    }),
+                  ],
+                }),
+                createEl("p", {
+                  className: "meta-text",
+                  text: `Paket Fiyatı: ${formatCurrency(bundle.bundle_price)} (Tekil Toplam: ${formatCurrency(bundle.normal_total_price)})`,
+                }),
+              ],
+            })
+          );
+        }
+      }
+    } catch (err) {
+      showToast(err.message || "Fırsat paketleri yüklenemedi.", { type: "danger" });
+    }
+  }
+}
+
 function setTab(tab) {
   tabProductsBtn?.setAttribute("aria-selected", String(tab === "products"));
   tabOrdersBtn?.setAttribute("aria-selected", String(tab === "orders"));
   tabQuestionsBtn?.setAttribute("aria-selected", String(tab === "questions"));
+  tabPromotionsBtn?.setAttribute("aria-selected", String(tab === "promotions"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
   sectionQuestions.hidden = tab !== "questions";
+  if (sectionPromotions) sectionPromotions.hidden = tab !== "promotions";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
-  else loadQuestions();
+  else if (tab === "questions") loadQuestions();
+  else loadPromotions();
 }
 
 npImageInput?.addEventListener("change", () => {
@@ -489,9 +645,68 @@ createStoreForm?.addEventListener("submit", async (e) => {
   }
 });
 
+createCouponForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("cp-submit-btn");
+  btn.disabled = true;
+  try {
+    const days = Math.max(1, Number(document.getElementById("cp-days").value || 14));
+    const startsAt = new Date();
+    const expiresAt = new Date(startsAt.getTime() + days * 24 * 60 * 60 * 1000);
+    const usageRaw = document.getElementById("cp-usage-limit").value;
+    await createMerchantCoupon({
+      code: document.getElementById("cp-code").value.trim().toUpperCase(),
+      title: document.getElementById("cp-title").value.trim() || null,
+      discount_type: document.getElementById("cp-type").value,
+      discount_value: Number(document.getElementById("cp-value").value),
+      min_cart_amount: Number(document.getElementById("cp-min-cart").value || 0),
+      usage_limit: usageRaw ? Number(usageRaw) : null,
+      per_user_limit: Number(document.getElementById("cp-per-user").value || 1),
+      starts_at: startsAt.toISOString(),
+      expires_at: expiresAt.toISOString(),
+    });
+    showToast("Sadakat kuponu başarıyla yayınlandı!", { type: "success" });
+    createCouponForm.reset();
+    loadPromotions();
+  } catch (err) {
+    showToast(err.message || "Kupon oluşturulamadı.", { type: "danger" });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+createBundleForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const checked = Array.from(
+    document.querySelectorAll('input[name="bd-products"]:checked')
+  ).map((el) => ({ product_id: Number(el.value), quantity: 1 }));
+  if (checked.length < 2 || checked.length > 4) {
+    showToast("Fırsat paketi için en az 2, en fazla 4 ürün seçmelisiniz.", { type: "warning" });
+    return;
+  }
+  const btn = document.getElementById("bd-submit-btn");
+  btn.disabled = true;
+  try {
+    await createMerchantBundle({
+      title: document.getElementById("bd-title").value.trim(),
+      description: document.getElementById("bd-desc").value.trim() || null,
+      bundle_price: Number(document.getElementById("bd-price").value),
+      items: checked,
+    });
+    showToast("Arka Raf Fırsat Paketi oluşturuldu!", { type: "success" });
+    createBundleForm.reset();
+    loadPromotions();
+  } catch (err) {
+    showToast(err.message || "Fırsat paketi oluşturulamadı.", { type: "danger" });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabOrdersBtn?.addEventListener("click", () => setTab("orders"));
 tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
+tabPromotionsBtn?.addEventListener("click", () => setTab("promotions"));
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

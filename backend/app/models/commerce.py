@@ -56,6 +56,14 @@ class Order(TimestampMixin, Base):
     pickup_time_slot: Mapped[str | None] = mapped_column(String(60), nullable=True)
     pickup_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
     customer_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    coupon_id: Mapped[int | None] = mapped_column(
+        ForeignKey("coupons.id", ondelete="SET NULL"), nullable=True
+    )
+    coupon_code: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    subtotal_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    discount_amount: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2), default=Decimal("0.00"), nullable=False
+    )
     total_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     # Durum: beklemede | onaylandi | hazirlaniyor | teslime_hazir | tamamlandi | iptal
     status: Mapped[str] = mapped_column(String(25), default="beklemede", nullable=False)

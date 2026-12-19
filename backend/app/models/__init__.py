@@ -4,6 +4,7 @@ from app.models.catalog import Category, Product, ProductImage
 from app.models.commerce import Cart, CartItem, Order, OrderItem
 from app.models.engagement import Notification, Question, Review
 from app.models.location import Location
+from app.models.promotions import Bundle, BundleItem, Coupon, CouponUsage, PriceHistory
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
 from app.models.store import Store, StoreVerification
 from app.models.user import RevokedToken, User
@@ -26,4 +27,9 @@ __all__ = [
     "Question",
     "Review",
     "Notification",
+    "PriceHistory",
+    "Coupon",
+    "CouponUsage",
+    "Bundle",
+    "BundleItem",
 ]

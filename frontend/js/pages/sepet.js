@@ -8,6 +8,7 @@ import {
   getMyCart,
   updateCartItem,
 } from "../api/engagement.js";
+import { applyCouponToCart } from "../api/promotions.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { showToast } from "../components/toast.js";
@@ -223,10 +224,162 @@ function renderCart(cart) {
     deliverySelect.addEventListener("change", syncDeliveryFields);
     syncDeliveryFields();
 
+    // Sadakat Kuponu Uygulama / Kaldırma Alanı
+    let appliedCoupon = null;
+    const couponInput = createEl("input", {
+      className: "input",
+      attrs: {
+        type: "text",
+        id: `coupon-code-${storeGroup.store_id}`,
+        maxlength: 32,
+        placeholder: "Örn: MAHALLE10",
+        "aria-label": `${storeGroup.store_name} için kupon kodu`,
+      },
+    });
+    const couponApplyBtn = createEl("button", {
+      className: "btn btn-secondary btn-sm",
+      text: "Kuponu Uygula",
+      attrs: { type: "button" },
+    });
+    const couponRemoveBtn = createEl("button", {
+      className: "btn btn-ghost btn-sm",
+      text: "Kaldır",
+      attrs: { type: "button", hidden: true },
+    });
+    const couponFeedback = createEl("p", {
+      className: "meta-text",
+      attrs: { "aria-live": "polite", hidden: true },
+    });
+
+    const summarySubtotalEl = createEl("span", {
+      text: formatCurrency(storeGroup.subtotal),
+    });
+    const summaryDiscountRow = createEl("div", {
+      className: "cluster",
+      attrs: { style: "justify-content:space-between", hidden: true },
+      children: [
+        createEl("span", { className: "meta-text", text: "Kupon İndirimi" }),
+        createEl("strong", {
+          className: "text-success",
+          text: "-0,00 TL",
+          attrs: { id: `coupon-discount-${storeGroup.store_id}` },
+        }),
+      ],
+    });
+    const summaryFinalEl = createEl("strong", {
+      text: formatCurrency(storeGroup.subtotal),
+    });
+
     const submitOrderBtn = createEl("button", {
       className: "btn",
       text: `Siparişi Onayla (${formatCurrency(storeGroup.subtotal)})`,
       attrs: { type: "submit" },
+    });
+
+    const syncOrderTotals = () => {
+      if (appliedCoupon) {
+        const discountEl = summaryDiscountRow.querySelector("strong");
+        if (discountEl) {
+          discountEl.textContent = `-${formatCurrency(appliedCoupon.discount_amount)}`;
+        }
+        summaryDiscountRow.hidden = false;
+        summaryFinalEl.textContent = formatCurrency(appliedCoupon.final_amount);
+        submitOrderBtn.textContent = `Siparişi Onayla (${formatCurrency(appliedCoupon.final_amount)})`;
+      } else {
+        summaryDiscountRow.hidden = true;
+        summaryFinalEl.textContent = formatCurrency(storeGroup.subtotal);
+        submitOrderBtn.textContent = `Siparişi Onayla (${formatCurrency(storeGroup.subtotal)})`;
+      }
+    };
+
+    couponApplyBtn.addEventListener("click", async () => {
+      const code = couponInput.value.trim().toUpperCase();
+      if (code.length < 3) {
+        const msg = "Kupon kodu en az 3 karakter olmalıdır.";
+        couponFeedback.className = "form-error";
+        couponFeedback.textContent = msg;
+        couponFeedback.hidden = false;
+        showToast(msg, { type: "warning" });
+        return;
+      }
+      couponApplyBtn.disabled = true;
+      couponApplyBtn.textContent = "Doğrulanıyor...";
+      try {
+        const res = await applyCouponToCart({
+          code,
+          store_id: storeGroup.store_id,
+        });
+        appliedCoupon = res;
+        couponInput.value = res.coupon_code;
+        couponInput.disabled = true;
+        couponApplyBtn.hidden = true;
+        couponRemoveBtn.hidden = false;
+        couponFeedback.className = "meta-text";
+        couponFeedback.textContent = res.message;
+        couponFeedback.hidden = false;
+        syncOrderTotals();
+        showToast(res.message, { type: "success" });
+      } catch (err) {
+        appliedCoupon = null;
+        couponFeedback.className = "form-error";
+        couponFeedback.textContent = err.message || "Kupon kodu uygulanamadı.";
+        couponFeedback.hidden = false;
+        syncOrderTotals();
+        showToast(err.message || "Kupon kodu uygulanamadı.", { type: "danger" });
+      } finally {
+        couponApplyBtn.disabled = false;
+        couponApplyBtn.textContent = "Kuponu Uygula";
+      }
+    });
+
+    couponRemoveBtn.addEventListener("click", () => {
+      appliedCoupon = null;
+      couponInput.disabled = false;
+      couponInput.value = "";
+      couponApplyBtn.hidden = false;
+      couponRemoveBtn.hidden = true;
+      couponFeedback.hidden = true;
+      syncOrderTotals();
+      showToast("Kupon sepetten kaldırıldı.", { type: "info" });
+    });
+
+    const couponBox = createEl("div", {
+      className: "coupon-box stack",
+      children: [
+        createEl("label", {
+          className: "form-label",
+          text: "Esnaf Sadakat Kuponu",
+          attrs: { for: `coupon-code-${storeGroup.store_id}` },
+        }),
+        createEl("div", {
+          className: "cluster",
+          children: [couponInput, couponApplyBtn, couponRemoveBtn],
+        }),
+        couponFeedback,
+        createEl("div", {
+          className: "stack",
+          attrs: { style: "gap:0.25rem" },
+          children: [
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("span", { className: "meta-text", text: "Ara Toplam" }),
+                summarySubtotalEl,
+              ],
+            }),
+            summaryDiscountRow,
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("strong", { text: "Toplam Tutar" }),
+                summaryFinalEl,
+              ],
+            }),
+          ],
+        }),
+      ],
     });
 
     const orderForm = createEl("form", {
@@ -275,6 +428,7 @@ function renderCart(cart) {
           delivery_address: method === "yerel_teslimat" ? address : null,
           pickup_time_slot: method === "magazadan_teslim" ? pickupSlotInput.value.trim() || null : null,
           customer_note: noteInput.value.trim() || null,
+          coupon_code: appliedCoupon ? appliedCoupon.coupon_code : null,
         });
         showToast(res.message || "Siparişiniz oluşturuldu!", { type: "success", durationMs: 7000 });
         window.location.href = "./siparislerim.html";
@@ -304,6 +458,7 @@ function renderCart(cart) {
           ],
         }),
         itemsList,
+        couponBox,
         createEl("hr", { className: "divider" }),
         orderForm,
       ],

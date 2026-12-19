@@ -6,13 +6,14 @@ from decimal import Decimal
 import secrets
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Cart, CartItem, Order, OrderItem
+from app.models.promotions import Coupon, CouponUsage
 from app.models.smart_filter import WaitlistItem
 from app.models.store import Store
 from app.models.user import User
@@ -22,6 +23,7 @@ from app.services.notification_service import (
     notify_order_cancelled_by_customer,
     notify_order_status_updated,
 )
+from app.services.promotion_service import validate_and_calculate_coupon
 from app.schemas.commerce import (
     DELIVERY_METHOD_LABELS,
     ORDER_STATUS_LABELS,
@@ -68,6 +70,10 @@ def _order_load_options():
             Order.pickup_time_slot,
             Order.pickup_code,
             Order.customer_note,
+            Order.coupon_id,
+            Order.coupon_code,
+            Order.subtotal_amount,
+            Order.discount_amount,
             Order.total_amount,
             Order.status,
             Order.created_at,
@@ -173,6 +179,13 @@ def _to_order_response(order: Order) -> OrderResponse:
         pickup_code=order.pickup_code,
         pickup_card=pickup_card,
         customer_note=order.customer_note,
+        coupon_code=order.coupon_code,
+        subtotal_amount=(
+            Decimal(order.subtotal_amount)
+            if order.subtotal_amount is not None
+            else Decimal(order.total_amount)
+        ),
+        discount_amount=Decimal(order.discount_amount or 0),
         total_amount=Decimal(order.total_amount),
         status=status_val,
         status_label=ORDER_STATUS_LABELS[status_val],
@@ -417,6 +430,43 @@ def create_order_from_cart(
                 )
             )
 
+        subtotal_amount = total_amount.quantize(Decimal("0.01"))
+        applied_coupon_id: int | None = None
+        applied_coupon_code: str | None = None
+        discount_amount = Decimal("0.00")
+
+        if payload.coupon_code:
+            coupon, discount_amount = validate_and_calculate_coupon(
+                db,
+                user_id=current_user.id,
+                store_id=store.id,
+                coupon_code=payload.coupon_code,
+                subtotal_amount=subtotal_amount,
+                lock_for_update=True,
+            )
+            coupon_update = db.execute(
+                update(Coupon)
+                .where(
+                    Coupon.id == coupon.id,
+                    or_(
+                        Coupon.usage_limit.is_(None),
+                        Coupon.used_count < Coupon.usage_limit,
+                    ),
+                )
+                .values(used_count=Coupon.used_count + 1)
+            )
+            if coupon_update.rowcount != 1:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Bu kuponun toplam kullanım limiti dolmuştur.",
+                )
+            applied_coupon_id = coupon.id
+            applied_coupon_code = coupon.code
+
+        final_total = max(Decimal("0.00"), subtotal_amount - discount_amount).quantize(
+            Decimal("0.01")
+        )
+
         pickup_code = (
             _generate_unique_pickup_code(db, store_id=store.id)
             if payload.delivery_method == "magazadan_teslim"
@@ -433,12 +483,26 @@ def create_order_from_cart(
             pickup_time_slot=payload.pickup_time_slot,
             pickup_code=pickup_code,
             customer_note=payload.customer_note,
-            total_amount=total_amount.quantize(Decimal("0.01")),
+            coupon_id=applied_coupon_id,
+            coupon_code=applied_coupon_code,
+            subtotal_amount=subtotal_amount,
+            discount_amount=discount_amount,
+            total_amount=final_total,
             status="beklemede",
         )
         order.items = order_items_to_create
         db.add(order)
         db.flush()
+
+        if applied_coupon_id is not None:
+            db.add(
+                CouponUsage(
+                    coupon_id=applied_coupon_id,
+                    user_id=current_user.id,
+                    order_id=order.id,
+                    discount_amount=discount_amount,
+                )
+            )
 
         # Sepetten sipariş verilen kalemleri temizle
         for cart_item in target_cart_items:

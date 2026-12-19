@@ -410,6 +410,9 @@ class ProductResponse(BaseModel):
     visibility_badge: ProductVisibilityBadge
     shelf_note: str | None = None
     view_count: int = Field(ge=0)
+    is_discounted: bool = False
+    discount_badge: str | None = None
+    lowest_30d_price: Decimal | None = None
     category: ProductCategorySummary | None = None
     store: ProductStoreSummary | None = None
     cover_image: ProductImageResponse | None = None

@@ -3,6 +3,7 @@
  */
 import { createEl, formatCurrency, resolveMediaUrl } from "../api/client.js";
 import { buildResponsiveImageProps } from "../api/catalog.js";
+import { openPriceHistoryModal } from "./priceHistoryModal.js";
 
 /**
  * Ürün nesnesinden erişilebilir, responsive ürün kartı DOM öğesi üretir.
@@ -73,6 +74,15 @@ export function createProductCard(product, handlers = {}) {
       text: inStock ? `Stokta (${stockQty})` : "Tükendi",
     })
   );
+
+  if (product.is_discounted) {
+    badges.appendChild(
+      createEl("span", {
+        className: "badge badge-discount",
+        text: product.discount_badge || "İndirimde",
+      })
+    );
+  }
 
   // Başlık & Mağaza bilgisi
   const storeSlug = product.store_slug || product.store?.slug || "";
@@ -170,6 +180,22 @@ export function createProductCard(product, handlers = {}) {
     });
     askBtn.addEventListener("click", () => handlers.onAskQuestion(product));
     actions.appendChild(askBtn);
+  }
+
+  if (product.id) {
+    const historyBtn = createEl("button", {
+      className: "btn btn-ghost btn-sm",
+      text: "Fiyat Geçmişi",
+      attrs: { type: "button" },
+    });
+    historyBtn.addEventListener("click", () => {
+      if (typeof handlers.onPriceHistory === "function") {
+        handlers.onPriceHistory(product);
+      } else {
+        openPriceHistoryModal(product);
+      }
+    });
+    actions.appendChild(historyBtn);
   }
 
   bodyChildren.push(actions);

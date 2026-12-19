@@ -138,6 +138,15 @@
           >
             Soru-Cevap Yönetimi
           </button>
+          <button
+            id="mp-tab-promotions"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Kupon &amp; Fırsat Paketleri
+          </button>
         </div>
 
         <section id="mp-section-products" class="stack">
@@ -200,6 +209,122 @@
         <section id="mp-section-questions" class="stack" hidden>
           <div id="mp-questions-list" class="stack"></div>
           <div id="mp-questions-pagination"></div>
+        </section>
+
+        <section id="mp-section-promotions" class="stack" hidden>
+          <div class="grid-2">
+            <div class="card card-lg stack">
+              <h2 class="section-title" style="font-size: var(--text-lg)">
+                Yeni Sadakat Kuponu Oluştur
+              </h2>
+              <form id="create-coupon-form" class="stack">
+                <div class="form-group">
+                  <label class="form-label" for="cp-code">Kupon Kodu</label>
+                  <input
+                    id="cp-code"
+                    class="input"
+                    type="text"
+                    required
+                    minlength="3"
+                    maxlength="32"
+                    placeholder="Örn: MAHALLE10"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cp-title">Kampanya Başlığı (Opsiyonel)</label>
+                  <input
+                    id="cp-title"
+                    class="input"
+                    type="text"
+                    maxlength="120"
+                    placeholder="Komşu İndirimi"
+                  />
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="cp-type">İndirim Tipi</label>
+                    <select id="cp-type" class="select">
+                      <option value="yuzde">Yüzde (%)</option>
+                      <option value="sabit_tutar">Sabit Tutar (TL)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cp-value">İndirim Değeri</label>
+                    <input
+                      id="cp-value"
+                      class="input"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="cp-min-cart">Min. Sepet Tutarı (TL)</label>
+                    <input id="cp-min-cart" class="input" type="number" step="0.01" min="0" value="0" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cp-usage-limit">Toplam Limit (Opsiyonel)</label>
+                    <input id="cp-usage-limit" class="input" type="number" min="1" placeholder="50" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="cp-per-user">Kişi Başı Limit</label>
+                    <input id="cp-per-user" class="input" type="number" min="1" value="1" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="cp-days">Geçerlilik Süresi (Gün)</label>
+                    <input id="cp-days" class="input" type="number" min="1" max="365" value="14" required />
+                  </div>
+                </div>
+                <button id="cp-submit-btn" class="btn" type="submit">Kuponu Yayınla</button>
+              </form>
+            </div>
+
+            <div class="card card-lg stack">
+              <h2 class="section-title" style="font-size: var(--text-lg)">
+                Yeni Arka Raf Fırsat Paketi (2–4 Ürün)
+              </h2>
+              <form id="create-bundle-form" class="stack">
+                <div class="form-group">
+                  <label class="form-label" for="bd-title">Paket Başlığı</label>
+                  <input
+                    id="bd-title"
+                    class="input"
+                    type="text"
+                    required
+                    minlength="3"
+                    maxlength="150"
+                    placeholder="Örn: Mahalle Kahvaltı Paketi"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bd-desc">Açıklama (Opsiyonel)</label>
+                  <input id="bd-desc" class="input" type="text" maxlength="500" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bd-price">Paket Avantaj Fiyatı (TL)</label>
+                  <input id="bd-price" class="input" type="number" step="0.01" min="0.01" required />
+                </div>
+                <div class="form-group">
+                  <span class="form-label">Pakete Dahil Edilecek Ürünler (2–4 adet seçin)</span>
+                  <div id="bd-product-checkboxes" class="stack"></div>
+                </div>
+                <button id="bd-submit-btn" class="btn btn-secondary" type="submit">
+                  Fırsat Paketini Oluştur
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <h3 class="section-title" style="font-size: var(--text-lg)">Mağaza Kuponları</h3>
+          <div id="mp-coupons-list" class="stack"></div>
+
+          <h3 class="section-title" style="font-size: var(--text-lg)">Arka Raf Fırsat Paketleri</h3>
+          <div id="mp-bundles-list" class="stack"></div>
         </section>
       </div>
     </main>

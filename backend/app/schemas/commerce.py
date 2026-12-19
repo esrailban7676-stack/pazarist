@@ -155,6 +155,11 @@ class OrderCreateRequest(StrictSchema):
         max_length=300,
         description="Esnafa iletilecek sipariş notu (opsiyonel)",
     )
+    coupon_code: str | None = Field(
+        default=None,
+        max_length=40,
+        description="Siparişte kullanılacak mağaza sadakat kuponu kodu (opsiyonel)",
+    )
 
     @field_validator("delivery_method", mode="before")
     @classmethod
@@ -183,6 +188,16 @@ class OrderCreateRequest(StrictSchema):
         return _clean_optional_text(
             value, field_label="Müşteri notu", max_len=300, allow_newlines=True
         )
+
+    @field_validator("coupon_code", mode="before")
+    @classmethod
+    def normalize_coupon_code(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            return value
+        cleaned = sanitize_plain_text(value).upper().replace(" ", "")
+        return cleaned or None
 
     @model_validator(mode="after")
     def validate_delivery_fields(self) -> "OrderCreateRequest":
@@ -263,6 +278,9 @@ class OrderResponse(BaseModel):
     pickup_code: str | None = None
     pickup_card: PickupCodeCard | None = None
     customer_note: str | None = None
+    coupon_code: str | None = None
+    subtotal_amount: Decimal | None = None
+    discount_amount: Decimal = Decimal("0.00")
     total_amount: Decimal
     status: OrderStatus
     status_label: str

@@ -31,7 +31,7 @@
 | Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
 | :--- | :--- | :--- | :--- |
 | **Faz 11** | QR Kodlu Fiziksel-Dijital Mağaza Köprüsü, Favori Mağazalar ve Arka Raf Fırsat Takibi (Stok/Fiyat Uyarıları) | [`docs/roadmap/faz-11.md`](./docs/roadmap/faz-11.md) | ⬜ Planlandı |
-| **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Son 30 Gün Şeffaf Fiyat Geçmişi (Sahte İndirim Koruması) | [`docs/roadmap/faz-12.md`](./docs/roadmap/faz-12.md) | ⬜ Planlandı |
+| **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Son 30 Gün Şeffaf Fiyat Geçmişi (Sahte İndirim Koruması) | [`docs/roadmap/faz-12.md`](./docs/roadmap/faz-12.md) | ✅ Tamamlandı |
 | **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`docs/roadmap/faz-13.md`](./docs/roadmap/faz-13.md) | ⬜ Planlandı |
 | **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve Güvenli CSV/PDF Raporlama Modülü | [`docs/roadmap/faz-14.md`](./docs/roadmap/faz-14.md) | ⬜ Planlandı |
 | **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), İçerik Şikâyet/Moderasyon ve Veri Gizliliği (KVKK) | [`docs/roadmap/faz-15.md`](./docs/roadmap/faz-15.md) | ⬜ Planlandı |
