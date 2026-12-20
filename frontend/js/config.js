@@ -120,3 +120,21 @@ export const NOTIFICATION_ENDPOINTS = Object.freeze({
 export const QUESTION_ENDPOINTS = Object.freeze({
   myList: `${API_BASE_URL}/api/v1/questions/me`,
 });
+
+export const REPAIR_ENDPOINTS = Object.freeze({
+  publicList: `${API_BASE_URL}/api/v1/repair-services`,
+  bookAppointment: (serviceId) =>
+    `${API_BASE_URL}/api/v1/repair-services/${encodeURIComponent(serviceId)}/appointments`,
+  myAppointments: `${API_BASE_URL}/api/v1/repair-appointments/me`,
+  merchantServices: `${API_BASE_URL}/api/v1/stores/me/repair-services`,
+  merchantServiceById: (serviceId) =>
+    `${API_BASE_URL}/api/v1/stores/me/repair-services/${encodeURIComponent(serviceId)}`,
+  merchantAppointments: `${API_BASE_URL}/api/v1/stores/me/repair-appointments`,
+  merchantAppointmentStatus: (appointmentId) =>
+    `${API_BASE_URL}/api/v1/stores/me/repair-appointments/${encodeURIComponent(appointmentId)}/status`,
+});
+
+export const IMPACT_ENDPOINTS = Object.freeze({
+  me: `${API_BASE_URL}/api/v1/impact/me`,
+  merchantMe: `${API_BASE_URL}/api/v1/stores/me/impact`,
+});

@@ -189,6 +189,45 @@ function renderEvaluationResult(data) {
       createEl("div", { className: "alert alert-info", text: data.waitlist_action_hint })
     );
   }
+
+  if (Array.isArray(data.repair_alternatives) && data.repair_alternatives.length > 0) {
+    const repairBox = createEl("div", {
+      className: "card stack",
+      attrs: { "aria-label": "Önce Tamir Et / Yenile Önerileri" },
+    });
+    repairBox.appendChild(
+      createEl("h3", {
+        text: "Önce Tamir Et / Yenile — Mahallenizdeki Ustalar",
+        attrs: { style: "margin:0;font-size:1rem" },
+      })
+    );
+    if (data.repair_hint_message) {
+      repairBox.appendChild(
+        createEl("p", {
+          className: "text-muted",
+          text: data.repair_hint_message,
+          attrs: { style: "margin:0" },
+        })
+      );
+    }
+    const list = createEl("ul", { className: "stack", attrs: { style: "margin:0;padding-left:18px" } });
+    for (const alt of data.repair_alternatives) {
+      const li = createEl("li", {
+        text: `${alt.title} — ${alt.store_name} (${alt.store_district}/${alt.store_neighborhood}) · Tahmini ${alt.estimated_min_price}–${alt.estimated_max_price} TL (${alt.turnaround_days} gün)`,
+      });
+      list.appendChild(li);
+    }
+    repairBox.appendChild(list);
+    repairBox.appendChild(
+      createEl("a", {
+        className: "btn btn-outline btn-sm",
+        text: "Tamir Rehberinde Randevu Al",
+        attrs: { href: "./tamir-rehberi.html" },
+      })
+    );
+    resultBox.appendChild(repairBox);
+  }
+
   resultBox.appendChild(actions);
 }
 

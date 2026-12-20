@@ -127,6 +127,10 @@ location_cache = TTLCache(default_ttl_seconds=300.0, maxsize=512)
 # Esnaf keşfi ve çok kriterli ürün arama sonuçları için kısa süreli (60 sn) TTL önbelleği
 search_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
 
+# Yerel tamir rehberi ve sürdürülebilirlik etki kartı özetleri için TTL önbelleği
+repair_cache = TTLCache(default_ttl_seconds=60.0, maxsize=512)
+impact_cache = TTLCache(default_ttl_seconds=60.0, maxsize=512)
+
 
 def store_slug_cache_key(slug: str) -> str:
     """Tekil mağaza vitrini için standart önbellek anahtarı üretir."""
@@ -254,3 +258,16 @@ def invalidate_category_cache() -> None:
     """Kategori ekleme/güncelleme/pasife alma sonrası kategori ve arama önbelleğini temizler."""
     category_cache.delete_prefix("categories:")
     invalidate_search_cache()
+
+
+def invalidate_repair_cache() -> None:
+    """Tamir hizmeti oluşturma/güncelleme/silme sonrası tamir rehberi önbelleğini temizler."""
+    repair_cache.delete_prefix("repair:")
+
+
+def invalidate_impact_cache(*, user_id: int | None = None, store_id: int | None = None) -> None:
+    """Sipariş, tamir randevusu veya bekleme listesi değişikliği sonrası etki kartı önbelleğini temizler."""
+    if user_id is not None:
+        impact_cache.delete(f"impact:user:{user_id}")
+    if store_id is not None:
+        impact_cache.delete(f"impact:store:{store_id}")

@@ -44,6 +44,22 @@ class SmartFilterEvaluateRequest(StrictSchema):
         return cleaned or None
 
 
+class RepairAlternativeHint(BaseModel):
+    """Akıllı Ürün Süzgeci yanıtında sunulan yerel tamir ustası önerisi."""
+
+    service_id: int
+    store_id: int
+    store_name: str
+    store_slug: str
+    store_district: str
+    store_neighborhood: str
+    title: str
+    estimated_min_price: float
+    estimated_max_price: float
+    turnaround_days: int
+    booking_endpoint: str
+
+
 class SmartFilterEvaluateResponse(BaseModel):
     """Bilinçli Satın Alma Skoru, gerekçeler ve 72 saat bekleme önerisi yanıtı."""
 
@@ -62,6 +78,8 @@ class SmartFilterEvaluateResponse(BaseModel):
     suggest_waitlist: bool
     waitlist_action_hint: str
     waitlist_endpoint: str | None = None
+    repair_alternatives: list[RepairAlternativeHint] = Field(default_factory=list)
+    repair_hint_message: str | None = None
     user_note: str | None = None
     created_at: datetime
 

@@ -20,7 +20,14 @@ os.environ["DB_NAME"] = "pazarist_test_db"
 os.environ["DB_USER"] = "test_user"
 os.environ["DB_PASSWORD"] = "test_pass"
 
-from app.core.cache import category_cache, location_cache, search_cache, storefront_cache
+from app.core.cache import (
+    category_cache,
+    impact_cache,
+    location_cache,
+    repair_cache,
+    search_cache,
+    storefront_cache,
+)
 from app.core.config import get_settings
 from app.core.security import login_rate_limiter, revoked_token_cache
 from app.db.base import Base
@@ -38,6 +45,8 @@ def reset_security_state() -> Generator[None, None, None]:
     category_cache.clear()
     location_cache.clear()
     search_cache.clear()
+    repair_cache.clear()
+    impact_cache.clear()
     yield
     login_rate_limiter.reset()
     revoked_token_cache.clear()
@@ -45,6 +54,8 @@ def reset_security_state() -> Generator[None, None, None]:
     category_cache.clear()
     location_cache.clear()
     search_cache.clear()
+    repair_cache.clear()
+    impact_cache.clear()
 
 
 @pytest.fixture()

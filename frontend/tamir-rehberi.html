@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Önce Tamir Et / Yenile — Yerel Usta Rehberi — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section class="hero-banner">
+        <span class="badge badge-arka-raf">Önce Tamir Et / Yenile</span>
+        <h1 class="hero-title">Mahallenizdeki Yerel Tamir ve Bakım Ustaları</h1>
+        <p class="hero-lead">
+          Yenisini satın almadan önce ayakkabı, terzi, saat, bisiklet veya küçük ev aletlerinizi
+          mahallenizdeki güvenilir ustalara tamir ettirin; hem bütçenizi hem çevreyi koruyun.
+        </p>
+      </section>
+
+      <!-- Müşteri Sürdürülebilirlik ve Yerel Ekonomi Etki Kartı -->
+      <section id="customer-impact-section" aria-live="polite"></section>
+
+      <!-- Filtre Çubuğu -->
+      <section class="card stack" aria-labelledby="filter-heading">
+        <h2 id="filter-heading" class="section-title" style="font-size: var(--text-lg); margin: 0">
+          Usta ve Hizmet Ara
+        </h2>
+        <div class="grid-4">
+          <div class="form-group">
+            <label class="form-label" for="repair-q">Hizmet veya Usta Adı</label>
+            <input
+              id="repair-q"
+              class="input"
+              type="search"
+              placeholder="Örn. taban tamiri, terzi..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="repair-city">İl</label>
+            <select id="repair-city" class="select">
+              <option value="">Tüm İller</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="repair-district">İlçe</label>
+            <select id="repair-district" class="select" disabled>
+              <option value="">Tüm İlçeler</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="repair-category">Kategori</label>
+            <select id="repair-category" class="select">
+              <option value="">Tüm Kategoriler</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Yerel Usta Kartları -->
+      <section class="stack" aria-labelledby="repairs-list-heading">
+        <div class="row-between">
+          <h2 id="repairs-list-heading" class="section-title" style="margin: 0">
+            Doğrulanmış Tamir &amp; Bakım Hizmetleri
+          </h2>
+          <span id="repair-total-hint" class="text-muted"></span>
+        </div>
+        <div id="repair-services-grid" class="grid-3"></div>
+        <div id="repair-services-pagination"></div>
+      </section>
+
+      <!-- Müşteri Tamir Randevularım -->
+      <section id="my-appointments-section" class="card stack" hidden aria-labelledby="my-appointments-heading">
+        <h2 id="my-appointments-heading" class="section-title" style="margin: 0">
+          Tamir Randevularım
+        </h2>
+        <div id="my-appointments-list" class="stack"></div>
+      </section>
+    </main>
+
+    <!-- Randevu Oluşturma Modalı -->
+    <div id="repair-booking-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+      <div class="modal-panel card stack">
+        <div class="row-between">
+          <h3 id="booking-modal-title" style="margin: 0">Tamir Randevusu Oluştur</h3>
+          <button id="booking-modal-close" type="button" class="btn btn-outline btn-sm" aria-label="Pencereyi kapat">
+            Kapat
+          </button>
+        </div>
+        <p id="booking-service-summary" class="text-muted" style="margin: 0"></p>
+        <form id="repair-booking-form" class="stack">
+          <input id="booking-service-id" type="hidden" />
+          <div class="form-group">
+            <label class="form-label" for="booking-item-desc">Ürün ve Arıza / Bakım Açıklaması</label>
+            <textarea
+              id="booking-item-desc"
+              class="textarea"
+              rows="3"
+              minlength="5"
+              maxlength="500"
+              required
+              placeholder="Örn. Kahverengi deri botun sağ topuğu açıldı, bakım ve yapıştırma gerekiyor."
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="booking-preferred-date">Tercih Edilen Tarih</label>
+            <input id="booking-preferred-date" class="input" type="date" required />
+          </div>
+          <div class="row-end">
+            <button id="booking-submit-btn" type="submit" class="btn btn-primary">
+              Randevu Talebi Gönder
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/tamirRehberi.js"></script>
+  </body>
+</html>
