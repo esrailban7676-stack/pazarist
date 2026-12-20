@@ -3,7 +3,7 @@
  */
 import { clearElement, createEl } from "../api/client.js";
 import { addCartItem } from "../api/engagement.js";
-import { discoverStores, searchProducts } from "../api/search.js";
+import { discoverStores, listCities, searchProducts } from "../api/search.js";
 import { listFeaturedStories } from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
@@ -17,6 +17,7 @@ const storesGrid = document.getElementById("home-stores-grid");
 const productsGrid = document.getElementById("home-products-grid");
 const storiesGrid = document.getElementById("home-stories-grid");
 const searchForm = document.getElementById("home-quick-search");
+const citySelect = document.getElementById("home-city-select");
 const searchInput = document.getElementById("home-search-input");
 
 const DEMO_STORIES_FALLBACK = [
@@ -180,15 +181,37 @@ async function loadHomeData() {
   }
 }
 
+async function loadCityOptions() {
+  if (!citySelect) return;
+  try {
+    const cities = await listCities();
+    for (const item of cities || []) {
+      citySelect.appendChild(
+        createEl("option", {
+          text: item.city,
+          attrs: { value: item.city },
+        })
+      );
+    }
+  } catch {
+    // sessizce geç
+  }
+}
+
 searchForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  const params = new URLSearchParams();
+  const city = citySelect?.value?.trim() || "";
   const q = searchInput?.value?.trim() || "";
-  const qs = q ? `?q=${encodeURIComponent(q)}` : "";
+  if (city) params.set("city", city);
+  if (q) params.set("q", q);
+  const qs = params.toString() ? `?${params.toString()}` : "";
   window.location.href = `./kesif.html${qs}`;
 });
 
 initNavbar({ activePage: "home" }).then((user) => {
   currentUser = user;
+  loadCityOptions();
   loadHomeData();
   initPwaInstall("pwa-install-btn");
 });

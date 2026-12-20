@@ -38,13 +38,22 @@
             </p>
 
             <form id="home-quick-search" class="cluster" role="search">
+              <label class="sr-only" for="home-city-select">İl seçin</label>
+              <select
+                id="home-city-select"
+                class="select"
+                style="flex: 0 1 180px"
+                aria-label="İl seçin"
+              >
+                <option value="">Tüm İller (81 İl)</option>
+              </select>
               <label class="sr-only" for="home-search-input">Ürün veya esnaf ara</label>
               <input
                 id="home-search-input"
                 class="input"
                 type="search"
                 placeholder="Ne arıyorsunuz? (örn. bakır cezve, zeytinyağı, deri çanta)"
-                style="flex: 1 1 240px"
+                style="flex: 1 1 220px"
               />
               <button class="btn" type="submit">Keşfet</button>
               <a class="btn btn-secondary" href="./suzgec.html">Akıllı Süzgeç</a>
