@@ -1,9 +1,10 @@
 /**
  * Pazarist Ana Sayfa Denetleyicisi
  */
-import { clearElement } from "../api/client.js";
+import { clearElement, createEl } from "../api/client.js";
 import { addCartItem } from "../api/engagement.js";
 import { discoverStores, searchProducts } from "../api/search.js";
+import { listFeaturedStories } from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { createProductCard } from "../components/productCard.js";
@@ -14,8 +15,73 @@ import { initPwaInstall } from "../utils/pwa.js";
 
 const storesGrid = document.getElementById("home-stores-grid");
 const productsGrid = document.getElementById("home-products-grid");
+const storiesGrid = document.getElementById("home-stories-grid");
 const searchForm = document.getElementById("home-quick-search");
 const searchInput = document.getElementById("home-search-input");
+
+const DEMO_STORIES_FALLBACK = [
+  {
+    title: "35 Yıllık Çekiç İzinin Öyküsü",
+    store_name: "Ahmet Usta Bakır Atölyesi",
+    years_of_craft: 35,
+    story_text: "Her bir bakır cezve elde dövülüp kalaylanır; iyi bakılan bakır bir ömür mutfakta kalır.",
+    care_tip: "Elde ılık suyla yıkayın, sert tel sünger kullanmayın.",
+  },
+  {
+    title: "Kuzguncuk Fırınından Toprak Güveç",
+    store_name: "Mehmet Usta Çömlek Evi",
+    years_of_craft: 22,
+    story_text: "Katkısız Anadolu kiliyle şekillenen güveçler odun ateşinde yavaşça pişirilir.",
+    care_tip: "İlk kullanımdan önce içini zeytinyağı ile yağlayıp fırınlayın.",
+  },
+  {
+    title: "Soğuk Sıkım Erken Hasat",
+    store_name: "Ege Mahalle Bakkaliyesi",
+    years_of_craft: 18,
+    story_text: "Aynı gün sıkılan zeytinler koyu cam şişelerde, doğal aroması korunarak komşulara sunulur.",
+    care_tip: "Serin ve güneş görmeyen dolapta muhafaza edin.",
+  },
+];
+
+function renderFeaturedStories(stories) {
+  if (!storiesGrid) return;
+  clearElement(storiesGrid);
+  const list = stories && stories.length > 0 ? stories : DEMO_STORIES_FALLBACK;
+  for (const st of list) {
+    const children = [
+      createEl("div", {
+        className: "cluster",
+        attrs: { style: "justify-content: space-between; align-items: center" },
+        children: [
+          createEl("span", { className: "badge badge-vitrin", text: st.store_name || "Yerel Esnaf" }),
+          st.years_of_craft
+            ? createEl("span", { className: "badge badge-success", text: `${st.years_of_craft} Yıl` })
+            : createEl("span", { className: "badge", text: "Zanaat" }),
+        ],
+      }),
+      createEl("h3", { text: st.title, attrs: { style: "margin: 0; font-size: var(--text-lg)" } }),
+      createEl("p", { className: "meta-text", text: st.story_text, attrs: { style: "margin: 0" } }),
+    ];
+    if (st.care_tip) {
+      children.push(
+        createEl("p", {
+          text: `Bakım: ${st.care_tip}`,
+          attrs: { style: "margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--color-secondary)" },
+        })
+      );
+    }
+    if (st.store_slug) {
+      children.push(
+        createEl("a", {
+          className: "btn btn-outline btn-sm",
+          text: "Dükkânı Ziyaret Et",
+          attrs: { href: `./magaza.html?slug=${encodeURIComponent(st.store_slug)}` },
+        })
+      );
+    }
+    storiesGrid.appendChild(createEl("article", { className: "card stack", children }));
+  }
+}
 
 let currentUser = null;
 
@@ -44,10 +110,13 @@ async function loadHomeData() {
   renderSkeletonCards(productsGrid, { count: 4, withMedia: true });
 
   try {
-    const [storesRes, productsRes] = await Promise.all([
+    const [storesRes, productsRes, storiesRes] = await Promise.all([
       discoverStores({ limit: 6, page: 1 }),
       searchProducts({ limit: 8, page: 1, sort: "newest" }),
+      listFeaturedStories({ limit: 3, page: 1 }).catch(() => ({ items: [] })),
     ]);
+
+    renderFeaturedStories(storiesRes.items || []);
 
     const stores = storesRes.items || [];
     clearElement(storesGrid);
