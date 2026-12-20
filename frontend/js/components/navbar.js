@@ -82,6 +82,7 @@ function renderHeader(headerEl, user, activePage) {
   navLinks.appendChild(makeNavLink(`${prefix}index.html`, "Ana Sayfa", "home", activePage));
   navLinks.appendChild(makeNavLink(`${prefix}kesif.html`, "Keşfet", "discover", activePage));
   navLinks.appendChild(makeNavLink(`${prefix}suzgec.html`, "Akıllı Süzgeç", "suzgec", activePage));
+  navLinks.appendChild(makeNavLink(`${prefix}mahallede-var-mi.html`, "Mahallede Var mı?", "demands", activePage));
 
   if (user?.role === "musteri") {
     navLinks.appendChild(makeNavLink(`${prefix}favorilerim.html`, "Favorilerim", "favorites", activePage));

@@ -30,6 +30,9 @@ import {
   listMerchantBundles,
   listMerchantCoupons,
 } from "../api/promotions.js";
+  listMerchantNearbyDemands,
+  submitMerchantOffer,
+} from "../api/demands.js";
 import {
   createStore,
   downloadMerchantCsvReport,
@@ -68,6 +71,7 @@ const tabStoriesBtn = document.getElementById("mp-tab-stories");
 const tabQrBtn = document.getElementById("mp-tab-qr");
 const tabPromotionsBtn = document.getElementById("mp-tab-promotions");
 const tabAnalyticsBtn = document.getElementById("mp-tab-analytics");
+const tabDemandsBtn = document.getElementById("mp-tab-demands");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
@@ -88,6 +92,7 @@ const bdProductCheckboxes = document.getElementById("bd-product-checkboxes");
 const couponsListEl = document.getElementById("mp-coupons-list");
 const bundlesListEl = document.getElementById("mp-bundles-list");
 const sectionAnalytics = document.getElementById("mp-section-analytics");
+const sectionDemands = document.getElementById("mp-section-demands");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -101,6 +106,9 @@ const ordersListEl = document.getElementById("mp-orders-list");
 const ordersPaginationEl = document.getElementById("mp-orders-pagination");
 const questionsListEl = document.getElementById("mp-questions-list");
 const questionsPaginationEl = document.getElementById("mp-questions-pagination");
+const demandsListEl = document.getElementById("mp-demands-list");
+const demandsPaginationEl = document.getElementById("mp-demands-pagination");
+const demandsNeighborhoodOnly = document.getElementById("mp-demands-neighborhood-only");
 
 const anStartInput = document.getElementById("an-start-date");
 const anEndInput = document.getElementById("an-end-date");
@@ -118,6 +126,7 @@ let ordersPage = 1;
 let questionsPage = 1;
 let storiesPage = 1;
 let insightsPage = 1;
+let demandsPage = 1;
 let currentStore = null;
 
 async function loadAnalytics() {
@@ -640,6 +649,31 @@ async function loadBiAnalytics() {
         icon: "📦",
         title: "Ürün İçgörüsü Bulunamadı",
         description: "Seçilen tarih aralığı ve filtre için görüntülenecek ürün performans verisi yok.",
+async function loadNearbyDemands() {
+  if (!demandsListEl) return;
+  renderSkeletonCards(demandsListEl, 3);
+  clearElement(demandsPaginationEl);
+
+  try {
+    const [demandsRes, productsRes] = await Promise.all([
+      listMerchantNearbyDemands({
+        page: demandsPage,
+        limit: 10,
+        neighborhood_only: Boolean(demandsNeighborhoodOnly?.checked),
+      }),
+      listMyProducts({ page: 1, limit: 50 }),
+    ]);
+
+    const items = demandsRes.items || [];
+    const storeProducts = (productsRes.items || []).filter(
+      (p) => p.visibility_status === "vitrin" || p.visibility_status === "arka_raf"
+    );
+
+    clearElement(demandsListEl);
+    if (!items.length) {
+      renderEmptyState(demandsListEl, {
+        title: "Açık mahalle talebi bulunmuyor",
+        message: "Bölgenizdeki müşteriler yeni bir ürün aradığında burada görünecektir.",
       });
       return;
     }
@@ -946,6 +980,177 @@ async function loadPromotions() {
   } catch (err) {
     clearElement(anInsightsListEl);
     showToast(err.message || "Analitik verileri yüklenemedi.", { type: "danger" });
+    for (const demand of items) {
+      const nbBadge = demand.same_neighborhood
+        ? createEl("span", { className: "badge badge-vitrin", text: "Aynı Mahalle" })
+        : createEl("span", { className: "badge badge-muted", text: demand.neighborhood });
+
+      const urgencyBadge =
+        demand.urgency === "bugun_lazim"
+          ? createEl("span", { className: "badge badge-danger", text: "Bugün Lazım" })
+          : createEl("span", { className: "badge badge-muted", text: "Normal" });
+
+      const card = createEl("article", {
+        className: "card stack",
+        children: [
+          createEl("div", {
+            className: "cluster",
+            attrs: { style: "justify-content: space-between" },
+            children: [
+              createEl("strong", { text: demand.title }),
+              createEl("div", {
+                className: "cluster",
+                children: [nbBadge, urgencyBadge],
+              }),
+            ],
+          }),
+          createEl("p", { className: "meta-text", text: demand.description }),
+          createEl("p", {
+            className: "meta-text",
+            text: `Kategori: ${demand.category_name || "-"} · Maks. Bütçe: ${formatCurrency(demand.max_budget)} · Son: ${formatDateTime(demand.expires_at)}`,
+          }),
+        ],
+      });
+
+      if (demand.already_offered) {
+        card.appendChild(
+          createEl("span", {
+            className: "badge badge-success",
+            text: "Bu talebe teklifiniz iletildi",
+          })
+        );
+      } else {
+        const productSelect = createEl("select", { className: "select" });
+        productSelect.appendChild(
+          createEl("option", {
+            text: "Özel stok (ürün bağlamadan teklif ver)",
+            attrs: { value: "" },
+          })
+        );
+        for (const p of storeProducts) {
+          const visLabel = p.visibility_status === "arka_raf" ? "Arka Raf" : "Ana Vitrin";
+          productSelect.appendChild(
+            createEl("option", {
+              text: `${p.name} (${visLabel} · ${formatCurrency(p.price)})`,
+              attrs: { value: String(p.id) },
+            })
+          );
+        }
+
+        const priceInput = createEl("input", {
+          className: "input",
+          attrs: {
+            type: "number",
+            step: "0.01",
+            min: "1",
+            required: true,
+            placeholder: "Teklif Fiyatı (TL)",
+            value: String(demand.max_budget),
+          },
+        });
+        const readyInput = createEl("input", {
+          className: "input",
+          attrs: {
+            type: "number",
+            min: "5",
+            max: "2880",
+            required: true,
+            value: "30",
+            placeholder: "Hazır olma (dk)",
+          },
+        });
+        const noteInput = createEl("input", {
+          className: "input",
+          attrs: {
+            type: "text",
+            maxlength: "500",
+            placeholder: "Arka raf stok durumu veya teslim notu...",
+          },
+        });
+
+        productSelect.addEventListener("change", () => {
+          const selected = storeProducts.find((p) => String(p.id) === productSelect.value);
+          if (selected) {
+            priceInput.value = String(selected.price);
+          }
+        });
+
+        const offerBtn = createEl("button", {
+          className: "btn btn-sm",
+          text: "Teklif Gönder",
+          attrs: { type: "submit" },
+        });
+
+        const offerForm = createEl("form", {
+          className: "grid-3",
+          children: [
+            createEl("div", {
+              className: "form-group",
+              children: [
+                createEl("label", { className: "form-label", text: "Ürün Bağla (Opsiyonel)" }),
+                productSelect,
+              ],
+            }),
+            createEl("div", {
+              className: "form-group",
+              children: [
+                createEl("label", { className: "form-label", text: "Teklif Fiyatı (TL)" }),
+                priceInput,
+              ],
+            }),
+            createEl("div", {
+              className: "form-group",
+              children: [
+                createEl("label", { className: "form-label", text: "Hazır Olma (dk)" }),
+                readyInput,
+              ],
+            }),
+            createEl("div", {
+              className: "form-group",
+              attrs: { style: "grid-column: 1 / -1" },
+              children: [
+                createEl("label", { className: "form-label", text: "Stok / Teslimat Notu" }),
+                noteInput,
+              ],
+            }),
+            createEl("div", {
+              attrs: { style: "grid-column: 1 / -1" },
+              children: [offerBtn],
+            }),
+          ],
+        });
+
+        offerForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          offerBtn.disabled = true;
+          try {
+            await submitMerchantOffer(demand.id, {
+              product_id: productSelect.value ? Number(productSelect.value) : null,
+              offered_price: Number(priceInput.value).toFixed(2),
+              pickup_ready_minutes: Number(readyInput.value),
+              note: noteInput.value.trim() || null,
+            });
+            showToast("Teklifiniz müşteriye başarıyla iletildi!", { type: "success" });
+            await loadNearbyDemands();
+          } catch (err) {
+            showToast(err?.message || "Teklif gönderilemedi.", { type: "danger" });
+            offerBtn.disabled = false;
+          }
+        });
+
+        card.appendChild(offerForm);
+      }
+
+      demandsListEl.appendChild(card);
+    }
+
+    renderPagination(demandsPaginationEl, demandsRes.pagination, (p) => {
+      demandsPage = p;
+      loadNearbyDemands();
+    });
+  } catch (err) {
+    clearElement(demandsListEl);
+    showToast(err?.message || "Mahalle talepleri yüklenemedi.", { type: "danger" });
   }
 }
 
@@ -957,6 +1162,7 @@ function setTab(tab) {
   tabQrBtn?.setAttribute("aria-selected", String(tab === "qr"));
   tabPromotionsBtn?.setAttribute("aria-selected", String(tab === "promotions"));
   tabAnalyticsBtn?.setAttribute("aria-selected", String(tab === "analytics"));
+  tabDemandsBtn?.setAttribute("aria-selected", String(tab === "demands"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
@@ -965,12 +1171,14 @@ function setTab(tab) {
   if (sectionQr) sectionQr.hidden = tab !== "qr";
   if (sectionPromotions) sectionPromotions.hidden = tab !== "promotions";
   if (sectionAnalytics) sectionAnalytics.hidden = tab !== "analytics";
+  if (sectionDemands) sectionDemands.hidden = tab !== "demands";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
   else if (tab === "stories") loadStories();
   else if (tab === "promotions") loadPromotions();
   else if (tab === "analytics") loadBiAnalytics();
+  else if (tab === "demands") loadNearbyDemands();
   else if (tab === "qr" && qrPosterRoot) {
     renderQrPosterCard(qrPosterRoot, {
       slug: currentStore?.slug,
@@ -1173,6 +1381,11 @@ anExportInventoryBtn?.addEventListener("click", async () => {
 anPrintPdfBtn?.addEventListener("click", () => {
   window.print();
 });
+tabDemandsBtn?.addEventListener("click", () => setTab("demands"));
+demandsNeighborhoodOnly?.addEventListener("change", () => {
+  demandsPage = 1;
+  loadNearbyDemands();
+});
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;
@@ -1194,7 +1407,12 @@ requireRoleGuard(["esnaf"]).then(async (user) => {
     dashboardBody.hidden = false;
     renderStoreHeaderControls(store);
     loadAnalytics();
-    setTab("products");
+    const initialTab = new URLSearchParams(window.location.search).get("tab");
+    if (initialTab === "demands" || initialTab === "orders" || initialTab === "questions") {
+      setTab(initialTab);
+    } else {
+      setTab("products");
+    }
   } catch {
     createStoreSection.hidden = false;
     dashboardBody.hidden = true;

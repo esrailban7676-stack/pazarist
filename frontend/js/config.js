@@ -150,3 +150,13 @@ export const FAVORITE_ENDPOINTS = Object.freeze({
 export const QUESTION_ENDPOINTS = Object.freeze({
   myList: `${API_BASE_URL}/api/v1/questions/me`,
 });
+
+export const DEMAND_ENDPOINTS = Object.freeze({
+  create: `${API_BASE_URL}/api/v1/demands`,
+  myList: `${API_BASE_URL}/api/v1/demands/me`,
+  close: (demandId) => `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/close`,
+  offers: (demandId) => `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/offers`,
+  acceptOffer: (demandId, offerId) =>
+    `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/offers/${encodeURIComponent(offerId)}/accept`,
+  merchantNearby: `${API_BASE_URL}/api/v1/stores/me/nearby-demands`,
+});

@@ -4,6 +4,7 @@ from app.models.budget import UserBudget
 from app.models.analytics import ProductViewEvent, QrScanEvent
 from app.models.catalog import Category, Product, ProductImage
 from app.models.commerce import Cart, CartItem, Order, OrderItem
+from app.models.demand import DemandRequest, MerchantOffer
 from app.models.engagement import (
     FavoriteProduct,
     FavoriteStore,
@@ -55,5 +56,6 @@ __all__ = [
     "Bundle",
     "BundleItem",
     "ProductViewEvent",
-    "QrScanEvent",
+    "DemandRequest",
+    "MerchantOffer",
 ]

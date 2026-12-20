@@ -41,7 +41,7 @@
 
 | Faz | Faz Başlığı ve Kapsamı | Aktif Faz Dosyası | Durum |
 | :--- | :--- | :--- | :--- |
-| **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`docs/roadmap/faz-17.md`](./docs/roadmap/faz-17.md) | ⬜ Planlandı |
+| **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`docs/roadmap/faz-17.md`](./docs/roadmap/faz-17.md) | ✅ Tamamlandı |
 | **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`docs/roadmap/faz-18.md`](./docs/roadmap/faz-18.md) | ⬜ Planlandı |
 | **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`docs/roadmap/faz-19.md`](./docs/roadmap/faz-19.md) | ⬜ Planlandı |
 | **Faz 20** | "Ustanın Hikâyesi" Zanaat Kartları, Bilinçli Komşu Profili ve 20 Fazlık Tam Sistem Finali | [`docs/roadmap/faz-20.md`](./docs/roadmap/faz-20.md) | ✅ Tamamlandı |
