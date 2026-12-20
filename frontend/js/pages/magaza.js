@@ -12,6 +12,7 @@ import {
 import { getStoreBySlug } from "../api/stores.js";
 import { listPublicStoreStories } from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
+import { createFavoriteButton } from "../components/favoriteButton.js";
 import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
@@ -38,9 +39,16 @@ const storiesSection = document.getElementById("store-stories-section");
 const storiesListEl = document.getElementById("store-stories-list");
 const storiesPagination = document.getElementById("store-stories-pagination");
 
-const slug = new URLSearchParams(window.location.search).get("slug") || "";
+const urlParams = new URLSearchParams(window.location.search);
+const slug = urlParams.get("slug") || "";
+const qrSrc = urlParams.get("src") || "";
+const requestedTab = urlParams.get("tab") || "vitrin";
+const initialTab =
+  requestedTab === "arka_raf" || requestedTab === "reviews" || requestedTab === "stories"
+    ? requestedTab
+    : "vitrin";
 let currentUser = null;
-let currentTab = "vitrin";
+let currentTab = initialTab;
 let productPage = 1;
 let reviewPage = 1;
 let storyPage = 1;
@@ -175,7 +183,7 @@ async function loadStoreHeader() {
   }
 
   try {
-    const store = await getStoreBySlug(slug);
+    const store = await getStoreBySlug(slug, { src: qrSrc });
     document.title = `${store.name} — Pazarist Dijital Vitrin`;
     clearElement(storeHeaderCard);
 
@@ -223,6 +231,21 @@ async function loadStoreHeader() {
       );
     }
     children.push(metaGrid);
+
+    if (store.id) {
+      children.push(
+        createEl("div", {
+          className: "cluster",
+          children: [
+            createFavoriteButton({
+              type: "store",
+              targetId: store.id,
+              targetName: store.name,
+            }),
+          ],
+        })
+      );
+    }
 
     for (const node of children) {
       storeHeaderCard.appendChild(node);
@@ -479,6 +502,6 @@ initNavbar({ activePage: "store" }).then(async (user) => {
   currentUser = user;
   const ok = await loadStoreHeader();
   if (ok) {
-    setTab("vitrin");
+    setTab(initialTab);
   }
 });

@@ -1,8 +1,11 @@
 /**
  * Pazarist Modüler Ürün Kartı Bileşeni (XSS-Güvenli)
  */
-import { createEl, formatCurrency, resolveMediaUrl } from "../api/client.js";
+import { createEl, formatCurrency, getSessionUser, resolveMediaUrl } from "../api/client.js";
 import { buildResponsiveImageProps } from "../api/catalog.js";
+import { requestStockAlert } from "../api/engagement.js";
+import { createFavoriteButton } from "./favoriteButton.js";
+import { showToast } from "./toast.js";
 
 /**
  * Ürün nesnesinden erişilebilir, responsive ürün kartı DOM öğesi üretir.
@@ -170,6 +173,47 @@ export function createProductCard(product, handlers = {}) {
     });
     askBtn.addEventListener("click", () => handlers.onAskQuestion(product));
     actions.appendChild(askBtn);
+  }
+
+  if (!inStock && product.id) {
+    const alertBtn = createEl("button", {
+      className: "btn btn-secondary btn-sm",
+      text: "Tekrar Stokta Bildir",
+      attrs: { type: "button" },
+    });
+    alertBtn.addEventListener("click", async () => {
+      const user = getSessionUser();
+      if (!user) {
+        showToast("Stok bildirimi almak için giriş yapmalısınız.", { type: "warning" });
+        window.location.href = `./giris.html?next=${encodeURIComponent(
+          window.location.pathname + window.location.search
+        )}`;
+        return;
+      }
+      alertBtn.disabled = true;
+      try {
+        const res = await requestStockAlert(product.id);
+        alertBtn.textContent = "Stok Bildirimi Aktif";
+        showToast(res.message || "Ürün stoka girdiğinde bildirim alacaksınız.", {
+          type: "success",
+        });
+      } catch (err) {
+        alertBtn.disabled = false;
+        showToast(err?.message || "Stok bildirimi oluşturulamadı.", { type: "danger" });
+      }
+    });
+    actions.appendChild(alertBtn);
+  }
+
+  if (product.id) {
+    actions.appendChild(
+      createFavoriteButton({
+        type: "product",
+        targetId: product.id,
+        targetName: product.name,
+        initialPressed: Boolean(product.is_favorite),
+      })
+    );
   }
 
   bodyChildren.push(actions);

@@ -970,3 +970,82 @@ body {
 .text-muted {
   color: var(--color-text-muted);
 }
+
+/* Faz 11 — Erişilebilir Favori Kalp Butonu (44x44px, 180ms mikro etkileşim) */
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.fav-btn:hover:not(:disabled) {
+  background-color: var(--color-surface-muted);
+  transform: translateY(-1px);
+}
+
+.fav-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.fav-btn[aria-pressed="true"] {
+  background-color: #fdf2f2;
+  border-color: #c53030;
+  color: #9b1c1c;
+}
+
+.fav-btn:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.fav-btn-icon {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* Faz 11 — QR Vitrin Afişi Önizleme Alanı */
+.qr-poster-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+}
+
+.qr-poster-preview-img {
+  max-width: 100%;
+  width: 320px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fav-btn {
+    transition: none;
+  }
+  .fav-btn:hover:not(:disabled),
+  .fav-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -32,6 +32,7 @@ export const STORE_ENDPOINTS = Object.freeze({
   me: `${API_BASE_URL}/api/v1/stores/me`,
   myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
   myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
+  myQrPoster: `${API_BASE_URL}/api/v1/stores/me/qr-poster`,
   myOrders: `${API_BASE_URL}/api/v1/stores/me/orders`,
   myOrderStatus: (orderId) =>
     `${API_BASE_URL}/api/v1/stores/me/orders/${encodeURIComponent(orderId)}/status`,
@@ -65,6 +66,8 @@ export const PRODUCT_ENDPOINTS = Object.freeze({
   publicById: (productId) => `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}`,
   questions: (productId) =>
     `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/questions`,
+  stockAlert: (productId) =>
+    `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/stock-alert`,
   myList: `${API_BASE_URL}/api/v1/stores/me/products`,
   myCreate: `${API_BASE_URL}/api/v1/stores/me/products`,
   myLowStock: `${API_BASE_URL}/api/v1/stores/me/products/low-stock`,
@@ -115,6 +118,14 @@ export const NOTIFICATION_ENDPOINTS = Object.freeze({
   readAll: `${API_BASE_URL}/api/v1/notifications/read-all`,
   readOne: (notificationId) =>
     `${API_BASE_URL}/api/v1/notifications/${encodeURIComponent(notificationId)}/read`,
+});
+
+export const FAVORITE_ENDPOINTS = Object.freeze({
+  stores: `${API_BASE_URL}/api/v1/favorites/stores`,
+  storeById: (storeId) => `${API_BASE_URL}/api/v1/favorites/stores/${encodeURIComponent(storeId)}`,
+  products: `${API_BASE_URL}/api/v1/favorites/products`,
+  productById: (productId) =>
+    `${API_BASE_URL}/api/v1/favorites/products/${encodeURIComponent(productId)}`,
 });
 
 export const QUESTION_ENDPOINTS = Object.freeze({

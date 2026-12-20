@@ -39,6 +39,7 @@ import {
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
+import { renderQrPosterCard } from "../components/qrPosterCard.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
 import { showToast } from "../components/toast.js";
 
@@ -53,11 +54,15 @@ const tabProductsBtn = document.getElementById("mp-tab-products");
 const tabOrdersBtn = document.getElementById("mp-tab-orders");
 const tabQuestionsBtn = document.getElementById("mp-tab-questions");
 const tabStoriesBtn = document.getElementById("mp-tab-stories");
+const tabQrBtn = document.getElementById("mp-tab-qr");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
 const sectionQuestions = document.getElementById("mp-section-questions");
 const sectionStories = document.getElementById("mp-section-stories");
+const sectionQr = document.getElementById("mp-section-qr");
+const qrPosterRoot = document.getElementById("mp-qr-poster-root");
+let lastAnalytics = null;
 
 const createStoryForm = document.getElementById("create-story-form");
 const storiesListEl = document.getElementById("mp-stories-list");
@@ -88,6 +93,7 @@ async function loadAnalytics() {
       getMyStoreAnalytics(),
       listMyLowStockProducts({ limit: 5 }),
     ]);
+    lastAnalytics = an;
     document.getElementById("an-views").textContent = String(an.view_count ?? 0);
     document.getElementById("an-products").textContent = `${an.vitrin_product_count ?? 0} / ${an.arka_raf_product_count ?? 0}`;
     document.getElementById("an-orders").textContent = String(an.pending_order_count ?? 0);
@@ -551,16 +557,24 @@ function setTab(tab) {
   tabOrdersBtn?.setAttribute("aria-selected", String(tab === "orders"));
   tabQuestionsBtn?.setAttribute("aria-selected", String(tab === "questions"));
   tabStoriesBtn?.setAttribute("aria-selected", String(tab === "stories"));
+  tabQrBtn?.setAttribute("aria-selected", String(tab === "qr"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
   sectionQuestions.hidden = tab !== "questions";
   if (sectionStories) sectionStories.hidden = tab !== "stories";
+  if (sectionQr) sectionQr.hidden = tab !== "qr";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
   else if (tab === "stories") loadStories();
-  else loadQuestions();
+  else if (tab === "qr" && qrPosterRoot) {
+    renderQrPosterCard(qrPosterRoot, {
+      slug: currentStore?.slug,
+      qrVitrinScans: lastAnalytics?.qr_vitrin_scans ?? 0,
+      qrArkaRafScans: lastAnalytics?.qr_arka_raf_scans ?? 0,
+    });
+  } else loadQuestions();
 }
 
 npImageInput?.addEventListener("change", () => {
@@ -636,6 +650,7 @@ tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabOrdersBtn?.addEventListener("click", () => setTab("orders"));
 tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
 tabStoriesBtn?.addEventListener("click", () => setTab("stories"));
+tabQrBtn?.addEventListener("click", () => setTab("qr"));
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -217,3 +218,72 @@ class NotificationsReadAllResponse(BaseModel):
     """Tüm bildirimleri okundu işaretleme yanıtı."""
 
     updated_count: int = Field(ge=0)
+
+
+# ---------------------------------------------------------------------------
+# 4. Faz 11 — Favori Mağazalar, Favori Ürünler ve Tekrar Stokta Uyarı Şemaları
+# ---------------------------------------------------------------------------
+
+
+class FavoriteStoreActionResponse(BaseModel):
+    """Favori mağaza ekleme/çıkarma yanıt şeması."""
+
+    store_id: int
+    is_favorite: bool
+
+
+class FavoriteStoreItemResponse(BaseModel):
+    """Sayfalı favori mağaza listesi öğesi."""
+
+    favorite_id: int
+    store_id: int
+    store_name: str
+    store_slug: str
+    tagline: str | None = None
+    city: str
+    district: str
+    neighborhood: str
+    logo_url: str | None = None
+    average_rating: Decimal
+    review_count: int = Field(ge=0)
+    is_published: bool
+    offers_pickup: bool
+    offers_local_delivery: bool
+    favorited_at: datetime
+
+
+class FavoriteProductActionResponse(BaseModel):
+    """Favori ürün ekleme/çıkarma yanıt şeması."""
+
+    product_id: int
+    is_favorite: bool
+
+
+class FavoriteProductItemResponse(BaseModel):
+    """Sayfalı favori ürün listesi öğesi."""
+
+    favorite_id: int
+    product_id: int
+    product_name: str
+    product_slug: str
+    store_id: int
+    store_name: str
+    store_slug: str
+    price: Decimal
+    stock_quantity: int = Field(ge=0)
+    visibility_status: str
+    cover_image_url: str | None = None
+    favorited_at: datetime
+
+
+class StockAlertResponse(BaseModel):
+    """Tekrar stokta bildirim talebi yanıt şeması."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    product_id: int
+    product_name: str
+    is_active: bool
+    created_at: datetime

@@ -2,7 +2,15 @@
 
 from app.models.catalog import Category, Product, ProductImage
 from app.models.commerce import Cart, CartItem, Order, OrderItem
-from app.models.engagement import Notification, Question, Review
+from app.models.engagement import (
+    FavoriteProduct,
+    FavoriteStore,
+    Notification,
+    QrScanEvent,
+    Question,
+    Review,
+    StockAlert,
+)
 from app.models.location import Location
 from app.models.neighbor import NeighborBadge
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
@@ -30,4 +38,8 @@ __all__ = [
     "Notification",
     "CraftStory",
     "NeighborBadge",
+    "FavoriteStore",
+    "FavoriteProduct",
+    "StockAlert",
+    "QrScanEvent",
 ]
