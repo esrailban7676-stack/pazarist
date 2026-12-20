@@ -58,13 +58,18 @@ function makeNavLink(href, label, id, activePage, extraChildren = []) {
   });
 }
 
+function getRootPrefix() {
+  return window.location.pathname.includes("/pages/") ? "../" : "./";
+}
+
 function renderHeader(headerEl, user, activePage) {
   clearElement(headerEl);
   headerEl.className = "site-header";
+  const prefix = getRootPrefix();
 
   const brand = createEl("a", {
     className: "brand-link",
-    attrs: { href: "./index.html" },
+    attrs: { href: `${prefix}index.html` },
     children: [
       createEl("span", { className: "brand-mark", text: "P", attrs: { "aria-hidden": "true" } }),
       createEl("span", { text: "Pazarist" }),
@@ -72,21 +77,22 @@ function renderHeader(headerEl, user, activePage) {
   });
 
   const navLinks = createEl("div", { className: "nav-links" });
-  navLinks.appendChild(makeNavLink("./index.html", "Ana Sayfa", "home", activePage));
-  navLinks.appendChild(makeNavLink("./kesif.html", "Keşfet", "discover", activePage));
-  navLinks.appendChild(makeNavLink("./suzgec.html", "Akıllı Süzgeç", "suzgec", activePage));
+  navLinks.appendChild(makeNavLink(`${prefix}index.html`, "Ana Sayfa", "home", activePage));
+  navLinks.appendChild(makeNavLink(`${prefix}kesif.html`, "Keşfet", "discover", activePage));
+  navLinks.appendChild(makeNavLink(`${prefix}suzgec.html`, "Akıllı Süzgeç", "suzgec", activePage));
 
   if (user?.role === "musteri") {
-    navLinks.appendChild(makeNavLink("./favorilerim.html", "Favorilerim", "favorites", activePage));
-    navLinks.appendChild(makeNavLink("./sepet.html", "Sepetim", "cart", activePage));
-    navLinks.appendChild(makeNavLink("./siparislerim.html", "Siparişlerim", "orders", activePage));
-    navLinks.appendChild(makeNavLink("./komsu-profilim.html", "Komşu Profilim", "neighbor", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}favorilerim.html`, "Favorilerim", "favorites", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}pages/butcem.html`, "Bütçem", "budget", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}sepet.html`, "Sepetim", "cart", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}siparislerim.html`, "Siparişlerim", "orders", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}komsu-profilim.html`, "Komşu Profilim", "neighbor", activePage));
   } else if (user?.role === "esnaf") {
-    navLinks.appendChild(makeNavLink("./esnaf-panel.html", "Esnaf Paneli", "merchant", activePage));
-    navLinks.appendChild(makeNavLink("./komsu-profilim.html", "Komşu Profilim", "neighbor", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}esnaf-panel.html`, "Esnaf Paneli", "merchant", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}komsu-profilim.html`, "Komşu Profilim", "neighbor", activePage));
   } else if (user?.role === "admin") {
-    navLinks.appendChild(makeNavLink("./admin-panel.html", "Admin Paneli", "admin", activePage));
-    navLinks.appendChild(makeNavLink("./komsu-profilim.html", "Komşu Profilim", "neighbor", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}admin-panel.html`, "Admin Paneli", "admin", activePage));
+    navLinks.appendChild(makeNavLink(`${prefix}komsu-profilim.html`, "Komşu Profilim", "neighbor", activePage));
   }
 
   const navActions = createEl("div", { className: "nav-actions" });
@@ -97,7 +103,7 @@ function renderHeader(headerEl, user, activePage) {
       text: "0",
       attrs: { id: "nav-unread-badge", hidden: true },
     });
-    const notifLink = makeNavLink("./bildirimler.html", "Bildirimler ", "notifications", activePage, [
+    const notifLink = makeNavLink(`${prefix}bildirimler.html`, "Bildirimler ", "notifications", activePage, [
       unreadBadge,
     ]);
     navActions.appendChild(notifLink);
@@ -119,9 +125,9 @@ function renderHeader(headerEl, user, activePage) {
       try {
         await logoutUser();
         showToast("Oturumunuz güvenli biçimde kapatıldı.", { type: "info" });
-        window.location.href = "./index.html";
+        window.location.href = `${prefix}index.html`;
       } catch {
-        window.location.href = "./index.html";
+        window.location.href = `${prefix}index.html`;
       }
     });
     navActions.appendChild(logoutBtn);

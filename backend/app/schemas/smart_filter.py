@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.schemas.budget import SmartFilterBudgetContext
 from app.schemas.common import StrictSchema
 from app.utils.sanitize import sanitize_plain_text
 
@@ -62,6 +63,7 @@ class SmartFilterEvaluateResponse(BaseModel):
     suggest_waitlist: bool
     waitlist_action_hint: str
     waitlist_endpoint: str | None = None
+    budget_context: SmartFilterBudgetContext | None = None
     user_note: str | None = None
     created_at: datetime
 

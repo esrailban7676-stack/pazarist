@@ -16,6 +16,7 @@ from app.routers.admin_categories import router as admin_categories_router
 from app.routers.admin_stores import router as admin_stores_router
 from app.routers.admin_users import router as admin_users_router
 from app.routers.auth import router as auth_router
+from app.routers.budget import router as budget_router
 from app.routers.cart import router as cart_router
 from app.routers.categories import router as categories_router
 from app.routers.favorites import favorites_router, stock_alerts_router
@@ -99,6 +100,7 @@ def create_app() -> FastAPI:
     app.include_router(search_router)
     app.include_router(smart_filter_router)
     app.include_router(waitlist_router)
+    app.include_router(budget_router)
     app.include_router(cart_router)
     app.include_router(cart_coupon_router)
     app.include_router(orders_router)

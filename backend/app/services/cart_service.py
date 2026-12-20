@@ -24,6 +24,7 @@ from app.schemas.commerce import (
     CartResponse,
     CartStoreGroupResponse,
 )
+from app.services.budget_service import evaluate_cart_budget_warning
 
 PUBLISHED_PRODUCT_STATUSES: tuple[str, ...] = ("vitrin", "arka_raf")
 
@@ -348,16 +349,24 @@ def get_cart(
     if highlighted_notice is None and cooling_notices:
         highlighted_notice = cooling_notices[0]
 
+    grand_total_dec = grand_total.quantize(Decimal("0.01"))
+    budget_warning = evaluate_cart_budget_warning(
+        db,
+        user_id=current_user.id,
+        cart_total=grand_total_dec,
+    )
+
     return CartResponse(
         cart_id=cart.id,
         total_items=total_items,
         unique_product_count=len(rows),
         store_count=len(store_groups),
-        grand_total=grand_total.quantize(Decimal("0.01")),
+        grand_total=grand_total_dec,
         has_unavailable_items=has_unavailable_items,
         has_cooling_off_notice=bool(cooling_notices),
         cooling_off_notice=highlighted_notice,
         cooling_off_notices=cooling_notices,
+        budget_warning=budget_warning,
         stores=list(store_groups.values()),
     )
 

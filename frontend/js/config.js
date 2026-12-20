@@ -105,6 +105,12 @@ export const WAITLIST_ENDPOINTS = Object.freeze({
   byId: (itemId) => `${API_BASE_URL}/api/v1/waitlist/${encodeURIComponent(itemId)}`,
 });
 
+export const BUDGET_ENDPOINTS = Object.freeze({
+  upsert: `${API_BASE_URL}/api/v1/budget/me`,
+  status: `${API_BASE_URL}/api/v1/budget/me/status`,
+  savingsReport: `${API_BASE_URL}/api/v1/budget/me/savings-report`,
+});
+
 export const CART_ENDPOINTS = Object.freeze({
   get: `${API_BASE_URL}/api/v1/cart`,
   addItem: `${API_BASE_URL}/api/v1/cart/items`,
