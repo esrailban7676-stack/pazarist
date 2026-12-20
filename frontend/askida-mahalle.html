@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Askıda Mahalle — Şeffaf Sosyal Dayanışma | Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section class="hero-banner" aria-labelledby="askida-heading">
+        <div class="cluster">
+          <span class="badge badge-vitrin">Askıda Mahalle Dayanışması</span>
+        </div>
+        <h1 id="askida-heading" class="hero-title">
+          Birlikte Paylaşan Mahalle, Onurlu ve Şeffaf Dayanışma
+        </h1>
+        <p class="hero-lead">
+          Esnaflarımızın askıya uygun temel ürünlerinden dilediğinizi anonim olarak askıya bırakın;
+          ihtiyacı olan komşularımız tek kullanımlık gizlilik dostu teslim koduyla dükkandan güvenle
+          teslim alsın.
+        </p>
+        <div class="cluster">
+          <button id="open-donate-modal-btn" class="btn" type="button">
+            Tek Tıkla Askıya Bırak
+          </button>
+          <a class="btn btn-outline" href="./kesif.html">Mahalle Esnaflarını Keşfet</a>
+        </div>
+      </section>
+
+      <section class="grid-3" aria-label="Şeffaf Topluluk Dayanışma Özeti">
+        <article class="card stack">
+          <span class="meta-text">Aktif Askı Havuzu</span>
+          <strong id="summary-active-pools" style="font-size: 1.75rem">0</strong>
+          <span class="meta-text">Seçili bölgedeki açık destek kalemi</span>
+        </article>
+        <article class="card stack">
+          <span class="meta-text">Askıda Bekleyen Ürün</span>
+          <strong id="summary-available-units" style="font-size: 1.75rem">0</strong>
+          <span class="meta-text">Teslim alınmaya hazır adet</span>
+        </article>
+        <article class="card stack">
+          <span class="meta-text">Dayanışmayla Ulaşan</span>
+          <strong id="summary-shared-units" style="font-size: 1.75rem">0</strong>
+          <span class="meta-text">Komşulara ulaşan toplam ürün</span>
+        </article>
+      </section>
+
+      <section
+        id="merchant-redeem-section"
+        class="card stack"
+        aria-labelledby="merchant-redeem-heading"
+        hidden
+      >
+        <div>
+          <h2 id="merchant-redeem-heading" class="section-title">Esnaf Teslim Kodu Doğrulama</h2>
+          <p class="section-subtitle">
+            Komşumuzun paylaştığı tek kullanımlık teslim kodunu girerek teslimatı onaylayın.
+          </p>
+        </div>
+        <form id="merchant-redeem-form" class="cluster">
+          <label class="sr-only" for="redeem-code-input">Teslim Kodu</label>
+          <input
+            id="redeem-code-input"
+            class="input"
+            type="text"
+            maxlength="24"
+            placeholder="Örn. ASK-9K4M2P"
+            required
+            style="max-width: 260px"
+          />
+          <button id="redeem-submit-btn" class="btn" type="submit">Kodu Doğrula ve Teslim Et</button>
+        </form>
+      </section>
+
+      <section class="card stack" aria-label="Mahalle Filtresi">
+        <div class="grid-3">
+          <div class="form-group">
+            <label class="form-label" for="askida-city">İl</label>
+            <select id="askida-city" class="select">
+              <option value="">Tüm İller</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="askida-district">İlçe</label>
+            <select id="askida-district" class="select" disabled>
+              <option value="">Tüm İlçeler</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="askida-neighborhood">Mahalle</label>
+            <select id="askida-neighborhood" class="select" disabled>
+              <option value="">Tüm Mahalleler</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="askida-list-heading" class="stack">
+        <div class="section-header">
+          <div>
+            <h2 id="askida-list-heading" class="section-title">Mahalledeki Askıda Ürünler</h2>
+            <p class="section-subtitle">
+              Her talep tek kullanımlık anonim kod üretir; haftalık makul talep sınırı uygulanır.
+            </p>
+          </div>
+        </div>
+        <div id="askida-grid" class="grid-3"></div>
+        <div id="askida-pagination"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/askidaMahalle.js"></script>
+  </body>
+</html>

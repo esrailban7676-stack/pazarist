@@ -181,6 +181,10 @@ class ProductCreateRequest(StrictSchema):
         max_length=255,
         description="Arka Raftan Sergile ürünler için opsiyonel fırsat / raf notu",
     )
+    is_suspendable: bool = Field(
+        default=False,
+        description="Ürünün Askıda Mahalle dayanışma sistemine uygun olup olmadığı",
+    )
 
     @field_validator("name", mode="before")
     @classmethod
@@ -223,6 +227,10 @@ class ProductUpdateRequest(StrictSchema):
     low_stock_threshold: int | None = Field(default=None, ge=0, le=10_000)
     visibility_status: VisibilityStatus | None = Field(default=None)
     shelf_note: str | None = Field(default=None, max_length=255)
+    is_suspendable: bool | None = Field(
+        default=None,
+        description="Ürünün Askıda Mahalle dayanışma sistemine uygun olup olmadığı",
+    )
     regenerate_slug: bool = Field(
         default=False,
         description="Ürün adı değiştiğinde ürün URL slug'ının yenilenip yenilenmeyeceği",
@@ -409,6 +417,7 @@ class ProductResponse(BaseModel):
     visibility_status: VisibilityStatus
     visibility_badge: ProductVisibilityBadge
     shelf_note: str | None = None
+    is_suspendable: bool = False
     view_count: int = Field(ge=0)
     is_discounted: bool = False
     discount_badge: str | None = None

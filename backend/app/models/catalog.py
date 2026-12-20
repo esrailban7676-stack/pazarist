@@ -54,6 +54,7 @@ class Product(TimestampMixin, Base):
     # Görünürlük: vitrin | arka_raf | taslak | pasif
     visibility_status: Mapped[str] = mapped_column(String(20), default="vitrin", nullable=False)
     shelf_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_suspendable: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 

@@ -29,6 +29,7 @@ from app.core.cache import (
     search_cache,
     storefront_cache,
 )
+from app.core.cache import category_cache, collection_cache, location_cache, search_cache, storefront_cache
 from app.core.config import get_settings
 from app.core.middleware import endpoint_rate_limiter
 from app.core.security import login_rate_limiter, revoked_token_cache
@@ -46,6 +47,7 @@ def reset_security_state() -> Generator[None, None, None]:
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
+    collection_cache.clear()
     location_cache.clear()
     search_cache.clear()
     analytics_cache.clear()
@@ -57,6 +59,7 @@ def reset_security_state() -> Generator[None, None, None]:
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
+    collection_cache.clear()
     location_cache.clear()
     search_cache.clear()
     analytics_cache.clear()

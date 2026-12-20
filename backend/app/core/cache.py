@@ -132,6 +132,8 @@ analytics_cache = TTLCache(default_ttl_seconds=120.0, maxsize=512)
 # Yerel tamir rehberi ve sürdürülebilirlik etki kartı özetleri için TTL önbelleği
 repair_cache = TTLCache(default_ttl_seconds=60.0, maxsize=512)
 impact_cache = TTLCache(default_ttl_seconds=60.0, maxsize=512)
+# Yerel topluluk koleksiyonları için TTL önbelleği (180 sn)
+collection_cache = TTLCache(default_ttl_seconds=180.0, maxsize=256)
 
 
 def store_slug_cache_key(slug: str) -> str:
@@ -309,3 +311,33 @@ def invalidate_impact_cache(*, user_id: int | None = None, store_id: int | None 
         impact_cache.delete(f"impact:user:{user_id}")
     if store_id is not None:
         impact_cache.delete(f"impact:store:{store_id}")
+def collection_list_cache_key(
+    *,
+    city: str | None = None,
+    district: str | None = None,
+    page: int = 1,
+    limit: int = 20,
+) -> str:
+    """Topluluk koleksiyonları listesi için önbellek anahtarı üretir."""
+    return (
+        f"collections:list:c={(city or '').strip().lower()}"
+        f":d={(district or '').strip().lower()}"
+        f":p={page}:l={limit}"
+    )
+
+
+def collection_detail_cache_key(slug: str) -> str:
+    """Tekil topluluk koleksiyonu detayı için önbellek anahtarı üretir."""
+    return f"collections:detail:{slug.strip().lower()}"
+
+
+def invalidate_collection_cache(*slugs: str) -> int:
+    """Koleksiyon oluşturma/güncelleme veya ürün ekleme sonrası koleksiyon önbelleğini temizler."""
+    removed = collection_cache.delete_prefix("collections:list:")
+    for slug in slugs:
+        if slug:
+            if collection_cache.delete(collection_detail_cache_key(slug)):
+                removed += 1
+    if not slugs:
+        removed += collection_cache.delete_prefix("collections:detail:")
+    return removed

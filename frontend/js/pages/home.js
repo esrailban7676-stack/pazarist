@@ -5,6 +5,7 @@ import { clearElement, createEl } from "../api/client.js";
 import { addCartItem } from "../api/engagement.js";
 import { discoverStores, listCities, searchProducts } from "../api/search.js";
 import { listFeaturedStories } from "../api/stories.js";
+import { renderCollectionStrip } from "../components/collectionStrip.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { createProductCard } from "../components/productCard.js";
@@ -16,6 +17,7 @@ import { initPwaInstall } from "../utils/pwa.js";
 const storesGrid = document.getElementById("home-stores-grid");
 const productsGrid = document.getElementById("home-products-grid");
 const storiesGrid = document.getElementById("home-stories-grid");
+const collectionsGrid = document.getElementById("home-collections-grid");
 const searchForm = document.getElementById("home-quick-search");
 const citySelect = document.getElementById("home-city-select");
 const searchInput = document.getElementById("home-search-input");
@@ -132,6 +134,7 @@ async function loadHomeData() {
       discoverStores({ limit: 6, page: 1 }),
       searchProducts({ limit: 8, page: 1, sort: "newest" }),
       listFeaturedStories({ limit: 3, page: 1 }).catch(() => ({ items: [] })),
+      renderCollectionStrip(collectionsGrid),
     ]);
 
     renderFeaturedStories(storiesRes.items || []);

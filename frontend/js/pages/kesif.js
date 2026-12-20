@@ -13,6 +13,7 @@ import {
   listNeighborhoods,
   removeFilterChip,
 } from "../api/search.js";
+import { renderCollectionStrip } from "../components/collectionStrip.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
@@ -42,6 +43,7 @@ const activeChipsEl = document.getElementById("active-chips");
 const resultsSummaryEl = document.getElementById("results-summary");
 const resultsGrid = document.getElementById("results-grid");
 const paginationEl = document.getElementById("results-pagination");
+const collectionsGrid = document.getElementById("kesif-collections-grid");
 
 const urlParams = new URLSearchParams(window.location.search);
 let activeTab = urlParams.get("tab") === "stores" ? "stores" : "products";
@@ -454,4 +456,5 @@ initNavbar({ activePage: "discover" }).then(async (user) => {
   currentUser = user;
   await initReferences();
   setTab(activeTab);
+  renderCollectionStrip(collectionsGrid, { city: state.city, district: state.district });
 });

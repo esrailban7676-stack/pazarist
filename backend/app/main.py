@@ -24,6 +24,12 @@ from app.routers.cart import router as cart_router
 from app.routers.categories import router as categories_router
 from app.routers.favorites import favorites_router, stock_alerts_router
 from app.routers.demands import demands_router, merchant_demands_router
+from app.routers.community import (
+    admin_collections_router,
+    askida_router,
+    collections_router,
+    merchant_askida_router,
+)
 from app.routers.health import router as health_router
 from app.routers.impact import customer_impact_router, merchant_impact_router
 from app.routers.notifications import router as notifications_router
@@ -150,6 +156,10 @@ def create_app() -> FastAPI:
     app.include_router(merchant_demands_router)
     app.include_router(merchant_repair_router)
     app.include_router(merchant_impact_router)
+    app.include_router(merchant_askida_router)
+    app.include_router(askida_router)
+    app.include_router(collections_router)
+    app.include_router(admin_collections_router)
     app.include_router(stores_router)
     app.include_router(store_reviews_router)
     app.include_router(public_store_products_router)

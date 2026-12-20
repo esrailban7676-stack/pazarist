@@ -14,6 +14,13 @@ from app.models.engagement import (
     Review,
     StockAlert,
 )
+from app.models.community import (
+    CollectionItem,
+    CommunityCollection,
+    SuspendedItem,
+    SuspendedRedemption,
+)
+from app.models.engagement import Notification, Question, Review
 from app.models.location import Location
 from app.models.neighbor import NeighborBadge
 from app.models.promotions import Bundle, BundleItem, Coupon, CouponUsage, PriceHistory
@@ -61,4 +68,8 @@ __all__ = [
     "MerchantOffer",
     "RepairService",
     "RepairAppointment",
+    "SuspendedItem",
+    "SuspendedRedemption",
+    "CommunityCollection",
+    "CollectionItem",
 ]
