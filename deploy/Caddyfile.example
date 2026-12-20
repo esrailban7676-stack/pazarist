@@ -1,0 +1,33 @@
+# Pazarist — Caddy v2 Üretim Ters Vekil Yapılandırma Örneği (Otomatik HTTPS)
+# Kurulum: /etc/caddy/Caddyfile
+
+pazarist.example.com, www.pazarist.example.com {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    }
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+
+    handle /uploads/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+
+    handle {
+        root * /var/www/pazarist/frontend
+        file_server
+
+        @sw path /sw.js
+        header @sw Cache-Control "no-cache, no-store, must-revalidate"
+
+        @static path *.css *.js *.png *.jpg *.jpeg *.webp *.svg *.ico
+        header @static Cache-Control "public, max-age=604800"
+    }
+}

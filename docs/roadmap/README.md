@@ -44,7 +44,7 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 | **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`faz-13.md`](./faz-13.md) | ⬜ Planlandı |
 | **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve CSV/PDF Raporlama Modülü | [`faz-14.md`](./faz-14.md) | ⬜ Planlandı |
 | **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), Moderasyon ve Veri Gizliliği (KVKK) | [`faz-15.md`](./faz-15.md) | ⬜ Planlandı |
-| **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`faz-16.md`](./faz-16.md) | ⬜ Planlandı |
+| **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`faz-16.md`](./faz-16.md) | ✅ Tamamlandı |
 | **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`faz-17.md`](./faz-17.md) | ⬜ Planlandı |
 | **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`faz-18.md`](./faz-18.md) | ⬜ Planlandı |
 | **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`faz-19.md`](./faz-19.md) | ⬜ Planlandı |

@@ -5,6 +5,7 @@ import { clearElement, createEl, initSession } from "../api/client.js";
 import { logoutUser } from "../api/auth.js";
 import { getUnreadNotificationCount } from "../api/engagement.js";
 import { showToast } from "./toast.js";
+import { initPwa } from "./pwa.js";
 
 const ROLE_LABELS = Object.freeze({
   musteri: "Müşteri",
@@ -42,6 +43,7 @@ export async function initNavbar({ activePage = "" } = {}) {
     renderFooter(footerEl);
   }
 
+  initPwa();
   return user;
 }
 
