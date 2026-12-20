@@ -1,7 +1,7 @@
 /**
  * Pazarist PWA Service Worker — Ağ Öncelikli (Network-First) & Çevrimdışı Destek
  */
-const CACHE_NAME = "pazarist-pwa-v3";
+const CACHE_NAME = "pazarist-pwa-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,9 @@ const STATIC_ASSETS = [
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/images/pazar-hero-bg.webp",
+  "./assets/images/story-bakir.webp",
+  "./assets/images/story-comlek.webp",
+  "./assets/images/story-zeytin.webp",
 ];
 
 self.addEventListener("install", (event) => {

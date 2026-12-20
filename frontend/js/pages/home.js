@@ -24,6 +24,7 @@ const DEMO_STORIES_FALLBACK = [
     title: "35 Yıllık Çekiç İzinin Öyküsü",
     store_name: "Ahmet Usta Bakır Atölyesi",
     years_of_craft: 35,
+    image_url: "./assets/images/story-bakir.webp",
     story_text: "Her bir bakır cezve elde dövülüp kalaylanır; iyi bakılan bakır bir ömür mutfakta kalır.",
     care_tip: "Elde ılık suyla yıkayın, sert tel sünger kullanmayın.",
   },
@@ -31,6 +32,7 @@ const DEMO_STORIES_FALLBACK = [
     title: "Kuzguncuk Fırınından Toprak Güveç",
     store_name: "Mehmet Usta Çömlek Evi",
     years_of_craft: 22,
+    image_url: "./assets/images/story-comlek.webp",
     story_text: "Katkısız Anadolu kiliyle şekillenen güveçler odun ateşinde yavaşça pişirilir.",
     care_tip: "İlk kullanımdan önce içini zeytinyağı ile yağlayıp fırınlayın.",
   },
@@ -38,6 +40,7 @@ const DEMO_STORIES_FALLBACK = [
     title: "Soğuk Sıkım Erken Hasat",
     store_name: "Ege Mahalle Bakkaliyesi",
     years_of_craft: 18,
+    image_url: "./assets/images/story-zeytin.webp",
     story_text: "Aynı gün sıkılan zeytinler koyu cam şişelerde, doğal aroması korunarak komşulara sunulur.",
     care_tip: "Serin ve güneş görmeyen dolapta muhafaza edin.",
   },
@@ -47,8 +50,22 @@ function renderFeaturedStories(stories) {
   if (!storiesGrid) return;
   clearElement(storiesGrid);
   const list = stories && stories.length > 0 ? stories : DEMO_STORIES_FALLBACK;
-  for (const st of list) {
+  const fallbackImgs = [
+    "./assets/images/story-bakir.webp",
+    "./assets/images/story-comlek.webp",
+    "./assets/images/story-zeytin.webp",
+  ];
+  list.forEach((st, idx) => {
+    const imgSrc = st.image_url || fallbackImgs[idx % fallbackImgs.length];
     const children = [
+      createEl("img", {
+        attrs: {
+          src: imgSrc,
+          alt: `${st.store_name || "Yerel Esnaf"} — ${st.title}`,
+          loading: "lazy",
+          style: "width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-sm)",
+        },
+      }),
       createEl("div", {
         className: "cluster",
         attrs: { style: "justify-content: space-between; align-items: center" },
@@ -80,7 +97,7 @@ function renderFeaturedStories(stories) {
       );
     }
     storiesGrid.appendChild(createEl("article", { className: "card stack", children }));
-  }
+  });
 }
 
 let currentUser = null;
