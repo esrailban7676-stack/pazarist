@@ -28,6 +28,12 @@ from app.routers.products import (
     public_store_products_router,
 )
 from app.routers.profile import router as profile_router
+from app.routers.promotions import (
+    cart_coupon_router,
+    merchant_promotions_router,
+    public_product_price_router,
+    public_store_bundles_router,
+)
 from app.routers.questions import (
     customer_questions_router,
     merchant_questions_router,
@@ -94,6 +100,7 @@ def create_app() -> FastAPI:
     app.include_router(smart_filter_router)
     app.include_router(waitlist_router)
     app.include_router(cart_router)
+    app.include_router(cart_coupon_router)
     app.include_router(orders_router)
     app.include_router(order_reviews_router)
     app.include_router(admin_reviews_router)
@@ -102,6 +109,7 @@ def create_app() -> FastAPI:
     app.include_router(profile_router)
     # `/api/v1/stores/me/...` rotaları dinamik `/{slug}` ve `/{store_id}` rotalarından önce kaydedilir
     app.include_router(merchant_products_router)
+    app.include_router(merchant_promotions_router)
     app.include_router(merchant_questions_router)
     app.include_router(merchant_stories_router)
     app.include_router(stores_router)
@@ -109,7 +117,9 @@ def create_app() -> FastAPI:
     app.include_router(public_store_products_router)
     app.include_router(public_store_stories_router)
     app.include_router(public_stories_router)
+    app.include_router(public_store_bundles_router)
     app.include_router(public_products_router)
+    app.include_router(public_product_price_router)
     app.include_router(product_questions_router)
     app.include_router(favorites_router)
     app.include_router(stock_alerts_router)

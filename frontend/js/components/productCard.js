@@ -5,6 +5,7 @@ import { createEl, formatCurrency, getSessionUser, resolveMediaUrl } from "../ap
 import { buildResponsiveImageProps } from "../api/catalog.js";
 import { requestStockAlert } from "../api/engagement.js";
 import { createFavoriteButton } from "./favoriteButton.js";
+import { openPriceHistoryModal } from "./priceHistoryModal.js";
 import { showToast } from "./toast.js";
 
 /**
@@ -76,6 +77,15 @@ export function createProductCard(product, handlers = {}) {
       text: inStock ? `Stokta (${stockQty})` : "Tükendi",
     })
   );
+
+  if (product.is_discounted) {
+    badges.appendChild(
+      createEl("span", {
+        className: "badge badge-discount",
+        text: product.discount_badge || "İndirimde",
+      })
+    );
+  }
 
   // Başlık & Mağaza bilgisi
   const storeSlug = product.store_slug || product.store?.slug || "";
@@ -175,6 +185,7 @@ export function createProductCard(product, handlers = {}) {
     actions.appendChild(askBtn);
   }
 
+<<<<<<< HEAD
   if (!inStock && product.id) {
     const alertBtn = createEl("button", {
       className: "btn btn-secondary btn-sm",
@@ -214,6 +225,19 @@ export function createProductCard(product, handlers = {}) {
         initialPressed: Boolean(product.is_favorite),
       })
     );
+    const historyBtn = createEl("button", {
+      className: "btn btn-ghost btn-sm",
+      text: "Fiyat Geçmişi",
+      attrs: { type: "button" },
+    });
+    historyBtn.addEventListener("click", () => {
+      if (typeof handlers.onPriceHistory === "function") {
+        handlers.onPriceHistory(product);
+      } else {
+        openPriceHistoryModal(product);
+      }
+    });
+    actions.appendChild(historyBtn);
   }
 
   bodyChildren.push(actions);

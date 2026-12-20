@@ -42,6 +42,11 @@ export const STORE_ENDPOINTS = Object.freeze({
   bySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}`,
   productsBySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/products`,
   reviewsBySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/reviews`,
+  bundlesBySlug: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/bundles`,
+  myCoupons: `${API_BASE_URL}/api/v1/stores/me/coupons`,
+  deactivateCoupon: (couponId) =>
+    `${API_BASE_URL}/api/v1/stores/me/coupons/${encodeURIComponent(couponId)}/deactivate`,
+  myBundles: `${API_BASE_URL}/api/v1/stores/me/bundles`,
 });
 
 export const CATEGORY_ENDPOINTS = Object.freeze({
@@ -64,6 +69,8 @@ export const SEARCH_ENDPOINTS = Object.freeze({
 
 export const PRODUCT_ENDPOINTS = Object.freeze({
   publicById: (productId) => `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}`,
+  priceHistory: (productId) =>
+    `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/price-history`,
   questions: (productId) =>
     `${API_BASE_URL}/api/v1/products/${encodeURIComponent(productId)}/questions`,
   stockAlert: (productId) =>
@@ -102,6 +109,7 @@ export const CART_ENDPOINTS = Object.freeze({
   get: `${API_BASE_URL}/api/v1/cart`,
   addItem: `${API_BASE_URL}/api/v1/cart/items`,
   itemById: (itemId) => `${API_BASE_URL}/api/v1/cart/items/${encodeURIComponent(itemId)}`,
+  applyCoupon: `${API_BASE_URL}/api/v1/cart/apply-coupon`,
 });
 
 export const ORDER_ENDPOINTS = Object.freeze({

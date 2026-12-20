@@ -1,7 +1,7 @@
 /**
  * Pazarist Esnaf Dijital Vitrini Sayfa Denetleyicisi
  */
-import { clearElement, createEl, formatDateTime } from "../api/client.js";
+import { clearElement, createEl, formatCurrency, formatDateTime } from "../api/client.js";
 import { listPublicStoreProducts } from "../api/catalog.js";
 import {
   addCartItem,
@@ -9,6 +9,7 @@ import {
   listProductQuestions,
   listStoreReviews,
 } from "../api/engagement.js";
+import { listPublicStoreBundles } from "../api/promotions.js";
 import { getStoreBySlug } from "../api/stores.js";
 import { listPublicStoreStories } from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
@@ -23,6 +24,7 @@ import { showToast } from "../components/toast.js";
 const storeHeaderCard = document.getElementById("store-header-card");
 const tabVitrin = document.getElementById("store-tab-vitrin");
 const tabArkaRaf = document.getElementById("store-tab-arka-raf");
+const tabBundles = document.getElementById("store-tab-bundles");
 const tabReviews = document.getElementById("store-tab-reviews");
 const tabStories = document.getElementById("store-tab-stories");
 
@@ -38,13 +40,18 @@ const reviewsPagination = document.getElementById("store-reviews-pagination");
 const storiesSection = document.getElementById("store-stories-section");
 const storiesListEl = document.getElementById("store-stories-list");
 const storiesPagination = document.getElementById("store-stories-pagination");
+const bundlesSection = document.getElementById("store-bundles-section");
+const bundlesListEl = document.getElementById("store-bundles-list");
 
 const urlParams = new URLSearchParams(window.location.search);
 const slug = urlParams.get("slug") || "";
 const qrSrc = urlParams.get("src") || "";
 const requestedTab = urlParams.get("tab") || "vitrin";
 const initialTab =
-  requestedTab === "arka_raf" || requestedTab === "reviews" || requestedTab === "stories"
+  requestedTab === "arka_raf" ||
+  requestedTab === "reviews" ||
+  requestedTab === "stories" ||
+  requestedTab === "bundles"
     ? requestedTab
     : "vitrin";
 let currentUser = null;
@@ -463,6 +470,70 @@ async function loadStories() {
   } catch (err) {
     clearElement(storiesListEl);
     showToast(err.message || "Zanaat hikâyeleri yüklenemedi.", { type: "danger" });
+async function loadBundles() {
+  if (!bundlesListEl) return;
+  renderSkeletonCards(bundlesListEl, { count: 2, withMedia: false });
+  try {
+    const res = await listPublicStoreBundles(slug, { page: 1, limit: 12 });
+    const items = res.items || [];
+    clearElement(bundlesListEl);
+    if (items.length === 0) {
+      renderEmptyState(bundlesListEl, {
+        title: "Aktif fırsat paketi bulunmuyor",
+        description: "Bu mağaza henüz Arka Raf Fırsat Paketi yayınlamamış.",
+      });
+      return;
+    }
+    for (const bundle of items) {
+      const itemList = createEl("ul", {
+        className: "stack",
+        attrs: { style: "margin:0;padding-left:1.25rem;gap:0.25rem" },
+      });
+      for (const bi of bundle.items || []) {
+        itemList.appendChild(
+          createEl("li", {
+            text: `${bi.product_name} × ${bi.quantity} (${formatCurrency(bi.unit_price)})`,
+          })
+        );
+      }
+      bundlesListEl.appendChild(
+        createEl("article", {
+          className: "card bundle-card stack",
+          children: [
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("h3", { text: bundle.title, attrs: { style: "margin:0;font-size:var(--text-lg)" } }),
+                createEl("span", {
+                  className: bundle.is_in_stock ? "badge badge-discount" : "badge badge-danger",
+                  text: bundle.is_in_stock
+                    ? `%${bundle.savings_percent} Avantaj`
+                    : "Stok Yetersiz",
+                }),
+              ],
+            }),
+            bundle.description ? createEl("p", { className: "meta-text", text: bundle.description }) : null,
+            itemList,
+            createEl("div", {
+              className: "cluster",
+              attrs: { style: "justify-content:space-between" },
+              children: [
+                createEl("strong", {
+                  text: `Paket Fiyatı: ${formatCurrency(bundle.bundle_price)}`,
+                }),
+                createEl("span", {
+                  className: "meta-text",
+                  text: `Tekil Toplam: ${formatCurrency(bundle.normal_total_price)} · Tasarruf: ${formatCurrency(bundle.savings_amount)}`,
+                }),
+              ],
+            }),
+          ],
+        })
+      );
+    }
+  } catch (err) {
+    showToast(err.message || "Fırsat paketleri yüklenemedi.", { type: "danger" });
   }
 }
 
@@ -470,24 +541,24 @@ function setTab(nextTab) {
   currentTab = nextTab;
   tabVitrin?.setAttribute("aria-selected", String(nextTab === "vitrin"));
   tabArkaRaf?.setAttribute("aria-selected", String(nextTab === "arka_raf"));
+  tabBundles?.setAttribute("aria-selected", String(nextTab === "bundles"));
   tabReviews?.setAttribute("aria-selected", String(nextTab === "reviews"));
   tabStories?.setAttribute("aria-selected", String(nextTab === "stories"));
 
+  productsSection.hidden =
+    nextTab === "reviews" || nextTab === "bundles" || nextTab === "stories";
+  reviewsSection.hidden = nextTab !== "reviews";
+  if (bundlesSection) bundlesSection.hidden = nextTab !== "bundles";
+  if (storiesSection) storiesSection.hidden = nextTab !== "stories";
+
   if (nextTab === "reviews") {
-    productsSection.hidden = true;
-    reviewsSection.hidden = false;
-    if (storiesSection) storiesSection.hidden = true;
     loadReviews();
   } else if (nextTab === "stories") {
-    productsSection.hidden = true;
-    reviewsSection.hidden = true;
-    if (storiesSection) storiesSection.hidden = false;
     storyPage = 1;
     loadStories();
+  } else if (nextTab === "bundles") {
+    loadBundles();
   } else {
-    productsSection.hidden = false;
-    reviewsSection.hidden = true;
-    if (storiesSection) storiesSection.hidden = true;
     productPage = 1;
     loadProducts();
   }
@@ -495,6 +566,7 @@ function setTab(nextTab) {
 
 tabVitrin?.addEventListener("click", () => setTab("vitrin"));
 tabArkaRaf?.addEventListener("click", () => setTab("arka_raf"));
+tabBundles?.addEventListener("click", () => setTab("bundles"));
 tabReviews?.addEventListener("click", () => setTab("reviews"));
 tabStories?.addEventListener("click", () => setTab("stories"));
 

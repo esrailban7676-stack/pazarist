@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import case, func, select, update
-from sqlalchemy.orm import Session, load_only, selectinload
+from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
 from app.core.cache import invalidate_store_cache
 from app.core.dependencies import verify_ownership
@@ -37,6 +37,7 @@ from app.services.notification_service import (
     notify_product_price_drop,
     notify_product_restocked,
 )
+from app.services.promotion_service import fetch_discount_summary_map, record_price_change
 from app.utils.sanitize import sanitize_plain_text
 from app.utils.slug import generate_unique_product_slug
 
@@ -63,13 +64,13 @@ def _product_query_options():
             Product.created_at,
             Product.updated_at,
         ),
-        selectinload(Product.category).load_only(
+        joinedload(Product.category).load_only(
             Category.id,
             Category.name,
             Category.slug,
             Category.is_active,
         ),
-        selectinload(Product.store).load_only(
+        joinedload(Product.store).load_only(
             Store.id,
             Store.owner_id,
             Store.name,
@@ -108,7 +109,11 @@ def _to_image_response(image: ProductImage, *, fallback_alt: str) -> ProductImag
     )
 
 
-def _to_product_response(product: Product) -> ProductResponse:
+def _to_product_response(
+    product: Product,
+    *,
+    discount_summary: dict[str, object] | None = None,
+) -> ProductResponse:
     stock_info = build_stock_info(
         stock_quantity=product.stock_quantity,
         low_stock_threshold=product.low_stock_threshold,
@@ -170,6 +175,15 @@ def _to_product_response(product: Product) -> ProductResponse:
         visibility_badge=visibility_badge,
         shelf_note=product.shelf_note,
         view_count=int(product.view_count),
+        is_discounted=bool(discount_summary["is_discounted"]) if discount_summary else False,
+        discount_badge=(
+            discount_summary["discount_badge"] if discount_summary else None  # type: ignore[arg-type]
+        ),
+        lowest_30d_price=(
+            discount_summary["lowest_30d_price"]  # type: ignore[arg-type]
+            if discount_summary
+            else Decimal(product.price).quantize(Decimal("0.01"))
+        ),
         category=category_summary,
         store=store_summary,
         cover_image=cover_image,
@@ -284,12 +298,20 @@ def create_product_for_merchant(
         is_deleted=False,
     )
     db.add(product)
+    db.flush()
+    record_price_change(
+        db,
+        product_id=product.id,
+        new_price=product.price,
+        previous_price=None,
+    )
     db.commit()
 
     invalidate_store_cache(store.slug)
     loaded = _load_product_by_id(db, product_id=product.id)
     assert loaded is not None
-    return _to_product_response(loaded)
+    summary_map = fetch_discount_summary_map(db, products=[loaded])
+    return _to_product_response(loaded, discount_summary=summary_map.get(loaded.id))
 
 
 def list_merchant_products(
@@ -327,7 +349,11 @@ def list_merchant_products(
         .limit(pagination.limit)
     ).all()
 
-    items = [_to_product_response(product) for product in products]
+    summary_map = fetch_discount_summary_map(db, products=list(products))
+    items = [
+        _to_product_response(product, discount_summary=summary_map.get(product.id))
+        for product in products
+    ]
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
@@ -369,7 +395,11 @@ def list_merchant_low_stock_products(
         .limit(pagination.limit)
     ).all()
 
-    items = [_to_product_response(product) for product in products]
+    summary_map = fetch_discount_summary_map(db, products=list(products))
+    items = [
+        _to_product_response(product, discount_summary=summary_map.get(product.id))
+        for product in products
+    ]
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
@@ -388,7 +418,8 @@ def get_merchant_product_detail(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
-    return _to_product_response(product)
+    summary_map = fetch_discount_summary_map(db, products=[product])
+    return _to_product_response(product, discount_summary=summary_map.get(product.id))
 
 
 def update_merchant_product(
@@ -439,7 +470,16 @@ def update_merchant_product(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Ürün fiyatı boş bırakılamaz ve 0'dan büyük olmalıdır.",
             )
-        product.price = payload.price
+        old_price = Decimal(product.price).quantize(Decimal("0.01"))
+        new_price = Decimal(payload.price).quantize(Decimal("0.01"))
+        if new_price != old_price:
+            product.price = new_price
+            record_price_change(
+                db,
+                product_id=product.id,
+                new_price=new_price,
+                previous_price=old_price,
+            )
 
     if "stock_quantity" in fields_set:
         if payload.stock_quantity is None:
@@ -496,7 +536,8 @@ def update_merchant_product(
 
     reloaded = _load_product_by_id(db, product_id=product.id)
     assert reloaded is not None
-    return _to_product_response(reloaded)
+    summary_map = fetch_discount_summary_map(db, products=[reloaded])
+    return _to_product_response(reloaded, discount_summary=summary_map.get(reloaded.id))
 
 
 def update_merchant_product_visibility(
@@ -520,7 +561,8 @@ def update_merchant_product_visibility(
 
     reloaded = _load_product_by_id(db, product_id=product.id)
     assert reloaded is not None
-    return _to_product_response(reloaded)
+    summary_map = fetch_discount_summary_map(db, products=[reloaded])
+    return _to_product_response(reloaded, discount_summary=summary_map.get(reloaded.id))
 
 
 def update_merchant_product_stock(
@@ -584,7 +626,8 @@ def update_merchant_product_stock(
 
     reloaded = _load_product_by_id(db, product_id=product.id)
     assert reloaded is not None
-    return _to_product_response(reloaded)
+    summary_map = fetch_discount_summary_map(db, products=[reloaded])
+    return _to_product_response(reloaded, discount_summary=summary_map.get(reloaded.id))
 
 
 def soft_delete_merchant_product(
@@ -811,7 +854,8 @@ def get_public_product_by_id(db: Session, *, product_id: int) -> ProductResponse
     )
     db.commit()
     db.expire(product, ["view_count"])
-    response = _to_product_response(product)
+    summary_map = fetch_discount_summary_map(db, products=[product])
+    response = _to_product_response(product, discount_summary=summary_map.get(product.id))
     response.view_count = next_view_count
     return response
 
@@ -869,7 +913,11 @@ def list_public_store_products(
         .limit(pagination.limit)
     ).all()
 
-    items = [_to_product_response(product) for product in products]
+    summary_map = fetch_discount_summary_map(db, products=list(products))
+    items = [
+        _to_product_response(product, discount_summary=summary_map.get(product.id))
+        for product in products
+    ]
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
