@@ -54,6 +54,7 @@ def _product_query_options():
             Product.low_stock_threshold,
             Product.visibility_status,
             Product.shelf_note,
+            Product.is_suspendable,
             Product.view_count,
             Product.is_deleted,
             Product.created_at,
@@ -165,6 +166,7 @@ def _to_product_response(product: Product) -> ProductResponse:
         visibility_status=visibility_badge.status,
         visibility_badge=visibility_badge,
         shelf_note=product.shelf_note,
+        is_suspendable=bool(product.is_suspendable),
         view_count=int(product.view_count),
         category=category_summary,
         store=store_summary,
@@ -276,6 +278,7 @@ def create_product_for_merchant(
         low_stock_threshold=payload.low_stock_threshold,
         visibility_status=payload.visibility_status,
         shelf_note=payload.shelf_note,
+        is_suspendable=bool(payload.is_suspendable),
         view_count=0,
         is_deleted=False,
     )
@@ -461,6 +464,14 @@ def update_merchant_product(
 
     if "shelf_note" in fields_set:
         product.shelf_note = payload.shelf_note
+
+    if "is_suspendable" in fields_set:
+        if payload.is_suspendable is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Askıda uygunluk alanı boş bırakılamaz.",
+            )
+        product.is_suspendable = bool(payload.is_suspendable)
 
     store_slug = product.store.slug
     db.commit()

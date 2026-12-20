@@ -127,6 +127,9 @@ location_cache = TTLCache(default_ttl_seconds=300.0, maxsize=512)
 # Esnaf keşfi ve çok kriterli ürün arama sonuçları için kısa süreli (60 sn) TTL önbelleği
 search_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
 
+# Yerel topluluk koleksiyonları için TTL önbelleği (180 sn)
+collection_cache = TTLCache(default_ttl_seconds=180.0, maxsize=256)
+
 
 def store_slug_cache_key(slug: str) -> str:
     """Tekil mağaza vitrini için standart önbellek anahtarı üretir."""
@@ -254,3 +257,35 @@ def invalidate_category_cache() -> None:
     """Kategori ekleme/güncelleme/pasife alma sonrası kategori ve arama önbelleğini temizler."""
     category_cache.delete_prefix("categories:")
     invalidate_search_cache()
+
+
+def collection_list_cache_key(
+    *,
+    city: str | None = None,
+    district: str | None = None,
+    page: int = 1,
+    limit: int = 20,
+) -> str:
+    """Topluluk koleksiyonları listesi için önbellek anahtarı üretir."""
+    return (
+        f"collections:list:c={(city or '').strip().lower()}"
+        f":d={(district or '').strip().lower()}"
+        f":p={page}:l={limit}"
+    )
+
+
+def collection_detail_cache_key(slug: str) -> str:
+    """Tekil topluluk koleksiyonu detayı için önbellek anahtarı üretir."""
+    return f"collections:detail:{slug.strip().lower()}"
+
+
+def invalidate_collection_cache(*slugs: str) -> int:
+    """Koleksiyon oluşturma/güncelleme veya ürün ekleme sonrası koleksiyon önbelleğini temizler."""
+    removed = collection_cache.delete_prefix("collections:list:")
+    for slug in slugs:
+        if slug:
+            if collection_cache.delete(collection_detail_cache_key(slug)):
+                removed += 1
+    if not slugs:
+        removed += collection_cache.delete_prefix("collections:detail:")
+    return removed

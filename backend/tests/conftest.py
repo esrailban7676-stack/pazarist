@@ -20,7 +20,7 @@ os.environ["DB_NAME"] = "pazarist_test_db"
 os.environ["DB_USER"] = "test_user"
 os.environ["DB_PASSWORD"] = "test_pass"
 
-from app.core.cache import category_cache, location_cache, search_cache, storefront_cache
+from app.core.cache import category_cache, collection_cache, location_cache, search_cache, storefront_cache
 from app.core.config import get_settings
 from app.core.security import login_rate_limiter, revoked_token_cache
 from app.db.base import Base
@@ -36,6 +36,7 @@ def reset_security_state() -> Generator[None, None, None]:
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
+    collection_cache.clear()
     location_cache.clear()
     search_cache.clear()
     yield
@@ -43,6 +44,7 @@ def reset_security_state() -> Generator[None, None, None]:
     revoked_token_cache.clear()
     storefront_cache.clear()
     category_cache.clear()
+    collection_cache.clear()
     location_cache.clear()
     search_cache.clear()
 

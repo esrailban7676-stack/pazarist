@@ -4,6 +4,7 @@
 import { clearElement } from "../api/client.js";
 import { addCartItem } from "../api/engagement.js";
 import { discoverStores, searchProducts } from "../api/search.js";
+import { renderCollectionStrip } from "../components/collectionStrip.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { createProductCard } from "../components/productCard.js";
@@ -13,6 +14,7 @@ import { showToast } from "../components/toast.js";
 
 const storesGrid = document.getElementById("home-stores-grid");
 const productsGrid = document.getElementById("home-products-grid");
+const collectionsGrid = document.getElementById("home-collections-grid");
 const searchForm = document.getElementById("home-quick-search");
 const searchInput = document.getElementById("home-search-input");
 
@@ -46,6 +48,7 @@ async function loadHomeData() {
     const [storesRes, productsRes] = await Promise.all([
       discoverStores({ limit: 6, page: 1 }),
       searchProducts({ limit: 8, page: 1, sort: "newest" }),
+      renderCollectionStrip(collectionsGrid),
     ]);
 
     const stores = storesRes.items || [];
