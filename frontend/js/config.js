@@ -159,4 +159,20 @@ export const DEMAND_ENDPOINTS = Object.freeze({
   acceptOffer: (demandId, offerId) =>
     `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/offers/${encodeURIComponent(offerId)}/accept`,
   merchantNearby: `${API_BASE_URL}/api/v1/stores/me/nearby-demands`,
+export const REPAIR_ENDPOINTS = Object.freeze({
+  publicList: `${API_BASE_URL}/api/v1/repair-services`,
+  bookAppointment: (serviceId) =>
+    `${API_BASE_URL}/api/v1/repair-services/${encodeURIComponent(serviceId)}/appointments`,
+  myAppointments: `${API_BASE_URL}/api/v1/repair-appointments/me`,
+  merchantServices: `${API_BASE_URL}/api/v1/stores/me/repair-services`,
+  merchantServiceById: (serviceId) =>
+    `${API_BASE_URL}/api/v1/stores/me/repair-services/${encodeURIComponent(serviceId)}`,
+  merchantAppointments: `${API_BASE_URL}/api/v1/stores/me/repair-appointments`,
+  merchantAppointmentStatus: (appointmentId) =>
+    `${API_BASE_URL}/api/v1/stores/me/repair-appointments/${encodeURIComponent(appointmentId)}/status`,
+});
+
+export const IMPACT_ENDPOINTS = Object.freeze({
+  me: `${API_BASE_URL}/api/v1/impact/me`,
+  merchantMe: `${API_BASE_URL}/api/v1/stores/me/impact`,
 });

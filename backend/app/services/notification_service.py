@@ -33,6 +33,8 @@ NOTIFICATION_META: dict[str, tuple[str, str]] = {
     "demand_nearby": ("demand", "map-pin"),
     "demand_offer_created": ("demand", "tag"),
     "demand_offer_accepted": ("demand", "check-circle"),
+    "repair_appointment_created": ("repair", "wrench"),
+    "repair_appointment_updated": ("repair", "check-circle"),
 }
 
 
@@ -638,3 +640,44 @@ def notify_product_price_drop(
             target_url=f"/magaza/{store_slug}?urun={product_id}",
         )
     return len(fav_user_ids)
+def notify_repair_appointment_created(
+    db: Session,
+    *,
+    merchant_user_id: int,
+    service_title: str,
+    preferred_date_str: str,
+) -> Notification:
+    """Esnafa yeni tamir randevusu talebi geldiğinde bildirim oluşturur."""
+    return create_notification(
+        db,
+        user_id=merchant_user_id,
+        notification_type="repair_appointment_created",
+        title="Yeni tamir randevusu talebi",
+        message=f"'{service_title}' hizmetiniz için {preferred_date_str} tarihli yeni bir tamir randevusu talebi var.",
+        target_url="./esnaf-panel.html",
+    )
+
+
+def notify_repair_appointment_updated(
+    db: Session,
+    *,
+    customer_user_id: int,
+    store_name: str,
+    service_title: str,
+    new_status: str,
+) -> Notification:
+    """Müşteriye tamir randevusu durumu güncellendiğinde bildirim oluşturur."""
+    status_labels = {
+        "onaylandi": "onaylandı",
+        "tamamlandi": "tamamlandı",
+        "iptal_edildi": "iptal edildi",
+    }
+    status_tr = status_labels.get(new_status, new_status)
+    return create_notification(
+        db,
+        user_id=customer_user_id,
+        notification_type="repair_appointment_updated",
+        title=f"Tamir randevunuz {status_tr}",
+        message=f"{store_name} mağazasındaki '{service_title}' tamir randevunuz '{status_tr}' olarak güncellendi.",
+        target_url="./tamir-rehberi.html",
+    )

@@ -52,6 +52,15 @@ import {
 } from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
+import { renderMerchantImpactCard } from "../components/impactCard.js";
+import {
+  createMerchantRepairService,
+  deleteMerchantRepairService,
+  getMerchantImpact,
+  listMerchantRepairAppointments,
+  listMerchantRepairServices,
+  updateRepairAppointmentStatus,
+} from "../api/repair.js";
 import { renderPagination } from "../components/pagination.js";
 import { renderQrPosterCard } from "../components/qrPosterCard.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
@@ -1163,6 +1172,7 @@ function setTab(tab) {
   tabPromotionsBtn?.setAttribute("aria-selected", String(tab === "promotions"));
   tabAnalyticsBtn?.setAttribute("aria-selected", String(tab === "analytics"));
   tabDemandsBtn?.setAttribute("aria-selected", String(tab === "demands"));
+  tabRepairBtn?.setAttribute("aria-selected", String(tab === "repair"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
@@ -1172,6 +1182,7 @@ function setTab(tab) {
   if (sectionPromotions) sectionPromotions.hidden = tab !== "promotions";
   if (sectionAnalytics) sectionAnalytics.hidden = tab !== "analytics";
   if (sectionDemands) sectionDemands.hidden = tab !== "demands";
+  if (sectionRepair) sectionRepair.hidden = tab !== "repair";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
@@ -1179,6 +1190,7 @@ function setTab(tab) {
   else if (tab === "promotions") loadPromotions();
   else if (tab === "analytics") loadBiAnalytics();
   else if (tab === "demands") loadNearbyDemands();
+  else if (tab === "repair") loadRepairPanel();
   else if (tab === "qr" && qrPosterRoot) {
     renderQrPosterCard(qrPosterRoot, {
       slug: currentStore?.slug,
@@ -1393,8 +1405,12 @@ requireRoleGuard(["esnaf"]).then(async (user) => {
 
   try {
     const cats = await listCategories({ view: "flat" });
+    const mrCategory = document.getElementById("mr-category");
     for (const c of cats || []) {
       npCategory.appendChild(createEl("option", { text: c.name, attrs: { value: String(c.id) } }));
+      if (mrCategory) {
+        mrCategory.appendChild(createEl("option", { text: c.name, attrs: { value: String(c.id) } }));
+      }
     }
   } catch {
     // ignore
@@ -1413,8 +1429,179 @@ requireRoleGuard(["esnaf"]).then(async (user) => {
     } else {
       setTab("products");
     }
+    loadMerchantImpactAndRepairs();
+    setTab("products");
   } catch {
     createStoreSection.hidden = false;
     dashboardBody.hidden = true;
+  }
+});
+
+async function loadMerchantImpactAndRepairs() {
+  const impactEl = document.getElementById("mp-impact-section");
+  const servicesEl = document.getElementById("mp-repair-services-list");
+  const apptsEl = document.getElementById("mp-repair-appointments-list");
+
+  try {
+    const impactRes = await getMerchantImpact();
+    if (impactRes?.data && impactEl) {
+      renderMerchantImpactCard(impactEl, impactRes.data);
+    }
+  } catch {
+    // ignore
+  }
+
+  if (servicesEl) {
+    clearElement(servicesEl);
+    try {
+      const res = await listMerchantRepairServices({ page: 1, limit: 20 });
+      const items = res.items || [];
+      if (items.length === 0) {
+        renderEmptyState(servicesEl, {
+          title: "Henüz tamir hizmeti tanımlamadınız",
+          description: "Yukarıdaki formu kullanarak ilk tamir veya bakım hizmetinizi ekleyin.",
+        });
+      } else {
+        for (const svc of items) {
+          const card = createEl("article", { className: "card stack" });
+          card.appendChild(
+            createEl("div", {
+              className: "row-between",
+              children: [
+                createEl("strong", { text: svc.title }),
+                createEl("span", {
+                  className: "badge badge-arka-raf",
+                  text: `${svc.estimated_min_price}–${svc.estimated_max_price} TL`,
+                }),
+              ],
+            })
+          );
+          card.appendChild(
+            createEl("p", {
+              className: "text-muted",
+              text: `${svc.category_name} · Tahmini ${svc.turnaround_days} gün`,
+              attrs: { style: "margin:0" },
+            })
+          );
+          const delBtn = createEl("button", {
+            className: "btn btn-outline btn-sm",
+            text: "Hizmeti Kaldır",
+            attrs: { type: "button" },
+          });
+          delBtn.addEventListener("click", async () => {
+            try {
+              await deleteMerchantRepairService(svc.id);
+              showToast("Tamir hizmeti kaldırıldı.", { type: "info" });
+              loadMerchantImpactAndRepairs();
+            } catch (err) {
+              showToast(err.message || "Hizmet silinemedi.", { type: "danger" });
+            }
+          });
+          card.appendChild(delBtn);
+          servicesEl.appendChild(card);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (apptsEl) {
+    clearElement(apptsEl);
+    try {
+      const res = await listMerchantRepairAppointments({ page: 1, limit: 20 });
+      const items = res.items || [];
+      if (items.length === 0) {
+        renderEmptyState(apptsEl, {
+          title: "Gelen tamir randevusu yok",
+          description: "Müşteriler randevu talep ettiğinde burada onaylayıp yönetebilirsiniz.",
+        });
+      } else {
+        for (const appt of items) {
+          const card = createEl("article", { className: "card stack" });
+          card.appendChild(
+            createEl("div", {
+              className: "row-between",
+              children: [
+                createEl("strong", { text: `${appt.service_title} — ${appt.customer_name}` }),
+                createEl("span", { className: "badge badge-info", text: appt.status_label }),
+              ],
+            })
+          );
+          card.appendChild(createEl("p", { text: appt.item_description, attrs: { style: "margin:0" } }));
+          card.appendChild(
+            createEl("p", {
+              className: "text-muted",
+              text: `Tarih: ${appt.preferred_date}`,
+              attrs: { style: "margin:0" },
+            })
+          );
+
+          if (appt.status === "talep_edildi" || appt.status === "onaylandi") {
+            const btnRow = createEl("div", { className: "row-gap" });
+            if (appt.status === "talep_edildi") {
+              const approveBtn = createEl("button", {
+                className: "btn btn-outline btn-sm",
+                text: "Onayla",
+                attrs: { type: "button" },
+              });
+              approveBtn.addEventListener("click", async () => {
+                try {
+                  await updateRepairAppointmentStatus(appt.id, { status: "onaylandi" });
+                  showToast("Randevu onaylandı.", { type: "success" });
+                  loadMerchantImpactAndRepairs();
+                } catch (err) {
+                  showToast(err.message || "İşlem başarısız.", { type: "danger" });
+                }
+              });
+              btnRow.appendChild(approveBtn);
+            }
+            const doneBtn = createEl("button", {
+              className: "btn btn-primary btn-sm",
+              text: "Tamamlandı İşaretle",
+              attrs: { type: "button" },
+            });
+            doneBtn.addEventListener("click", async () => {
+              try {
+                await updateRepairAppointmentStatus(appt.id, { status: "tamamlandi" });
+                showToast("Tamir işlemi tamamlandı olarak kaydedildi.", { type: "success" });
+                loadMerchantImpactAndRepairs();
+              } catch (err) {
+                showToast(err.message || "İşlem başarısız.", { type: "danger" });
+              }
+            });
+            btnRow.appendChild(doneBtn);
+            card.appendChild(btnRow);
+          }
+          apptsEl.appendChild(card);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+}
+
+document.getElementById("mp-repair-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("mr-submit-btn");
+  btn.disabled = true;
+  try {
+    await createMerchantRepairService({
+      title: document.getElementById("mr-title").value.trim(),
+      category_id: Number(document.getElementById("mr-category").value),
+      turnaround_days: Number(document.getElementById("mr-days").value),
+      estimated_min_price: Number(document.getElementById("mr-min-price").value),
+      estimated_max_price: Number(document.getElementById("mr-max-price").value),
+      description: document.getElementById("mr-desc").value.trim() || null,
+      is_active: true,
+    });
+    showToast("Tamir hizmetiniz yerel rehbere eklendi.", { type: "success" });
+    e.target.reset();
+    await loadMerchantImpactAndRepairs();
+  } catch (err) {
+    showToast(err.message || "Tamir hizmeti eklenemedi.", { type: "danger" });
+  } finally {
+    btn.disabled = false;
   }
 });

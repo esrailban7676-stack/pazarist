@@ -25,6 +25,7 @@ from app.routers.categories import router as categories_router
 from app.routers.favorites import favorites_router, stock_alerts_router
 from app.routers.demands import demands_router, merchant_demands_router
 from app.routers.health import router as health_router
+from app.routers.impact import customer_impact_router, merchant_impact_router
 from app.routers.notifications import router as notifications_router
 from app.routers.orders import router as orders_router
 from app.routers.privacy import router as privacy_router
@@ -46,6 +47,11 @@ from app.routers.questions import (
     product_questions_router,
 )
 from app.routers.reports import admin_reports_router, reports_router
+from app.routers.repair import (
+    customer_appointments_router,
+    merchant_repair_router,
+    public_repair_router,
+)
 from app.routers.reviews import (
     admin_reviews_router,
     order_reviews_router,
@@ -132,6 +138,9 @@ def create_app() -> FastAPI:
     app.include_router(customer_questions_router)
     app.include_router(profile_router)
     app.include_router(demands_router)
+    app.include_router(customer_impact_router)
+    app.include_router(customer_appointments_router)
+    app.include_router(public_repair_router)
     # `/api/v1/stores/me/...` rotaları dinamik `/{slug}` ve `/{store_id}` rotalarından önce kaydedilir
     app.include_router(merchant_products_router)
     app.include_router(merchant_promotions_router)
@@ -139,6 +148,8 @@ def create_app() -> FastAPI:
     app.include_router(merchant_stories_router)
     app.include_router(analytics_router)
     app.include_router(merchant_demands_router)
+    app.include_router(merchant_repair_router)
+    app.include_router(merchant_impact_router)
     app.include_router(stores_router)
     app.include_router(store_reviews_router)
     app.include_router(public_store_products_router)

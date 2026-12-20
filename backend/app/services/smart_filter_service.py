@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, load_only
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
+from app.models.repair import RepairService
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
 from app.models.store import Store
 from app.models.user import User
@@ -21,6 +22,7 @@ from app.schemas.common import PaginationMeta
 from app.schemas.smart_filter import (
     BadgeToken,
     RecommendationCode,
+    RepairAlternativeHint,
     SmartFilterEvaluateRequest,
     SmartFilterEvaluateResponse,
     SmartFilterHistoryItem,
@@ -187,8 +189,8 @@ def calculate_conscious_score(
     return score, classification, reasons, savings_suggestion, estimated_savings
 
 
-def _get_accessible_product(db: Session, product_id: int) -> tuple[Product, str]:
-    """Silinmemiş ürünü ve mağaza adını yalnızca gerekli sütunlarla getirir."""
+def _get_accessible_product(db: Session, product_id: int) -> tuple[Product, str, str, str]:
+    """Silinmemiş ürünü, mağaza adını ve konum bilgisini yalnızca gerekli sütunlarla getirir."""
     stmt = (
         select(
             Product.id,
@@ -199,7 +201,10 @@ def _get_accessible_product(db: Session, product_id: int) -> tuple[Product, str]
             Product.visibility_status,
             Product.is_deleted,
             Product.store_id,
+            Product.category_id,
             Store.name.label("store_name"),
+            Store.city.label("store_city"),
+            Store.district.label("store_district"),
             Store.is_published.label("store_is_published"),
         )
         .join(Store, Store.id == Product.store_id)
@@ -221,8 +226,69 @@ def _get_accessible_product(db: Session, product_id: int) -> tuple[Product, str]
         visibility_status=row.visibility_status,
         is_deleted=row.is_deleted,
         store_id=row.store_id,
+        category_id=row.category_id,
     )
-    return product, row.store_name
+    return product, row.store_name, row.store_city, row.store_district
+
+
+def _find_repair_alternatives(
+    db: Session,
+    *,
+    category_id: int,
+    store_city: str,
+    store_district: str,
+    already_own_similar: bool,
+) -> list[RepairAlternativeHint]:
+    """Aynı ilçe/kategorideki en fazla 3 doğrulanmış yerel tamir ustasını döndürür."""
+    base_stmt = (
+        select(
+            RepairService.id,
+            RepairService.store_id,
+            RepairService.title,
+            RepairService.estimated_min_price,
+            RepairService.estimated_max_price,
+            RepairService.turnaround_days,
+            Store.name.label("store_name"),
+            Store.slug.label("store_slug"),
+            Store.district.label("store_district"),
+            Store.neighborhood.label("store_neighborhood"),
+        )
+        .join(Store, Store.id == RepairService.store_id)
+        .where(
+            RepairService.is_active.is_(True),
+            RepairService.category_id == category_id,
+            Store.is_published.is_(True),
+            Store.verification_status == "onaylandi",
+            Store.city.ilike(store_city.strip()),
+        )
+    )
+
+    district_rows = db.execute(
+        base_stmt.where(Store.district.ilike(store_district.strip()))
+        .order_by(RepairService.id.asc())
+        .limit(3)
+    ).all()
+
+    rows = district_rows
+    if not rows and already_own_similar:
+        rows = db.execute(base_stmt.order_by(RepairService.id.asc()).limit(3)).all()
+
+    return [
+        RepairAlternativeHint(
+            service_id=r.id,
+            store_id=r.store_id,
+            store_name=r.store_name,
+            store_slug=r.store_slug,
+            store_district=r.store_district,
+            store_neighborhood=r.store_neighborhood,
+            title=r.title,
+            estimated_min_price=float(r.estimated_min_price),
+            estimated_max_price=float(r.estimated_max_price),
+            turnaround_days=r.turnaround_days,
+            booking_endpoint=f"/api/v1/repair-services/{r.id}/appointments",
+        )
+        for r in rows
+    ]
 
 
 def evaluate_product(
@@ -232,7 +298,9 @@ def evaluate_product(
     payload: SmartFilterEvaluateRequest,
 ) -> SmartFilterEvaluateResponse:
     """Ürünü Akıllı Ürün Süzgeci ile puanlar, veritabanına kaydeder ve öneri döner."""
-    product, store_name = _get_accessible_product(db, payload.product_id)
+    product, store_name, store_city, store_district = _get_accessible_product(
+        db, payload.product_id
+    )
 
     score, classification, reasons, savings_suggestion, estimated_savings = (
         calculate_conscious_score(
@@ -251,6 +319,20 @@ def evaluate_product(
     )
     if budget_context.has_budget:
         reasons.append(f"Aktif aylık bütçe göstergesi: {budget_context.advisory_message}")
+
+    repair_alternatives = _find_repair_alternatives(
+        db,
+        category_id=product.category_id,
+        store_city=store_city,
+        store_district=store_district,
+        already_own_similar=payload.already_own_similar,
+    )
+    repair_hint_message: str | None = None
+    if repair_alternatives:
+        repair_hint_message = (
+            "Yenisini almadan önce mahallenizdeki doğrulanmış ustalara tamir veya bakım "
+            "yaptırarak bütçenizi ve doğayı koruyabilirsiniz."
+        )
 
     record = SmartFilterScore(
         user_id=current_user.id,
@@ -298,6 +380,8 @@ def evaluate_product(
         waitlist_action_hint=waitlist_action_hint,
         waitlist_endpoint=waitlist_endpoint,
         budget_context=budget_context,
+        repair_alternatives=repair_alternatives,
+        repair_hint_message=repair_hint_message,
         user_note=record.user_note,
         created_at=_ensure_utc(record.created_at),
     )
@@ -452,7 +536,7 @@ def add_to_waitlist(
     payload: WaitlistCreateRequest,
 ) -> WaitlistItemResponse:
     """Ürünü tam 72 saat sonraya kilitli olarak kullanıcının bekleme listesine ekler."""
-    product, store_name = _get_accessible_product(db, payload.product_id)
+    product, store_name, _, _ = _get_accessible_product(db, payload.product_id)
 
     if payload.score_id is not None:
         score_row = db.execute(

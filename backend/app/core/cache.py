@@ -129,6 +129,9 @@ search_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
 
 # Esnaf İş Zekâsı (BI) analitik özetleri için kısa süreli (120 sn) TTL önbelleği
 analytics_cache = TTLCache(default_ttl_seconds=120.0, maxsize=512)
+# Yerel tamir rehberi ve sürdürülebilirlik etki kartı özetleri için TTL önbelleği
+repair_cache = TTLCache(default_ttl_seconds=60.0, maxsize=512)
+impact_cache = TTLCache(default_ttl_seconds=60.0, maxsize=512)
 
 
 def store_slug_cache_key(slug: str) -> str:
@@ -295,3 +298,14 @@ def invalidate_analytics_cache(store_id: int | None = None) -> None:
         analytics_cache.delete_prefix("analytics:")
     else:
         analytics_cache.delete_prefix(f"analytics:store:{store_id}:")
+def invalidate_repair_cache() -> None:
+    """Tamir hizmeti oluşturma/güncelleme/silme sonrası tamir rehberi önbelleğini temizler."""
+    repair_cache.delete_prefix("repair:")
+
+
+def invalidate_impact_cache(*, user_id: int | None = None, store_id: int | None = None) -> None:
+    """Sipariş, tamir randevusu veya bekleme listesi değişikliği sonrası etki kartı önbelleğini temizler."""
+    if user_id is not None:
+        impact_cache.delete(f"impact:user:{user_id}")
+    if store_id is not None:
+        impact_cache.delete(f"impact:store:{store_id}")

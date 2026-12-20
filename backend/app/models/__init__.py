@@ -18,6 +18,7 @@ from app.models.location import Location
 from app.models.neighbor import NeighborBadge
 from app.models.promotions import Bundle, BundleItem, Coupon, CouponUsage, PriceHistory
 from app.models.security import AuditLog, ContentReport
+from app.models.repair import RepairAppointment, RepairService
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
 from app.models.store import Store, StoreVerification
 from app.models.story import CraftStory
@@ -58,4 +59,6 @@ __all__ = [
     "ProductViewEvent",
     "DemandRequest",
     "MerchantOffer",
+    "RepairService",
+    "RepairAppointment",
 ]
