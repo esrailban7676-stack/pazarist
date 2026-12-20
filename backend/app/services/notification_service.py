@@ -27,6 +27,9 @@ NOTIFICATION_META: dict[str, tuple[str, str]] = {
     "store_verified": ("store", "shield-check"),
     "store_verification_rejected": ("store", "shield-alert"),
     "waitlist_unlocked": ("waitlist", "clock"),
+    "demand_nearby": ("demand", "map-pin"),
+    "demand_offer_created": ("demand", "tag"),
+    "demand_offer_accepted": ("demand", "check-circle"),
 }
 
 
@@ -238,6 +241,70 @@ def notify_question_answered(
         title="Sorunuz yanıtlandı!",
         message=f"'{product_name}' ürünü hakkındaki sorunuz esnaf tarafından yanıtlandı.",
         target_url=f"/urun/{product_slug}?product_id={product_id}",
+    )
+
+
+def notify_nearby_demand(
+    db: Session,
+    *,
+    merchant_user_id: int,
+    demand_id: int,
+    demand_title: str,
+    neighborhood: str,
+    district: str,
+) -> Notification:
+    """Aynı konumdaki ilgili kategoride doğrulanmış esnaflara yeni ihtiyaç talebi bildirimi üretir."""
+    return create_notification(
+        db,
+        user_id=merchant_user_id,
+        notification_type="demand_nearby",
+        title="Mahallenizde yeni ürün talebi!",
+        message=(
+            f"{neighborhood} ({district}) bölgesinden '{demand_title}' talebi açıldı. "
+            "Arka rafınızdaki ürünle hemen teklif verebilirsiniz."
+        ),
+        target_url=f"./esnaf-panel.html?tab=demands&demand_id={demand_id}",
+    )
+
+
+def notify_demand_offer_created(
+    db: Session,
+    *,
+    customer_user_id: int,
+    demand_id: int,
+    demand_title: str,
+    store_name: str,
+    offered_price: object,
+) -> Notification:
+    """Esnaf ihtiyaç talebine teklif gönderdiğinde müşteriye bildirim üretir."""
+    return create_notification(
+        db,
+        user_id=customer_user_id,
+        notification_type="demand_offer_created",
+        title="Talebinize yeni esnaf teklifi geldi!",
+        message=f"{store_name}, '{demand_title}' talebiniz için {offered_price} TL teklif sundu.",
+        target_url=f"./mahallede-var-mi.html?demand_id={demand_id}",
+    )
+
+
+def notify_demand_offer_accepted(
+    db: Session,
+    *,
+    merchant_user_id: int,
+    demand_id: int,
+    demand_title: str,
+    offered_price: object,
+) -> Notification:
+    """Müşteri teklifi onayladığında esnafa bildirim üretir."""
+    return create_notification(
+        db,
+        user_id=merchant_user_id,
+        notification_type="demand_offer_accepted",
+        title="Teklifiniz müşteri tarafından onaylandı!",
+        message=(
+            f"'{demand_title}' talebi için sunduğunuz {offered_price} TL tutarındaki teklif kabul edildi."
+        ),
+        target_url=f"./esnaf-panel.html?tab=demands&demand_id={demand_id}",
     )
 
 

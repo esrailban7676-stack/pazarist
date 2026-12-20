@@ -18,6 +18,7 @@ from app.routers.admin_users import router as admin_users_router
 from app.routers.auth import router as auth_router
 from app.routers.cart import router as cart_router
 from app.routers.categories import router as categories_router
+from app.routers.demands import demands_router, merchant_demands_router
 from app.routers.health import router as health_router
 from app.routers.notifications import router as notifications_router
 from app.routers.orders import router as orders_router
@@ -92,9 +93,11 @@ def create_app() -> FastAPI:
     app.include_router(admin_reviews_router)
     app.include_router(notifications_router)
     app.include_router(customer_questions_router)
+    app.include_router(demands_router)
     # `/api/v1/stores/me/...` rotaları dinamik `/{slug}` ve `/{store_id}` rotalarından önce kaydedilir
     app.include_router(merchant_products_router)
     app.include_router(merchant_questions_router)
+    app.include_router(merchant_demands_router)
     app.include_router(stores_router)
     app.include_router(store_reviews_router)
     app.include_router(public_store_products_router)

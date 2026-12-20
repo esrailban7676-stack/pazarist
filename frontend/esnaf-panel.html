@@ -138,6 +138,15 @@
           >
             Soru-Cevap Yönetimi
           </button>
+          <button
+            id="mp-tab-demands"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Mahalle Talepleri
+          </button>
         </div>
 
         <section id="mp-section-products" class="stack">
@@ -200,6 +209,26 @@
         <section id="mp-section-questions" class="stack" hidden>
           <div id="mp-questions-list" class="stack"></div>
           <div id="mp-questions-pagination"></div>
+        </section>
+
+        <section id="mp-section-demands" class="stack" hidden>
+          <div class="section-header">
+            <div>
+              <h2 class="section-title" style="font-size: var(--text-lg)">
+                Mahalle Talepleri ("Mahallede Var mı?")
+              </h2>
+              <p class="meta-text">
+                Bölgenizdeki müşterilerin aradığı ürünlere arka rafınızdaki ürünü bağlayarak veya
+                özel stok notuyla tek tıkla teklif gönderin.
+              </p>
+            </div>
+            <label class="checkbox-row">
+              <input id="mp-demands-neighborhood-only" type="checkbox" />
+              <span>Yalnızca kendi mahallem</span>
+            </label>
+          </div>
+          <div id="mp-demands-list" class="stack"></div>
+          <div id="mp-demands-pagination"></div>
         </section>
       </div>
     </main>

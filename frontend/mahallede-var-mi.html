@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mahallede Var mı? — Ters Talep İhtiyaç Panosu | Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section class="hero-banner">
+        <span class="badge badge-arka-raf">Ters Talep &amp; İhtiyaç Panosu</span>
+        <h1 class="hero-title">Mahallede Var mı?</h1>
+        <p class="hero-lead">
+          Aradığınız niş veya acil ürünü 3 adımda paylaşın; aynı ilçe ve mahalledeki doğrulanmış
+          esnaflar depolarındaki veya arka raflarındaki uygun ürünlerle size teklif göndersin.
+        </p>
+      </section>
+
+      <div id="demand-auth-notice" class="alert alert-warning" hidden>
+        İhtiyaç talebi açmak ve gelen esnaf tekliflerini karşılaştırmak için müşteri hesabınızla
+        giriş yapmalısınız.
+      </div>
+
+      <div id="demand-workspace" class="grid-2" hidden>
+        <section class="card card-lg stack" aria-labelledby="demand-wizard-heading">
+          <div class="section-header" style="margin-bottom: 0">
+            <div>
+              <h2 id="demand-wizard-heading" class="section-title" style="font-size: var(--text-xl)">
+                3 Adımda İhtiyaç Oluştur
+              </h2>
+              <p id="demand-step-label" class="meta-text">Adım 1 / 3 — Ürün ve Kategori</p>
+            </div>
+            <div class="cluster" aria-label="Form adımları">
+              <span id="step-pill-1" class="badge badge-vitrin">1. Ürün</span>
+              <span id="step-pill-2" class="badge badge-muted">2. Konum</span>
+              <span id="step-pill-3" class="badge badge-muted">3. Bütçe</span>
+            </div>
+          </div>
+
+          <form id="demand-create-form" class="stack" novalidate>
+            <div id="demand-step-1" class="stack">
+              <div class="form-group">
+                <label class="form-label" for="dm-title">Aranan Ürün Başlığı</label>
+                <input
+                  id="dm-title"
+                  class="input"
+                  type="text"
+                  required
+                  minlength="5"
+                  maxlength="120"
+                  placeholder="Örn: 12 numara seramik hamuru veya eski tip bakır cezve"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dm-category">Kategori</label>
+                <select id="dm-category" class="select" required>
+                  <option value="">Kategori seçin...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dm-description">İhtiyaç Detayı</label>
+                <textarea
+                  id="dm-description"
+                  class="textarea"
+                  rows="3"
+                  required
+                  minlength="10"
+                  maxlength="1000"
+                  placeholder="Ölçü, marka, renk veya kullanım amacını kısaca belirtin..."
+                ></textarea>
+              </div>
+              <div class="cluster" style="justify-content: flex-end">
+                <button id="dm-next-1" class="btn" type="button">Sonraki Adım: Konum</button>
+              </div>
+            </div>
+
+            <div id="demand-step-2" class="stack" hidden>
+              <div class="form-group">
+                <label class="form-label" for="dm-city">İl</label>
+                <input
+                  id="dm-city"
+                  class="input"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="60"
+                  placeholder="Örn: İstanbul"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dm-district">İlçe</label>
+                <input
+                  id="dm-district"
+                  class="input"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="60"
+                  placeholder="Örn: Kadıköy"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dm-neighborhood">Mahalle</label>
+                <input
+                  id="dm-neighborhood"
+                  class="input"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="60"
+                  placeholder="Örn: Caferağa"
+                />
+              </div>
+              <div class="cluster" style="justify-content: space-between">
+                <button id="dm-prev-2" class="btn btn-secondary" type="button">Geri</button>
+                <button id="dm-next-2" class="btn" type="button">Sonraki Adım: Bütçe</button>
+              </div>
+            </div>
+
+            <div id="demand-step-3" class="stack" hidden>
+              <div class="form-group">
+                <label class="form-label" for="dm-budget">Maksimum Bütçe (TL)</label>
+                <input
+                  id="dm-budget"
+                  class="input"
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  placeholder="Örn: 450.00"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dm-urgency">Aciliyet Durumu</label>
+                <select id="dm-urgency" class="select">
+                  <option value="normal">Normal (72 saat açık kalır)</option>
+                  <option value="bugun_lazim">Bugün Lazım (24 saat öncelikli)</option>
+                </select>
+              </div>
+              <div id="dm-summary-box" class="alert alert-info"></div>
+              <div class="cluster" style="justify-content: space-between">
+                <button id="dm-prev-3" class="btn btn-secondary" type="button">Geri</button>
+                <button id="dm-submit-btn" class="btn" type="submit">
+                  Talebi Mahalle Panosunda Yayınla
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card-lg stack" aria-labelledby="offers-panel-heading">
+          <div class="section-header" style="margin-bottom: 0">
+            <div>
+              <h2 id="offers-panel-heading" class="section-title" style="font-size: var(--text-xl)">
+                Teklif Karşılaştırma
+              </h2>
+              <p id="offers-panel-subtitle" class="meta-text">
+                Teklifleri görmek için aşağıdaki taleplerinizden birini seçin.
+              </p>
+            </div>
+            <select id="offers-sort-select" class="select" aria-label="Teklif sıralama" hidden>
+              <option value="price">Fiyata Göre (En Uygun)</option>
+              <option value="ready">Hazır Olma Süresine Göre</option>
+              <option value="neighborhood">Aynı Mahalle Öncelikli</option>
+            </select>
+          </div>
+          <div id="offers-compare-list" class="stack"></div>
+          <div id="offers-compare-pagination"></div>
+        </section>
+      </div>
+
+      <section id="my-demands-section" class="stack" hidden>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">İhtiyaç Taleplerim</h2>
+            <p class="section-subtitle">
+              Aynı anda en fazla 5 aktif talep açabilirsiniz. Gelen teklifleri karşılaştırıp tek
+              tıkla mağaza vitrinine geçebilirsiniz.
+            </p>
+          </div>
+          <select id="my-demands-status-filter" class="select" aria-label="Talep durumu filtresi">
+            <option value="">Tüm Durumlar</option>
+            <option value="acik">Açık Talepler</option>
+            <option value="karsilandi">Karşılananlar</option>
+            <option value="kapali">Kapatılanlar</option>
+            <option value="suresi_doldu">Süresi Dolanlar</option>
+          </select>
+        </div>
+
+        <div id="my-demands-list" class="stack"></div>
+        <div id="my-demands-pagination"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/mahalledeVarMi.js"></script>
+  </body>
+</html>
