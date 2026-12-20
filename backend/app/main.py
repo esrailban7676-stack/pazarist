@@ -15,6 +15,7 @@ from app.core.middleware import SecurityHeadersMiddleware
 from app.routers.admin_categories import router as admin_categories_router
 from app.routers.admin_stores import router as admin_stores_router
 from app.routers.admin_users import router as admin_users_router
+from app.routers.analytics import router as analytics_router
 from app.routers.auth import router as auth_router
 from app.routers.budget import router as budget_router
 from app.routers.cart import router as cart_router
@@ -114,6 +115,7 @@ def create_app() -> FastAPI:
     app.include_router(merchant_promotions_router)
     app.include_router(merchant_questions_router)
     app.include_router(merchant_stories_router)
+    app.include_router(analytics_router)
     app.include_router(stores_router)
     app.include_router(store_reviews_router)
     app.include_router(public_store_products_router)

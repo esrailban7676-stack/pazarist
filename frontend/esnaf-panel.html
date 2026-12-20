@@ -165,6 +165,15 @@
           >
             Kupon &amp; Fırsat Paketleri
           </button>
+          <button
+            id="mp-tab-analytics"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            İş Zekâsı &amp; Raporlar
+          </button>
         </div>
 
         <section id="mp-section-products" class="stack">
@@ -420,6 +429,103 @@
 
           <h3 class="section-title" style="font-size: var(--text-lg)">Arka Raf Fırsat Paketleri</h3>
           <div id="mp-bundles-list" class="stack"></div>
+        <section id="mp-section-analytics" class="stack" hidden>
+          <div id="an-print-header" class="print-only-header">
+            <h2 id="an-print-store-name" style="margin: 0">Mağaza Dönem Performans Raporu</h2>
+            <p id="an-print-period" class="text-muted" style="margin: 4px 0 0"></p>
+          </div>
+
+          <div class="card card-lg stack no-print">
+            <div class="bi-toolbar">
+              <div class="stack" style="gap: var(--space-1)">
+                <h2 class="section-title" style="font-size: var(--text-lg); margin: 0">
+                  Dönem Analizi ve Dışa Aktarım
+                </h2>
+                <div class="chip-group" role="group" aria-label="Hazır Tarih Aralıkları">
+                  <button class="chip an-preset-btn" type="button" data-preset="7d">Son 7 Gün</button>
+                  <button class="chip an-preset-btn" type="button" data-preset="30d">Son 30 Gün</button>
+                  <button class="chip an-preset-btn" type="button" data-preset="month">Bu Ay</button>
+                  <button class="chip an-preset-btn" type="button" data-preset="custom">Özel Aralık</button>
+                </div>
+              </div>
+
+              <div class="cluster" style="align-items: flex-end">
+                <div class="form-group">
+                  <label class="form-label" for="an-start-date">Başlangıç</label>
+                  <input id="an-start-date" class="input" type="date" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="an-end-date">Bitiş</label>
+                  <input id="an-end-date" class="input" type="date" />
+                </div>
+                <button id="an-apply-range-btn" class="btn btn-sm" type="button">Uygula</button>
+              </div>
+            </div>
+
+            <div class="cluster">
+              <button id="an-export-orders-csv" class="btn btn-outline btn-sm" type="button">
+                Sipariş CSV İndir
+              </button>
+              <button id="an-export-inventory-csv" class="btn btn-outline btn-sm" type="button">
+                Envanter CSV İndir
+              </button>
+              <button id="an-print-pdf-btn" class="btn btn-secondary btn-sm" type="button">
+                PDF / Rapor Yazdır
+              </button>
+            </div>
+          </div>
+
+          <section class="grid-4" aria-label="Dönem BI KPI Özeti">
+            <article class="stat-card">
+              <p class="stat-label">Dönem Cirosu</p>
+              <p id="bi-revenue" class="stat-value">0,00 TL</p>
+              <p id="bi-avg-basket" class="stat-hint">Ort. Sepet: 0,00 TL</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Dönem Siparişleri</p>
+              <p id="bi-orders" class="stat-value">0</p>
+              <p id="bi-delivery-mix" class="stat-hint">Gel-Al: %0 · Teslimat: %0</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">QR Afiş Taraması</p>
+              <p id="bi-qr-scans" class="stat-value">0</p>
+              <p class="stat-hint">Fiziksel vitrin etkileşimi</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Arka Raf Ek Geliri</p>
+              <p id="bi-backshelf-revenue" class="stat-value">0,00 TL</p>
+              <p id="bi-backshelf-conv" class="stat-hint">Dönüşüm: %0 · Pay: %0</p>
+            </article>
+          </section>
+
+          <div class="card card-lg stack">
+            <div class="cluster" style="justify-content: space-between; align-items: center">
+              <h3 class="section-title" style="font-size: var(--text-md); margin: 0">
+                Günlük Ciro Trendi
+              </h3>
+              <span id="bi-trend-summary" class="text-muted" style="font-size: var(--text-xs)"></span>
+            </div>
+            <div id="an-revenue-chart" class="bi-chart-wrap" aria-label="Günlük Ciro Trend Grafiği"></div>
+          </div>
+
+          <div class="card card-lg stack">
+            <div class="bi-toolbar">
+              <h3 class="section-title" style="font-size: var(--text-md); margin: 0">
+                Ürün Performansı ve Stok Devir Hızı
+              </h3>
+              <div class="form-group no-print">
+                <label class="form-label" for="an-insight-filter">İçgörü Filtresi</label>
+                <select id="an-insight-filter" class="select">
+                  <option value="all">Tüm Ürünler</option>
+                  <option value="top_selling">En Çok Satanlar</option>
+                  <option value="low_conversion">Düşük Dönüşüm (Fiyat/Açıklama İncele)</option>
+                  <option value="low_stock_runway">Kritik Stok Tükenme Hızı</option>
+                </select>
+              </div>
+            </div>
+            <div id="an-insights-list" class="stack"></div>
+            <div id="an-insights-pagination" class="no-print"></div>
+          </div>
         </section>
       </div>
     </main>

@@ -8,8 +8,9 @@ from fastapi import HTTPException, UploadFile, status
 from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
-from app.core.cache import invalidate_store_cache
+from app.core.cache import invalidate_analytics_cache, invalidate_store_cache
 from app.core.dependencies import verify_ownership
+from app.models.analytics import ProductViewEvent
 from app.models.catalog import Category, Product, ProductImage
 from app.models.store import Store
 from app.models.user import User
@@ -308,6 +309,7 @@ def create_product_for_merchant(
     db.commit()
 
     invalidate_store_cache(store.slug)
+    invalidate_analytics_cache(store.id)
     loaded = _load_product_by_id(db, product_id=product.id)
     assert loaded is not None
     summary_map = fetch_discount_summary_map(db, products=[loaded])
@@ -531,8 +533,10 @@ def update_merchant_product(
         )
 
     store_slug = product.store.slug
+    store_id = product.store_id
     db.commit()
     invalidate_store_cache(store_slug)
+    invalidate_analytics_cache(store_id)
 
     reloaded = _load_product_by_id(db, product_id=product.id)
     assert reloaded is not None
@@ -556,8 +560,10 @@ def update_merchant_product_visibility(
         product.shelf_note = payload.shelf_note
 
     store_slug = product.store.slug
+    store_id = product.store_id
     db.commit()
     invalidate_store_cache(store_slug)
+    invalidate_analytics_cache(store_id)
 
     reloaded = _load_product_by_id(db, product_id=product.id)
     assert reloaded is not None
@@ -621,8 +627,10 @@ def update_merchant_product_stock(
         )
 
     store_slug = product.store.slug
+    store_id = product.store_id
     db.commit()
     invalidate_store_cache(store_slug)
+    invalidate_analytics_cache(store_id)
 
     reloaded = _load_product_by_id(db, product_id=product.id)
     assert reloaded is not None
@@ -646,8 +654,10 @@ def soft_delete_merchant_product(
 
     product.is_deleted = True
     product.visibility_status = "pasif"
+    store_id = product.store_id
     db.commit()
     invalidate_store_cache(store_slug)
+    invalidate_analytics_cache(store_id)
     return {"product_id": deleted_id, "name": deleted_name}
 
 
@@ -852,7 +862,16 @@ def get_public_product_by_id(db: Session, *, product_id: int) -> ProductResponse
         .values(view_count=Product.view_count + 1)
         .execution_options(synchronize_session=False)
     )
+    db.add(
+        ProductViewEvent(
+            store_id=product.store_id,
+            product_id=product.id,
+            visibility_snapshot=product.visibility_status,
+            source="web",
+        )
+    )
     db.commit()
+    invalidate_analytics_cache(product.store_id)
     db.expire(product, ["view_count"])
     summary_map = fetch_discount_summary_map(db, products=[product])
     response = _to_product_response(product, discount_summary=summary_map.get(product.id))

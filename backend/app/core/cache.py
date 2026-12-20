@@ -127,6 +127,9 @@ location_cache = TTLCache(default_ttl_seconds=300.0, maxsize=512)
 # Esnaf keşfi ve çok kriterli ürün arama sonuçları için kısa süreli (60 sn) TTL önbelleği
 search_cache = TTLCache(default_ttl_seconds=60.0, maxsize=1024)
 
+# Esnaf İş Zekâsı (BI) analitik özetleri için kısa süreli (120 sn) TTL önbelleği
+analytics_cache = TTLCache(default_ttl_seconds=120.0, maxsize=512)
+
 
 def store_slug_cache_key(slug: str) -> str:
     """Tekil mağaza vitrini için standart önbellek anahtarı üretir."""
@@ -276,3 +279,19 @@ def invalidate_story_cache(slug: str | None = None) -> None:
     else:
         story_cache.delete_prefix("stories:store:")
     story_cache.delete_prefix("stories:featured:")
+def analytics_overview_cache_key(*, store_id: int, start_date: str, end_date: str) -> str:
+    """Esnaf BI genel bakış analitiği için önbellek anahtarı üretir."""
+    return f"analytics:store:{store_id}:overview:{start_date}:{end_date}"
+
+
+def analytics_back_shelf_cache_key(*, store_id: int, start_date: str, end_date: str) -> str:
+    """Arka raf performans raporu için önbellek anahtarı üretir."""
+    return f"analytics:store:{store_id}:back_shelf:{start_date}:{end_date}"
+
+
+def invalidate_analytics_cache(store_id: int | None = None) -> None:
+    """Yeni sipariş, durum değişikliği veya stok güncellemesinde esnaf BI önbelleğini temizler."""
+    if store_id is None:
+        analytics_cache.delete_prefix("analytics:")
+    else:
+        analytics_cache.delete_prefix(f"analytics:store:{store_id}:")

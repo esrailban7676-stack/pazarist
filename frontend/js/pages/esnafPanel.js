@@ -32,6 +32,10 @@ import {
 } from "../api/promotions.js";
 import {
   createStore,
+  downloadMerchantCsvReport,
+  getMerchantAnalyticsOverview,
+  getMerchantBackShelfImpact,
+  getMerchantProductInsights,
   getMyStore,
   getMyStoreAnalytics,
   updateMyStoreVisibility,
@@ -63,6 +67,7 @@ const tabQuestionsBtn = document.getElementById("mp-tab-questions");
 const tabStoriesBtn = document.getElementById("mp-tab-stories");
 const tabQrBtn = document.getElementById("mp-tab-qr");
 const tabPromotionsBtn = document.getElementById("mp-tab-promotions");
+const tabAnalyticsBtn = document.getElementById("mp-tab-analytics");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
@@ -82,6 +87,7 @@ const createBundleForm = document.getElementById("create-bundle-form");
 const bdProductCheckboxes = document.getElementById("bd-product-checkboxes");
 const couponsListEl = document.getElementById("mp-coupons-list");
 const bundlesListEl = document.getElementById("mp-bundles-list");
+const sectionAnalytics = document.getElementById("mp-section-analytics");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -96,10 +102,22 @@ const ordersPaginationEl = document.getElementById("mp-orders-pagination");
 const questionsListEl = document.getElementById("mp-questions-list");
 const questionsPaginationEl = document.getElementById("mp-questions-pagination");
 
+const anStartInput = document.getElementById("an-start-date");
+const anEndInput = document.getElementById("an-end-date");
+const anApplyRangeBtn = document.getElementById("an-apply-range-btn");
+const anExportOrdersBtn = document.getElementById("an-export-orders-csv");
+const anExportInventoryBtn = document.getElementById("an-export-inventory-csv");
+const anPrintPdfBtn = document.getElementById("an-print-pdf-btn");
+const anInsightFilter = document.getElementById("an-insight-filter");
+const anChartContainer = document.getElementById("an-revenue-chart");
+const anInsightsListEl = document.getElementById("an-insights-list");
+const anInsightsPaginationEl = document.getElementById("an-insights-pagination");
+
 let productsPage = 1;
 let ordersPage = 1;
 let questionsPage = 1;
 let storiesPage = 1;
+let insightsPage = 1;
 let currentStore = null;
 
 async function loadAnalytics() {
@@ -110,8 +128,8 @@ async function loadAnalytics() {
     ]);
     lastAnalytics = an;
     document.getElementById("an-views").textContent = String(an.view_count ?? 0);
-    document.getElementById("an-products").textContent = `${an.vitrin_product_count ?? 0} / ${an.arka_raf_product_count ?? 0}`;
-    document.getElementById("an-orders").textContent = String(an.pending_order_count ?? 0);
+    document.getElementById("an-products").textContent = `${an.showcase_product_count ?? an.vitrin_product_count ?? 0} / ${an.back_shelf_product_count ?? an.arka_raf_product_count ?? 0}`;
+    document.getElementById("an-orders").textContent = String(an.pending_orders ?? an.pending_order_count ?? 0);
     document.getElementById("an-rating").textContent = Number(an.average_rating ?? 0).toFixed(1);
     const lowCount = lowRes?.pagination?.total_items ?? (lowRes?.items?.length || 0);
     document.getElementById("an-low-stock").textContent = `Kritik stok: ${lowCount} ürün`;
@@ -453,6 +471,175 @@ async function loadStories() {
       renderEmptyState(storiesListEl, {
         title: "Henüz zanaat hikâyesi eklemediniz",
         description: "Yukarıdaki formdan dükkânınızın veya arka raftaki bir ürünün hikâyesini paylaşın.",
+function formatIsoDate(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function applyDatePreset(preset) {
+  const today = new Date();
+  const endStr = formatIsoDate(today);
+  let startDate = new Date(today);
+
+  if (preset === "7d") {
+    startDate.setDate(today.getDate() - 6);
+  } else if (preset === "30d") {
+    startDate.setDate(today.getDate() - 29);
+  } else if (preset === "month") {
+    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  } else {
+    return;
+  }
+
+  if (anStartInput) anStartInput.value = formatIsoDate(startDate);
+  if (anEndInput) anEndInput.value = endStr;
+}
+
+function renderRevenueSvgChart(points) {
+  if (!anChartContainer) return;
+  clearElement(anChartContainer);
+
+  const hasActivity = Array.isArray(points) && points.some((p) => Number(p.revenue) > 0 || p.order_count > 0);
+  if (!Array.isArray(points) || points.length === 0 || !hasActivity) {
+    renderEmptyState(anChartContainer, {
+      icon: "📊",
+      title: "Seçilen Dönemde Sipariş Verisi Yok",
+      description: "Bu tarih aralığında tamamlanmış sipariş veya ciro kaydı oluştuğunda günlük trend grafiği burada görüntülenecektir.",
+    });
+    return;
+  }
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const width = Math.max(520, points.length * 22);
+  const height = 220;
+  const padLeft = 56;
+  const padRight = 18;
+  const padTop = 20;
+  const padBottom = 34;
+  const chartW = width - padLeft - padRight;
+  const chartH = height - padTop - padBottom;
+
+  const maxRev = Math.max(1, ...points.map((p) => Number(p.revenue || 0)));
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("class", "bi-svg-chart");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Günlük ciro trend grafiği");
+
+  const axisLine = document.createElementNS(svgNS, "line");
+  axisLine.setAttribute("x1", String(padLeft));
+  axisLine.setAttribute("y1", String(padTop + chartH));
+  axisLine.setAttribute("x2", String(width - padRight));
+  axisLine.setAttribute("y2", String(padTop + chartH));
+  axisLine.setAttribute("stroke", "#cbd5e1");
+  axisLine.setAttribute("stroke-width", "1");
+  svg.appendChild(axisLine);
+
+  const maxLabel = document.createElementNS(svgNS, "text");
+  maxLabel.setAttribute("x", String(padLeft - 6));
+  maxLabel.setAttribute("y", String(padTop + 10));
+  maxLabel.setAttribute("text-anchor", "end");
+  maxLabel.setAttribute("font-size", "10");
+  maxLabel.setAttribute("fill", "#64748b");
+  maxLabel.textContent = `${Math.round(maxRev)} ₺`;
+  svg.appendChild(maxLabel);
+
+  const barStep = chartW / points.length;
+  const barWidth = Math.max(6, Math.min(28, barStep * 0.65));
+
+  points.forEach((pt, idx) => {
+    const rev = Number(pt.revenue || 0);
+    const barH = (rev / maxRev) * chartH;
+    const x = padLeft + idx * barStep + (barStep - barWidth) / 2;
+    const y = padTop + chartH - barH;
+
+    const rect = document.createElementNS(svgNS, "rect");
+    rect.setAttribute("x", x.toFixed(1));
+    rect.setAttribute("y", y.toFixed(1));
+    rect.setAttribute("width", barWidth.toFixed(1));
+    rect.setAttribute("height", Math.max(2, barH).toFixed(1));
+    rect.setAttribute("rx", "3");
+    rect.setAttribute("fill", rev > 0 ? "#1f6feb" : "#e2e8f0");
+
+    const title = document.createElementNS(svgNS, "title");
+    title.textContent = `${pt.date}: ${formatCurrency(rev)} (${pt.order_count} sipariş)`;
+    rect.appendChild(title);
+    svg.appendChild(rect);
+
+    if (points.length <= 15 || idx === 0 || idx === points.length - 1 || idx % Math.ceil(points.length / 6) === 0) {
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", (x + barWidth / 2).toFixed(1));
+      label.setAttribute("y", String(height - 10));
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("font-size", "10");
+      label.setAttribute("fill", "#64748b");
+      label.textContent = String(pt.date).slice(5);
+      svg.appendChild(label);
+    }
+  });
+
+  anChartContainer.appendChild(svg);
+}
+
+const INSIGHT_TAG_LABELS = {
+  en_cok_satan: { label: "En Çok Satan", cls: "badge badge-success" },
+  fiyat_gozden_gecir: { label: "Fiyat/Açıklama İncele", cls: "badge badge-warning" },
+  kritik_stok_hizi: { label: "Kritik Stok Hızı", cls: "badge badge-danger" },
+};
+
+async function loadBiAnalytics() {
+  if (!anStartInput?.value || !anEndInput?.value) {
+    applyDatePreset("30d");
+  }
+  const start_date = anStartInput?.value || undefined;
+  const end_date = anEndInput?.value || undefined;
+  const insight_type = anInsightFilter?.value || "all";
+
+  if (start_date && end_date && start_date > end_date) {
+    showToast("Başlangıç tarihi bitiş tarihinden büyük olamaz.", { type: "warning" });
+    return;
+  }
+
+  if (anInsightsListEl) {
+    clearElement(anInsightsListEl);
+    anInsightsListEl.appendChild(renderSkeletonCards(3));
+  }
+
+  try {
+    const [overview, backShelf, insightsRes] = await Promise.all([
+      getMerchantAnalyticsOverview({ start_date, end_date }),
+      getMerchantBackShelfImpact({ start_date, end_date }),
+      getMerchantProductInsights({ start_date, end_date, insight_type, page: insightsPage, limit: 10 }),
+    ]);
+
+    document.getElementById("bi-revenue").textContent = formatCurrency(overview.total_revenue);
+    document.getElementById("bi-avg-basket").textContent = `Ort. Sepet: ${formatCurrency(overview.average_basket_amount)}`;
+    document.getElementById("bi-orders").textContent = String(overview.order_count ?? 0);
+    document.getElementById("bi-delivery-mix").textContent =
+      `Gel-Al: %${overview.pickup_ratio_percent} · Teslimat: %${overview.local_delivery_ratio_percent}`;
+    document.getElementById("bi-qr-scans").textContent = String(overview.qr_scan_count ?? 0);
+    document.getElementById("bi-backshelf-revenue").textContent = formatCurrency(backShelf.back_shelf_revenue);
+    document.getElementById("bi-backshelf-conv").textContent =
+      `Dönüşüm: %${backShelf.conversion_rate_percent} · Pay: %${backShelf.revenue_share_percent}`;
+
+    const trendSummary = document.getElementById("bi-trend-summary");
+    if (trendSummary) {
+      trendSummary.textContent = `${overview.start_date} – ${overview.end_date}`;
+    }
+    const printStoreName = document.getElementById("an-print-store-name");
+    const printPeriod = document.getElementById("an-print-period");
+    if (printStoreName) printStoreName.textContent = `${overview.store_name} — Dönem Performans Raporu`;
+    if (printPeriod) printPeriod.textContent = `Rapor Dönemi: ${overview.start_date} – ${overview.end_date}`;
+
+    renderRevenueSvgChart(overview.daily_trend || []);
+
+    clearElement(anInsightsListEl);
+    clearElement(anInsightsPaginationEl);
+    const items = insightsRes?.items || [];
+    if (!items.length) {
+      renderEmptyState(anInsightsListEl, {
+        icon: "📦",
+        title: "Ürün İçgörüsü Bulunamadı",
+        description: "Seçilen tarih aralığı ve filtre için görüntülenecek ürün performans verisi yok.",
       });
       return;
     }
@@ -702,6 +889,63 @@ async function loadPromotions() {
     } catch (err) {
       showToast(err.message || "Fırsat paketleri yüklenemedi.", { type: "danger" });
     }
+    const wrap = createEl("div", { className: "bi-insight-table-wrap" });
+    const table = createEl("table", { className: "bi-insight-table" });
+    const thead = createEl("thead");
+    const headRow = createEl("tr", {
+      children: [
+        createEl("th", { text: "Ürün" }),
+        createEl("th", { text: "Konum" }),
+        createEl("th", { text: "Görüntülenme" }),
+        createEl("th", { text: "Satış / Ciro" }),
+        createEl("th", { text: "Stok / Tükenme" }),
+        createEl("th", { text: "Öneri & Etiketler" }),
+      ],
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = createEl("tbody");
+    for (const item of items) {
+      const tagChips = (item.insight_tags || []).map((t) => {
+        const meta = INSIGHT_TAG_LABELS[t] || { label: t, cls: "badge" };
+        return createEl("span", { className: meta.cls, text: meta.label });
+      });
+
+      const runwayText =
+        item.estimated_days_to_stockout !== null && item.estimated_days_to_stockout !== undefined
+          ? `${item.stock_quantity} adet (~${item.estimated_days_to_stockout} gün)`
+          : `${item.stock_quantity} adet`;
+
+      const recChildren = [...tagChips];
+      if (item.recommendation) {
+        recChildren.push(createEl("p", { className: "text-muted", text: item.recommendation }));
+      }
+
+      tbody.appendChild(
+        createEl("tr", {
+          children: [
+            createEl("td", { text: item.name }),
+            createEl("td", { text: item.visibility_status === "arka_raf" ? "Arka Raf" : "Ana Vitrin" }),
+            createEl("td", { text: `${item.period_views} (%${item.conversion_rate_percent})` }),
+            createEl("td", { text: `${item.units_sold} adet · ${formatCurrency(item.revenue)}` }),
+            createEl("td", { text: runwayText }),
+            createEl("td", { children: [createEl("div", { className: "cluster", children: recChildren })] }),
+          ],
+        })
+      );
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    anInsightsListEl.appendChild(wrap);
+
+    renderPagination(anInsightsPaginationEl, insightsRes.pagination, (nextPage) => {
+      insightsPage = nextPage;
+      loadBiAnalytics();
+    });
+  } catch (err) {
+    clearElement(anInsightsListEl);
+    showToast(err.message || "Analitik verileri yüklenemedi.", { type: "danger" });
   }
 }
 
@@ -712,6 +956,7 @@ function setTab(tab) {
   tabStoriesBtn?.setAttribute("aria-selected", String(tab === "stories"));
   tabQrBtn?.setAttribute("aria-selected", String(tab === "qr"));
   tabPromotionsBtn?.setAttribute("aria-selected", String(tab === "promotions"));
+  tabAnalyticsBtn?.setAttribute("aria-selected", String(tab === "analytics"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
@@ -719,11 +964,13 @@ function setTab(tab) {
   if (sectionStories) sectionStories.hidden = tab !== "stories";
   if (sectionQr) sectionQr.hidden = tab !== "qr";
   if (sectionPromotions) sectionPromotions.hidden = tab !== "promotions";
+  if (sectionAnalytics) sectionAnalytics.hidden = tab !== "analytics";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
   else if (tab === "stories") loadStories();
   else if (tab === "promotions") loadPromotions();
+  else if (tab === "analytics") loadBiAnalytics();
   else if (tab === "qr" && qrPosterRoot) {
     renderQrPosterCard(qrPosterRoot, {
       slug: currentStore?.slug,
@@ -866,6 +1113,66 @@ tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
 tabStoriesBtn?.addEventListener("click", () => setTab("stories"));
 tabQrBtn?.addEventListener("click", () => setTab("qr"));
 tabPromotionsBtn?.addEventListener("click", () => setTab("promotions"));
+tabAnalyticsBtn?.addEventListener("click", () => setTab("analytics"));
+
+document.querySelectorAll(".an-preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const preset = btn.getAttribute("data-preset");
+    if (preset && preset !== "custom") {
+      applyDatePreset(preset);
+      insightsPage = 1;
+      loadBiAnalytics();
+    }
+  });
+});
+
+anApplyRangeBtn?.addEventListener("click", () => {
+  insightsPage = 1;
+  loadBiAnalytics();
+});
+
+anInsightFilter?.addEventListener("change", () => {
+  insightsPage = 1;
+  loadBiAnalytics();
+});
+
+anExportOrdersBtn?.addEventListener("click", async () => {
+  anExportOrdersBtn.disabled = true;
+  const prevText = anExportOrdersBtn.textContent;
+  anExportOrdersBtn.textContent = "Hazırlanıyor...";
+  try {
+    const filename = await downloadMerchantCsvReport({
+      type: "orders",
+      start_date: anStartInput?.value || undefined,
+      end_date: anEndInput?.value || undefined,
+    });
+    showToast(`Sipariş raporu indirildi: ${filename}`, { type: "success" });
+  } catch (err) {
+    showToast(err.message || "Sipariş CSV raporu indirilemedi.", { type: "danger" });
+  } finally {
+    anExportOrdersBtn.disabled = false;
+    anExportOrdersBtn.textContent = prevText;
+  }
+});
+
+anExportInventoryBtn?.addEventListener("click", async () => {
+  anExportInventoryBtn.disabled = true;
+  const prevText = anExportInventoryBtn.textContent;
+  anExportInventoryBtn.textContent = "Hazırlanıyor...";
+  try {
+    const filename = await downloadMerchantCsvReport({ type: "inventory" });
+    showToast(`Envanter raporu indirildi: ${filename}`, { type: "success" });
+  } catch (err) {
+    showToast(err.message || "Envanter CSV raporu indirilemedi.", { type: "danger" });
+  } finally {
+    anExportInventoryBtn.disabled = false;
+    anExportInventoryBtn.textContent = prevText;
+  }
+});
+
+anPrintPdfBtn?.addEventListener("click", () => {
+  window.print();
+});
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

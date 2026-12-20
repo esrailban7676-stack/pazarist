@@ -133,6 +133,102 @@ export async function getMyStoreAnalytics() {
   return payload.data;
 }
 
+function buildDateQuery(params = {}) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const qs = search.toString();
+  return qs ? `?${qs}` : "";
+}
+
+/**
+ * Esnafın seçilen tarih aralığındaki BI genel bakış verilerini getirir.
+ * @param {{ start_date?: string, end_date?: string }} [params]
+ */
+export async function getMerchantAnalyticsOverview(params = {}) {
+  const payload = await authorizedFetch(
+    `${STORE_ENDPOINTS.myAnalyticsOverview}${buildDateQuery(params)}`,
+    { method: "GET" }
+  );
+  return payload.data;
+}
+
+/**
+ * 'Arka Raftan Sergile' ürünlerinin dönüşüm ve ek gelir raporunu getirir.
+ * @param {{ start_date?: string, end_date?: string }} [params]
+ */
+export async function getMerchantBackShelfImpact(params = {}) {
+  const payload = await authorizedFetch(
+    `${STORE_ENDPOINTS.myBackShelfImpact}${buildDateQuery(params)}`,
+    { method: "GET" }
+  );
+  return payload.data;
+}
+
+/**
+ * Ürün performans ve stok devir hızı içgörülerini sayfalı olarak getirir.
+ * @param {{ start_date?: string, end_date?: string, insight_type?: string, page?: number, limit?: number }} [params]
+ */
+export async function getMerchantProductInsights(params = {}) {
+  return authorizedFetch(
+    `${STORE_ENDPOINTS.myProductInsights}${buildDateQuery(params)}`,
+    { method: "GET" }
+  );
+}
+
+/**
+ * Güvenli (UTF-8 BOM + Formula Injection korumalı) CSV raporunu indirir.
+ * @param {{ type: "orders" | "inventory", start_date?: string, end_date?: string }} options
+ */
+export async function downloadMerchantCsvReport({ type, start_date, end_date }) {
+  const baseUrl =
+    type === "inventory"
+      ? STORE_ENDPOINTS.myInventoryCsv
+      : `${STORE_ENDPOINTS.myOrdersCsv}${buildDateQuery({ start_date, end_date })}`;
+
+  const token = getAccessToken();
+  const headers = { Accept: "text/csv" };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let response;
+  try {
+    response = await fetch(baseUrl, { method: "GET", headers });
+  } catch {
+    throw new AuthApiError("Rapor indirilirken sunucuya bağlanılamadı.", {
+      status: 0,
+      errorCode: "NETWORK_ERROR",
+    });
+  }
+
+  if (!response.ok) {
+    throw new AuthApiError("CSV raporu oluşturulamadı. Lütfen oturumunuzu ve tarih aralığını kontrol edin.", {
+      status: response.status,
+      errorCode: `HTTP_${response.status}`,
+    });
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/i);
+  const filename =
+    match?.[1] || (type === "inventory" ? "pazarist-envanter.csv" : "pazarist-siparisler.csv");
+
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+  return filename;
+}
+
 /**
  * Admin için onay bekleyen mağazaları listeler (`GET /api/v1/admin/stores/pending`).
  * @param {{ page?: number, limit?: number }} [params]
