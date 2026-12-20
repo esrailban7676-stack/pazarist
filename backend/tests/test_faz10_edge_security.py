@@ -357,4 +357,6 @@ def test_security_sqli_xss_rbac_idor_jwt_and_env(client: TestClient, db_session:
         cwd=repo_root,
         text=True,
     ).splitlines()
-    assert all(path == ".env.example" for path in tracked), f"İzlenen gizli env dosyası bulundu: {tracked}"
+    assert all(
+        path in {".env.example", ".env.production.example"} for path in tracked
+    ), f"İzlenen gizli env dosyası bulundu: {tracked}"

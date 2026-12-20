@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0005_add_analytics_events"
-down_revision: Union[str, None] = "0004_add_search_composite_indexes"
+down_revision: Union[str, None] = "0005_add_user_budgets"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -41,7 +41,7 @@ def upgrade() -> None:
     )
 
     op.create_table(
-        "qr_scan_events",
+        "analytics_qr_scan_events",
         sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
         sa.Column("store_id", sa.Integer(), nullable=False),
         sa.Column("product_id", sa.Integer(), nullable=True),
@@ -51,12 +51,12 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["product_id"], ["products.id"], ondelete="SET NULL"),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("ix_qse_store_created", "qr_scan_events", ["store_id", "created_at"], unique=False)
+    op.create_index("ix_qse_store_created", "analytics_qr_scan_events", ["store_id", "created_at"], unique=False)
 
 
 def downgrade() -> None:
-    op.drop_index("ix_qse_store_created", table_name="qr_scan_events")
-    op.drop_table("qr_scan_events")
+    op.drop_index("ix_qse_store_created", table_name="analytics_qr_scan_events")
+    op.drop_table("analytics_qr_scan_events")
     op.drop_index("ix_pve_store_vis_created", table_name="product_view_events")
     op.drop_index("ix_pve_product_created", table_name="product_view_events")
     op.drop_index("ix_pve_store_created", table_name="product_view_events")

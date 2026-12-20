@@ -33,9 +33,9 @@ class ProductViewEvent(Base):
 
 
 class QrScanEvent(Base):
-    """Fiziksel mağaza QR afişi tarama olayı."""
+    """Fiziksel mağaza QR afişi tarama olayı (BI analitik tablosu)."""
 
-    __tablename__ = "qr_scan_events"
+    __tablename__ = "analytics_qr_scan_events"
     __table_args__ = (
         Index("ix_qse_store_created", "store_id", "created_at"),
     )

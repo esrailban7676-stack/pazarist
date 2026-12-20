@@ -13,7 +13,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision: str = "0005_add_faz12_promotions"
-down_revision: Union[str, None] = "0004_add_search_composite_indexes"
+down_revision: Union[str, None] = "0005_add_qr_favorites_stock_alerts"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

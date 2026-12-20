@@ -1,10 +1,12 @@
 /**
  * Pazarist PWA Service Worker — Ağ Öncelikli (Network-First) & Çevrimdışı Destek
  */
-const CACHE_NAME = "pazarist-pwa-v5";
+const CACHE_VERSION = "pazarist-pwa-v6";
+const CACHE_NAME = CACHE_VERSION;
 const STATIC_ASSETS = [
   "./",
   "./index.html",
+  "./offline.html",
   "./kesif.html",
   "./suzgec.html",
   "./komsu-profilim.html",
@@ -58,6 +60,12 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(() =>
+        caches
+          .match(request)
+          .then((cached) =>
+            cached || (request.mode === "navigate" ? caches.match("./offline.html") : undefined)
+          )
+      )
   );
 });
