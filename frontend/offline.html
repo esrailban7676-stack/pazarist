@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#9e3d1e" />
+    <title>Çevrimdışısınız — Pazarist</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header class="site-header">
+      <div class="container navbar-inner">
+        <a class="brand-link" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>Pazarist</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content" class="container page-main">
+      <section class="empty-state" aria-labelledby="offline-heading">
+        <span class="badge badge-warning">Çevrimdışı Mod</span>
+        <h1 id="offline-heading" class="section-title" style="margin-top: var(--space-2)">
+          Şu Anda İnternet Bağlantınız Yok
+        </h1>
+        <p class="section-subtitle" style="max-width: 52ch; margin-inline: auto">
+          Pazarist esnaf vitrinleri, güncel stoklar ve Akıllı Ürün Süzgeci verileri için aktif bir
+          internet bağlantısı gerekir. Bağlantınız geri geldiğinde kaldığınız yerden devam
+          edebilirsiniz.
+        </p>
+        <div class="cluster" style="justify-content: center; margin-top: var(--space-3)">
+          <a class="btn" href="./index.html">Tekrar Dene</a>
+          <a class="btn btn-outline" href="./kesif.html">Keşfet Sayfasına Dön</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu</span>
+      </div>
+    </footer>
+  </body>
+</html>

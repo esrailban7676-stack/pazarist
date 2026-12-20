@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Gizli Anahtarlar ve Sertifikalar (ASLA GitHub'a gönderilmez)
 *.pem
@@ -55,6 +56,7 @@ ios/build/
 *.db
 *.sqlite3
 *.sqlite3-journal
+backups/
 uploads/
 media/
 tmp/

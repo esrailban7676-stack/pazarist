@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
@@ -45,6 +46,16 @@ from app.routers.smart_filter import smart_filter_router, waitlist_router
 from app.routers.stores import router as stores_router
 
 
+class CachedStaticFiles(StaticFiles):
+    """Üretim ve PWA performansı için statik medya dosyalarına Cache-Control ekler."""
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers.setdefault("Cache-Control", "public, max-age=86400")
+        return response
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Uygulama başlangıcında yükleme klasörünün varlığını garanti eder."""
@@ -72,6 +83,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
+    app.add_middleware(GZipMiddleware, minimum_size=500)
     app.add_middleware(SecurityHeadersMiddleware)
 
     register_exception_handlers(app)
@@ -104,7 +116,7 @@ def create_app() -> FastAPI:
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     app.mount(
         "/uploads",
-        StaticFiles(directory=str(settings.upload_path)),
+        CachedStaticFiles(directory=str(settings.upload_path)),
         name="uploads",
     )
     return app
