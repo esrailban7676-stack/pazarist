@@ -138,6 +138,15 @@
           >
             Soru-Cevap Yönetimi
           </button>
+          <button
+            id="mp-tab-stories"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Zanaat Hikâyeleri
+          </button>
         </div>
 
         <section id="mp-section-products" class="stack">
@@ -200,6 +209,72 @@
         <section id="mp-section-questions" class="stack" hidden>
           <div id="mp-questions-list" class="stack"></div>
           <div id="mp-questions-pagination"></div>
+        </section>
+
+        <section id="mp-section-stories" class="stack" hidden>
+          <div class="card card-lg stack">
+            <h2 class="section-title" style="font-size: var(--text-xl)">
+              Yeni Zanaat Hikâyesi Ekle
+            </h2>
+            <p class="meta-text">
+              Dükkânınızın emeğini veya arka raftaki bir ürünün öyküsünü komşularınızla paylaşın.
+            </p>
+            <form id="create-story-form" class="grid-2">
+              <div class="form-group" style="grid-column: 1 / -1">
+                <label class="form-label" for="st-title">Hikâye Başlığı</label>
+                <input
+                  id="st-title"
+                  class="input"
+                  type="text"
+                  required
+                  minlength="3"
+                  maxlength="140"
+                  placeholder="Örn: 35 Yıllık El İşçiliği Bakır Cezve"
+                />
+              </div>
+              <div class="form-group" style="grid-column: 1 / -1">
+                <label class="form-label" for="st-text">Ustanın &amp; Ürünün Hikâyesi</label>
+                <textarea
+                  id="st-text"
+                  class="textarea"
+                  required
+                  minlength="20"
+                  maxlength="3000"
+                  placeholder="Ürünün yapım sürecini, malzemesini ve emeğin öyküsünü anlatın..."
+                ></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="st-care">Bakım / Kullanım Önerisi (İsteğe Bağlı)</label>
+                <input
+                  id="st-care"
+                  class="input"
+                  type="text"
+                  maxlength="300"
+                  placeholder="Örn: Elde ılık suyla yıkayın, bulaşık makinesine koymayın."
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="st-years">Zanaat Deneyimi (Yıl)</label>
+                <input id="st-years" class="input" type="number" min="0" max="100" value="10" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="st-image">Hikâye Görseli (Maks. 5 MB)</label>
+                <input id="st-image" class="input" type="file" accept="image/jpeg,image/png,image/webp" />
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end">
+                <label class="checkbox-row">
+                  <input id="st-published" type="checkbox" checked />
+                  <span>Vitrinde herkese açık yayınla</span>
+                </label>
+              </div>
+              <div style="grid-column: 1 / -1">
+                <button id="st-submit-btn" class="btn" type="submit">Hikâyeyi Kaydet</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="mp-stories-list" class="stack"></div>
+          <div id="mp-stories-pagination"></div>
         </section>
       </div>
     </main>

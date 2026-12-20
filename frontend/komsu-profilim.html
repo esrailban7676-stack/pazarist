@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bilinçli Komşu Profilim — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Bilinçli Komşu Profilim</h1>
+          <p class="section-subtitle">
+            Reklamsız, manipülasyonsuz; daha çok harcamayı değil, bilinçli kararları ve mahalle
+            dayanışmasını takdir eden profil özeti.
+          </p>
+        </div>
+      </div>
+
+      <section id="neighbor-manifesto-card" class="card card-lg stack" aria-live="polite">
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+      </section>
+
+      <section aria-labelledby="neighbor-stats-heading" class="stack">
+        <h2 id="neighbor-stats-heading" class="section-title" style="font-size: var(--text-xl)">
+          Bilinçli Davranış Özeti
+        </h2>
+        <div id="neighbor-stats-grid" class="grid-4"></div>
+      </section>
+
+      <section aria-labelledby="neighbor-badges-heading" class="stack">
+        <h2 id="neighbor-badges-heading" class="section-title" style="font-size: var(--text-xl)">
+          Komşu Rozetleri
+        </h2>
+        <div id="neighbor-badges-grid" class="grid-2"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/komsuProfilim.js"></script>
+  </body>
+</html>

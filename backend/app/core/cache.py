@@ -254,3 +254,25 @@ def invalidate_category_cache() -> None:
     """Kategori ekleme/güncelleme/pasife alma sonrası kategori ve arama önbelleğini temizler."""
     category_cache.delete_prefix("categories:")
     invalidate_search_cache()
+
+
+story_cache = TTLCache(default_ttl_seconds=120.0, maxsize=512)
+
+
+def store_stories_cache_key(*, slug: str, page: int = 1, limit: int = 20) -> str:
+    """Mağazanın zanaat hikâyeleri listesi için önbellek anahtarı üretir."""
+    return f"stories:store:{slug.strip().lower()}:p={page}:l={limit}"
+
+
+def featured_stories_cache_key(*, page: int = 1, limit: int = 20) -> str:
+    """Öne çıkan zanaat hikâyeleri listesi için önbellek anahtarı üretir."""
+    return f"stories:featured:p={page}:l={limit}"
+
+
+def invalidate_story_cache(slug: str | None = None) -> None:
+    """Zanaat hikâyesi yazma/güncelleme/silme sonrası hikâye önbelleğini temizler."""
+    if slug:
+        story_cache.delete_prefix(f"stories:store:{slug.strip().lower()}:")
+    else:
+        story_cache.delete_prefix("stories:store:")
+    story_cache.delete_prefix("stories:featured:")

@@ -29,6 +29,13 @@ import {
   getMyStoreAnalytics,
   updateMyStoreVisibility,
 } from "../api/stores.js";
+import {
+  createMyStory,
+  deleteMyStory,
+  listMyStories,
+  updateMyStory,
+  uploadStoryImage,
+} from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
@@ -45,10 +52,16 @@ const verificationAlert = document.getElementById("merchant-verification-alert")
 const tabProductsBtn = document.getElementById("mp-tab-products");
 const tabOrdersBtn = document.getElementById("mp-tab-orders");
 const tabQuestionsBtn = document.getElementById("mp-tab-questions");
+const tabStoriesBtn = document.getElementById("mp-tab-stories");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
 const sectionQuestions = document.getElementById("mp-section-questions");
+const sectionStories = document.getElementById("mp-section-stories");
+
+const createStoryForm = document.getElementById("create-story-form");
+const storiesListEl = document.getElementById("mp-stories-list");
+const storiesPaginationEl = document.getElementById("mp-stories-pagination");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -66,6 +79,7 @@ const questionsPaginationEl = document.getElementById("mp-questions-pagination")
 let productsPage = 1;
 let ordersPage = 1;
 let questionsPage = 1;
+let storiesPage = 1;
 let currentStore = null;
 
 async function loadAnalytics() {
@@ -406,17 +420,146 @@ async function loadQuestions() {
   }
 }
 
+async function loadStories() {
+  if (!storiesListEl) return;
+  renderSkeletonCards(storiesListEl, 2);
+  try {
+    const res = await listMyStories({ page: storiesPage, limit: 10 });
+    const items = res.items || [];
+    clearElement(storiesListEl);
+    if (items.length === 0) {
+      clearElement(storiesPaginationEl);
+      renderEmptyState(storiesListEl, {
+        title: "Henüz zanaat hikâyesi eklemediniz",
+        description: "Yukarıdaki formdan dükkânınızın veya arka raftaki bir ürünün hikâyesini paylaşın.",
+      });
+      return;
+    }
+
+    for (const story of items) {
+      const toggleBtn = createEl("button", {
+        className: "btn btn-outline btn-sm",
+        text: story.is_published ? "Taslağa Al" : "Yayınla",
+        attrs: { type: "button" },
+      });
+      toggleBtn.addEventListener("click", async () => {
+        try {
+          await updateMyStory(story.id, { is_published: !story.is_published });
+          showToast(
+            story.is_published ? "Hikâye taslağa alındı." : "Hikâye vitrinde yayınlandı.",
+            { type: "success" }
+          );
+          loadStories();
+        } catch (err) {
+          showToast(err.message || "Hikâye güncellenemedi.", { type: "danger" });
+        }
+      });
+
+      const delBtn = createEl("button", {
+        className: "btn btn-outline btn-sm",
+        text: "Sil",
+        attrs: { type: "button" },
+      });
+      delBtn.addEventListener("click", async () => {
+        try {
+          await deleteMyStory(story.id);
+          showToast("Zanaat hikâyesi silindi.", { type: "info" });
+          loadStories();
+        } catch (err) {
+          showToast(err.message || "Hikâye silinemedi.", { type: "danger" });
+        }
+      });
+
+      const children = [
+        createEl("div", {
+          className: "cluster",
+          attrs: { style: "justify-content:space-between; align-items:center" },
+          children: [
+            createEl("strong", { text: story.title }),
+            createEl("span", {
+              className: story.is_published ? "badge badge-success" : "badge",
+              text: story.is_published ? "Yayında" : "Taslak",
+            }),
+          ],
+        }),
+        createEl("p", { text: story.story_text, attrs: { style: "margin:0" } }),
+      ];
+
+      if (story.care_tip) {
+        children.push(
+          createEl("p", {
+            className: "meta-text",
+            text: `Bakım Önerisi: ${story.care_tip}`,
+            attrs: { style: "margin:0" },
+          })
+        );
+      }
+
+      children.push(
+        createEl("div", {
+          className: "cluster",
+          children: [toggleBtn, delBtn],
+        })
+      );
+
+      storiesListEl.appendChild(createEl("article", { className: "card stack", children }));
+    }
+
+    renderPagination(storiesPaginationEl, res.pagination, (nextPage) => {
+      storiesPage = nextPage;
+      loadStories();
+    });
+  } catch (err) {
+    clearElement(storiesListEl);
+    showToast(err.message || "Zanaat hikâyeleri yüklenemedi.", { type: "danger" });
+  }
+}
+
+createStoryForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("st-submit-btn");
+  btn.disabled = true;
+  try {
+    const yearsRaw = document.getElementById("st-years").value;
+    const story = await createMyStory({
+      title: document.getElementById("st-title").value.trim(),
+      story_text: document.getElementById("st-text").value.trim(),
+      care_tip: document.getElementById("st-care").value.trim() || null,
+      years_of_craft: yearsRaw !== "" ? Number(yearsRaw) : null,
+      is_published: Boolean(document.getElementById("st-published").checked),
+    });
+
+    const imageInput = document.getElementById("st-image");
+    const file = imageInput?.files?.[0];
+    if (file && story?.id) {
+      await uploadStoryImage(story.id, file);
+    }
+
+    createStoryForm.reset();
+    showToast("Zanaat hikâyeniz başarıyla kaydedildi.", { type: "success" });
+    storiesPage = 1;
+    loadStories();
+  } catch (err) {
+    showToast(err.message || "Hikâye kaydedilemedi.", { type: "danger" });
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 function setTab(tab) {
   tabProductsBtn?.setAttribute("aria-selected", String(tab === "products"));
   tabOrdersBtn?.setAttribute("aria-selected", String(tab === "orders"));
   tabQuestionsBtn?.setAttribute("aria-selected", String(tab === "questions"));
+  tabStoriesBtn?.setAttribute("aria-selected", String(tab === "stories"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
   sectionQuestions.hidden = tab !== "questions";
+  if (sectionStories) sectionStories.hidden = tab !== "stories";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
+  else if (tab === "stories") loadStories();
   else loadQuestions();
 }
 
@@ -492,6 +635,7 @@ createStoreForm?.addEventListener("submit", async (e) => {
 tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabOrdersBtn?.addEventListener("click", () => setTab("orders"));
 tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
+tabStoriesBtn?.addEventListener("click", () => setTab("stories"));
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

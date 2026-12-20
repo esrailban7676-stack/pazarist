@@ -26,6 +26,7 @@ from app.routers.products import (
     public_products_router,
     public_store_products_router,
 )
+from app.routers.profile import router as profile_router
 from app.routers.questions import (
     customer_questions_router,
     merchant_questions_router,
@@ -43,6 +44,11 @@ from app.routers.search import (
 )
 from app.routers.smart_filter import smart_filter_router, waitlist_router
 from app.routers.stores import router as stores_router
+from app.routers.stories import (
+    merchant_stories_router,
+    public_stories_router,
+    public_store_stories_router,
+)
 
 
 @asynccontextmanager
@@ -92,12 +98,16 @@ def create_app() -> FastAPI:
     app.include_router(admin_reviews_router)
     app.include_router(notifications_router)
     app.include_router(customer_questions_router)
+    app.include_router(profile_router)
     # `/api/v1/stores/me/...` rotaları dinamik `/{slug}` ve `/{store_id}` rotalarından önce kaydedilir
     app.include_router(merchant_products_router)
     app.include_router(merchant_questions_router)
+    app.include_router(merchant_stories_router)
     app.include_router(stores_router)
     app.include_router(store_reviews_router)
     app.include_router(public_store_products_router)
+    app.include_router(public_store_stories_router)
+    app.include_router(public_stories_router)
     app.include_router(public_products_router)
     app.include_router(product_questions_router)
 

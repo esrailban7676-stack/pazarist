@@ -209,12 +209,8 @@ def _strip_metadata_and_normalize(raw_bytes: bytes, *, expected_mime: str) -> Im
         ) from exc
 
 
-async def validate_and_save_product_image(
-    *,
-    upload_file: UploadFile,
-    product_id: int,
-) -> SavedImageVariants:
-    """Ürün görselini doğrular, EXIF verisini temizler ve UUIDv4 adıyla 3 WebP boyutu üretir."""
+async def _read_and_clean_uploaded_image(upload_file: UploadFile) -> Image.Image:
+    """Yüklenen görseli uzantı, boyut, magic bytes ve EXIF temizliği kurallarıyla doğrular."""
     settings = get_settings()
     max_mb = settings.max_upload_size_mb
     max_bytes = max_mb * 1024 * 1024
@@ -227,7 +223,7 @@ async def validate_and_save_product_image(
     if not raw_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Boş bir dosya yüklendi. Lütfen geçerli bir ürün görseli seçin.",
+            detail="Boş bir dosya yüklendi. Lütfen geçerli bir görsel seçin.",
         )
     if len(raw_bytes) > max_bytes:
         raise HTTPException(
@@ -248,7 +244,17 @@ async def validate_and_save_product_image(
             ),
         )
 
-    clean_image = _strip_metadata_and_normalize(raw_bytes, expected_mime=detected_mime)
+    return _strip_metadata_and_normalize(raw_bytes, expected_mime=detected_mime)
+
+
+async def validate_and_save_product_image(
+    *,
+    upload_file: UploadFile,
+    product_id: int,
+) -> SavedImageVariants:
+    """Ürün görselini doğrular, EXIF verisini temizler ve UUIDv4 adıyla 3 WebP boyutu üretir."""
+    settings = get_settings()
+    clean_image = await _read_and_clean_uploaded_image(upload_file)
 
     file_uuid = uuid.uuid4().hex
     target_dir = settings.upload_path / "products" / str(product_id)
@@ -290,6 +296,37 @@ async def validate_and_save_product_image(
         detail_url=urls["detail"],
         file_uuid=file_uuid,
     )
+
+
+async def validate_and_save_story_image(
+    *,
+    upload_file: UploadFile,
+    store_id: int,
+) -> str:
+    """Zanaat hikâyesi görselini doğrular, EXIF verisini temizler ve WebP olarak kaydeder."""
+    settings = get_settings()
+    clean_image = await _read_and_clean_uploaded_image(upload_file)
+
+    file_uuid = uuid.uuid4().hex
+    target_dir = settings.upload_path / "stories" / str(store_id)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"{file_uuid}_story.webp"
+    dest_path = target_dir / filename
+
+    try:
+        if clean_image.width > 960 or clean_image.height > 960:
+            clean_image.thumbnail((960, 960), Image.Resampling.LANCZOS)
+        clean_image.save(dest_path, format="WEBP", quality=82, method=4)
+    except Exception as exc:
+        dest_path.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Hikâye görseli kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.",
+        ) from exc
+    finally:
+        clean_image.close()
+
+    return f"/uploads/stories/{store_id}/{filename}"
 
 
 def delete_product_image_files(*urls: str) -> None:

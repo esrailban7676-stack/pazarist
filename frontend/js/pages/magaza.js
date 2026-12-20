@@ -10,6 +10,7 @@ import {
   listStoreReviews,
 } from "../api/engagement.js";
 import { getStoreBySlug } from "../api/stores.js";
+import { listPublicStoreStories } from "../api/stories.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
@@ -22,6 +23,7 @@ const storeHeaderCard = document.getElementById("store-header-card");
 const tabVitrin = document.getElementById("store-tab-vitrin");
 const tabArkaRaf = document.getElementById("store-tab-arka-raf");
 const tabReviews = document.getElementById("store-tab-reviews");
+const tabStories = document.getElementById("store-tab-stories");
 
 const productsSection = document.getElementById("store-products-section");
 const productsGrid = document.getElementById("store-products-grid");
@@ -32,11 +34,16 @@ const reviewsSummaryEl = document.getElementById("store-reviews-summary");
 const reviewsListEl = document.getElementById("store-reviews-list");
 const reviewsPagination = document.getElementById("store-reviews-pagination");
 
+const storiesSection = document.getElementById("store-stories-section");
+const storiesListEl = document.getElementById("store-stories-list");
+const storiesPagination = document.getElementById("store-stories-pagination");
+
 const slug = new URLSearchParams(window.location.search).get("slug") || "";
 let currentUser = null;
 let currentTab = "vitrin";
 let productPage = 1;
 let reviewPage = 1;
+let storyPage = 1;
 
 async function handleAddToCart(product) {
   if (!currentUser) {
@@ -343,19 +350,121 @@ async function loadReviews() {
   }
 }
 
+async function loadStories() {
+  if (!slug || !storiesListEl) return;
+  renderSkeletonCards(storiesListEl, 2);
+  try {
+    const res = await listPublicStoreStories(slug, { page: storyPage, limit: 10 });
+    const items = res.items || [];
+    clearElement(storiesListEl);
+    if (items.length === 0) {
+      clearElement(storiesPagination);
+      renderEmptyState(storiesListEl, {
+        title: "Henüz zanaat hikâyesi paylaşılmamış",
+        description: "Esnaf dükkânın veya arka raftaki ürünlerin hikâyesini eklediğinde burada yer alır.",
+      });
+      return;
+    }
+
+    for (const story of items) {
+      const cardChildren = [];
+      if (story.image_url) {
+        cardChildren.push(
+          createEl("img", {
+            attrs: {
+              src: story.image_url,
+              alt: `${story.title} zanaat görseli`,
+              loading: "lazy",
+              style: "width:100%; max-height:220px; object-fit:cover; border-radius:var(--radius-sm)",
+            },
+          })
+        );
+      }
+      const metaBadges = [];
+      if (story.years_of_craft !== null && story.years_of_craft !== undefined) {
+        metaBadges.push(
+          createEl("span", {
+            className: "badge badge-success",
+            text: `${story.years_of_craft} Yıllık Zanaat`,
+          })
+        );
+      }
+      if (story.product_name) {
+        metaBadges.push(
+          createEl("span", {
+            className: "badge",
+            text: `İlgili Ürün: ${story.product_name}`,
+          })
+        );
+      }
+      cardChildren.push(
+        createEl("h3", {
+          text: story.title,
+          attrs: { style: "margin:0; font-size:var(--text-lg)" },
+        })
+      );
+      if (metaBadges.length > 0) {
+        cardChildren.push(createEl("div", { className: "cluster", children: metaBadges }));
+      }
+      cardChildren.push(
+        createEl("p", {
+          text: story.story_text,
+          attrs: { style: "margin:0; line-height:1.6" },
+        })
+      );
+      if (story.care_tip) {
+        cardChildren.push(
+          createEl("div", {
+            className: "card",
+            attrs: { style: "background:var(--color-surface-alt, #f8fafc); padding:0.75rem" },
+            children: [
+              createEl("strong", { text: "Ustanın Bakım Önerisi: ", attrs: { style: "font-size:0.9rem" } }),
+              createEl("span", { text: story.care_tip, attrs: { style: "font-size:0.9rem" } }),
+            ],
+          })
+        );
+      }
+
+      storiesListEl.appendChild(
+        createEl("article", {
+          className: "card card-lg stack",
+          children: cardChildren,
+        })
+      );
+    }
+
+    renderPagination(storiesPagination, res.pagination, (nextPage) => {
+      storyPage = nextPage;
+      loadStories();
+    });
+  } catch (err) {
+    clearElement(storiesListEl);
+    showToast(err.message || "Zanaat hikâyeleri yüklenemedi.", { type: "danger" });
+  }
+}
+
 function setTab(nextTab) {
   currentTab = nextTab;
   tabVitrin?.setAttribute("aria-selected", String(nextTab === "vitrin"));
   tabArkaRaf?.setAttribute("aria-selected", String(nextTab === "arka_raf"));
   tabReviews?.setAttribute("aria-selected", String(nextTab === "reviews"));
+  tabStories?.setAttribute("aria-selected", String(nextTab === "stories"));
 
   if (nextTab === "reviews") {
     productsSection.hidden = true;
     reviewsSection.hidden = false;
+    if (storiesSection) storiesSection.hidden = true;
     loadReviews();
+  } else if (nextTab === "stories") {
+    productsSection.hidden = true;
+    reviewsSection.hidden = true;
+    if (storiesSection) storiesSection.hidden = false;
+    storyPage = 1;
+    loadStories();
   } else {
     productsSection.hidden = false;
     reviewsSection.hidden = true;
+    if (storiesSection) storiesSection.hidden = true;
     productPage = 1;
     loadProducts();
   }
@@ -364,6 +473,7 @@ function setTab(nextTab) {
 tabVitrin?.addEventListener("click", () => setTab("vitrin"));
 tabArkaRaf?.addEventListener("click", () => setTab("arka_raf"));
 tabReviews?.addEventListener("click", () => setTab("reviews"));
+tabStories?.addEventListener("click", () => setTab("stories"));
 
 initNavbar({ activePage: "store" }).then(async (user) => {
   currentUser = user;
