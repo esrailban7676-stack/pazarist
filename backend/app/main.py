@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
-from app.core.middleware import SecurityHeadersMiddleware
+from app.core.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
+from app.routers.admin_audit import router as admin_audit_router
 from app.routers.admin_categories import router as admin_categories_router
 from app.routers.admin_stores import router as admin_stores_router
 from app.routers.admin_users import router as admin_users_router
@@ -24,6 +25,7 @@ from app.routers.favorites import favorites_router, stock_alerts_router
 from app.routers.health import router as health_router
 from app.routers.notifications import router as notifications_router
 from app.routers.orders import router as orders_router
+from app.routers.privacy import router as privacy_router
 from app.routers.products import (
     merchant_products_router,
     public_products_router,
@@ -41,6 +43,7 @@ from app.routers.questions import (
     merchant_questions_router,
     product_questions_router,
 )
+from app.routers.reports import admin_reports_router, reports_router
 from app.routers.reviews import (
     admin_reviews_router,
     order_reviews_router,
@@ -87,14 +90,19 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
+    app.add_middleware(RateLimitMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
 
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(auth_router)
+    app.include_router(privacy_router)
+    app.include_router(reports_router)
     app.include_router(admin_users_router)
     app.include_router(admin_stores_router)
     app.include_router(admin_categories_router)
+    app.include_router(admin_reports_router)
+    app.include_router(admin_audit_router)
     app.include_router(categories_router)
     app.include_router(locations_router)
     app.include_router(discover_router)

@@ -16,6 +16,7 @@ from app.models.engagement import (
 from app.models.location import Location
 from app.models.neighbor import NeighborBadge
 from app.models.promotions import Bundle, BundleItem, Coupon, CouponUsage, PriceHistory
+from app.models.security import AuditLog, ContentReport
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
 from app.models.store import Store, StoreVerification
 from app.models.story import CraftStory
@@ -24,6 +25,8 @@ from app.models.user import RevokedToken, User
 __all__ = [
     "User",
     "RevokedToken",
+    "AuditLog",
+    "ContentReport",
     "Location",
     "Store",
     "StoreVerification",

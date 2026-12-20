@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hesap ve Gizlilik — Pazarist</title>
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Hesap ve Gizlilik (KVKK)</h1>
+          <p class="section-subtitle">
+            Kişisel verilerinizi JSON formatında indirebilir veya hesabınızı güvenli biçimde anonimleştirebilirsiniz.
+          </p>
+        </div>
+      </div>
+
+      <section class="card stack" aria-labelledby="privacy-profile-title">
+        <h2 id="privacy-profile-title" style="margin: 0; font-size: var(--font-size-lg)">
+          Hesap Bilgileriniz
+        </h2>
+        <div id="privacy-profile-summary" class="stack" aria-live="polite"></div>
+      </section>
+
+      <section class="card stack" aria-labelledby="privacy-export-title">
+        <h2 id="privacy-export-title" style="margin: 0; font-size: var(--font-size-lg)">
+          Kişisel Verilerimi Dışa Aktar
+        </h2>
+        <p class="meta-text" style="margin: 0">
+          Profil, sipariş geçmişi, Akıllı Ürün Süzgeci değerlendirmeleri, 72 saat bekleme listesi,
+          sorular, yorumlar ve bildirim kayıtlarınız parola hariç yapılandırılmış JSON olarak indirilir.
+        </p>
+        <div class="cluster">
+          <button id="export-data-btn" class="btn btn-secondary" type="button">
+            Verilerimi JSON Olarak İndir
+          </button>
+        </div>
+        <div id="export-preview-box" class="stack" hidden></div>
+      </section>
+
+      <section class="card stack" aria-labelledby="privacy-delete-title">
+        <h2 id="privacy-delete-title" style="margin: 0; font-size: var(--font-size-lg); color: var(--color-danger)">
+          Hesabı Kalıcı Olarak Sil (Anonimleştir)
+        </h2>
+        <p class="meta-text" style="margin: 0">
+          Bu işlem geri alınamaz. Adınız, e-posta adresiniz ve telefon numaranız kalıcı olarak anonimleştirilir,
+          tüm aktif oturumlarınız sonlandırılır ve geçmiş siparişlerin mali kayıt bütünlüğü korunur.
+        </p>
+        <form id="delete-account-form" class="stack" style="max-width: 420px">
+          <div class="form-group">
+            <label class="form-label" for="delete-current-password">Mevcut Parolanız</label>
+            <input
+              id="delete-current-password"
+              class="input"
+              type="password"
+              required
+              minlength="8"
+              maxlength="128"
+              autocomplete="current-password"
+              placeholder="Onaylamak için mevcut parolanızı girin"
+            />
+          </div>
+          <div class="cluster">
+            <button id="delete-account-btn" class="btn btn-danger" type="submit">
+              Hesabımı Güvenli Biçimde Sil
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/hesapGizlilik.js"></script>
+  </body>
+</html>

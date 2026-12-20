@@ -18,6 +18,7 @@ import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
 import { createProductCard } from "../components/productCard.js";
+import { openReportModal } from "../components/reportModal.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
 import { showToast } from "../components/toast.js";
 
@@ -353,16 +354,35 @@ async function loadReviews() {
     }
 
     for (const rev of items) {
+      const reportReviewBtn = createEl("button", {
+        className: "btn btn-outline btn-sm",
+        text: "Bildir",
+        attrs: { type: "button", "aria-label": "Yorumu bildir" },
+      });
+      reportReviewBtn.addEventListener("click", () => {
+        openReportModal({
+          targetType: "review",
+          targetId: rev.id,
+          targetLabel: `${rev.reviewer_name || "Müşteri"} yorumu`,
+        });
+      });
+
       reviewsListEl.appendChild(
         createEl("article", {
           className: "card stack",
           children: [
             createEl("div", {
-              className: "cluster",
+              className: "section-header",
               children: [
-                createEl("strong", { text: rev.reviewer_name || "Müşteri" }),
-                createEl("span", { className: "badge badge-warning", text: `★ ${rev.rating} / 5` }),
-                createEl("span", { className: "meta-text", text: formatDateTime(rev.created_at) }),
+                createEl("div", {
+                  className: "cluster",
+                  children: [
+                    createEl("strong", { text: rev.reviewer_name || "Müşteri" }),
+                    createEl("span", { className: "badge badge-warning", text: `★ ${rev.rating} / 5` }),
+                    createEl("span", { className: "meta-text", text: formatDateTime(rev.created_at) }),
+                  ],
+                }),
+                reportReviewBtn,
               ],
             }),
             createEl("p", { text: rev.comment, attrs: { style: "margin:0" } }),

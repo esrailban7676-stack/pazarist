@@ -21,6 +21,7 @@ from app.models.catalog import Product
 from app.models.commerce import Order, OrderItem
 from app.models.store import Store, StoreVerification
 from app.models.user import User
+from app.services.audit_service import record_audit_log
 from app.services.notification_service import notify_store_verification
 from app.services.qr_service import (
     build_qr_target_url,
@@ -587,6 +588,7 @@ def verify_store_by_admin(
     store_id: int,
     admin_user: User,
     payload: StoreVerificationActionRequest,
+    client_ip: str | None = None,
 ) -> StoreDetailResponse:
     """Admin mağazayı onaylar ('Doğrulanmış Esnaf') veya Türkçe açıklamayla reddeder."""
     store = db.scalars(
@@ -627,6 +629,23 @@ def verify_store_by_admin(
         store_slug=store.slug,
         approved=(payload.status == "onaylandi"),
         rejection_reason=payload.rejection_reason,
+    )
+    record_audit_log(
+        db,
+        actor_user_id=admin_user.id,
+        action=(
+            "admin.store_verified"
+            if payload.status == "onaylandi"
+            else "admin.store_rejected"
+        ),
+        target_type="store",
+        target_id=store.id,
+        ip_address=client_ip,
+        metadata={
+            "store_slug": store.slug,
+            "status": payload.status,
+            "rejection_reason": payload.rejection_reason,
+        },
     )
     db.commit()
     db.refresh(store)

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Request
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import require_roles
+from app.core.dependencies import require_roles, resolve_client_ip
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.common import ApiResponse, PaginatedResponse, PaginationParams
@@ -53,6 +53,7 @@ def admin_list_pending_stores_endpoint(
 )
 def admin_verify_store_endpoint(
     payload: StoreVerificationActionRequest,
+    request: Request,
     store_id: int = Path(..., ge=1, description="Doğrulanacak mağaza kimliği"),
     admin_user: User = Depends(require_roles("admin")),
     db: Session = Depends(get_db),
@@ -62,6 +63,7 @@ def admin_verify_store_endpoint(
         store_id=store_id,
         admin_user=admin_user,
         payload=payload,
+        client_ip=resolve_client_ip(request),
     )
     message = (
         "Mağaza başarıyla onaylandı; 'Doğrulanmış Esnaf' rozeti aktif edildi ve vitrin yayına alındı."

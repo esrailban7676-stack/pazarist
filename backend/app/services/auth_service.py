@@ -32,6 +32,7 @@ from app.schemas.auth import (
     UserRole,
 )
 from app.schemas.common import PaginationMeta, PaginationParams
+from app.services.audit_service import record_audit_log
 
 INVALID_CREDENTIALS_MSG = "E-posta adresi veya parola hatalı."
 
@@ -152,6 +153,16 @@ def authenticate_user(
         # Zamanlama saldırısıyla hesap varlığını sızdırmamak için sahte Argon2id doğrulaması
         verify_password(payload.password, get_dummy_password_hash())
         login_rate_limiter.record_failure(rate_key)
+        record_audit_log(
+            db,
+            actor_user_id=None,
+            action="auth.login_failed",
+            target_type="user",
+            target_id=None,
+            ip_address=client_ip,
+            metadata={"email": normalized_email, "reason": "invalid_credentials"},
+        )
+        db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=INVALID_CREDENTIALS_MSG,
@@ -159,6 +170,16 @@ def authenticate_user(
 
     if not verify_password(payload.password, user.password_hash):
         login_rate_limiter.record_failure(rate_key)
+        record_audit_log(
+            db,
+            actor_user_id=user.id,
+            action="auth.login_failed",
+            target_type="user",
+            target_id=user.id,
+            ip_address=client_ip,
+            metadata={"email": normalized_email, "reason": "invalid_credentials"},
+        )
+        db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=INVALID_CREDENTIALS_MSG,
@@ -266,6 +287,7 @@ def change_user_password(
     current_user_id: int,
     access_payload: TokenPayload,
     payload: ChangePasswordRequest,
+    client_ip: str | None = None,
 ) -> None:
     """Mevcut parolayı doğrular, yeni Argon2id parolayı kaydeder ve tüm oturumları geçersiz kılar."""
     user = db.scalars(
@@ -288,6 +310,14 @@ def change_user_password(
     user.password_hash = hash_password(payload.new_password)
     user.token_version += 1
     revoke_token(db, payload=access_payload, reason="password_change")
+    record_audit_log(
+        db,
+        actor_user_id=user.id,
+        action="auth.password_changed",
+        target_type="user",
+        target_id=user.id,
+        ip_address=client_ip,
+    )
     db.commit()
 
 
@@ -344,6 +374,7 @@ def update_user_active_status(
     target_user_id: int,
     admin_user_id: int,
     is_active: bool,
+    client_ip: str | None = None,
 ) -> UserPublicResponse:
     """Admin tarafından bir kullanıcının aktif/pasif durumunu günceller."""
     if target_user_id == admin_user_id and not is_active:
@@ -368,6 +399,15 @@ def update_user_active_status(
         # Pasife alınan hesabın mevcut tüm oturumlarını anında geçersiz kıl
         user.token_version += 1
 
+    record_audit_log(
+        db,
+        actor_user_id=admin_user_id,
+        action="admin.user_status_changed",
+        target_type="user",
+        target_id=user.id,
+        ip_address=client_ip,
+        metadata={"is_active": is_active},
+    )
     db.commit()
     db.refresh(user)
     return UserPublicResponse.model_validate(user)

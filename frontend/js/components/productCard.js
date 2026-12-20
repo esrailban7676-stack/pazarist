@@ -7,6 +7,7 @@ import { requestStockAlert } from "../api/engagement.js";
 import { createFavoriteButton } from "./favoriteButton.js";
 import { openPriceHistoryModal } from "./priceHistoryModal.js";
 import { showToast } from "./toast.js";
+import { openReportModal } from "./reportModal.js";
 
 /**
  * Ürün nesnesinden erişilebilir, responsive ürün kartı DOM öğesi üretir.
@@ -185,7 +186,6 @@ export function createProductCard(product, handlers = {}) {
     actions.appendChild(askBtn);
   }
 
-<<<<<<< HEAD
   if (!inStock && product.id) {
     const alertBtn = createEl("button", {
       className: "btn btn-secondary btn-sm",
@@ -238,6 +238,27 @@ export function createProductCard(product, handlers = {}) {
       }
     });
     actions.appendChild(historyBtn);
+  if (product.id) {
+    const reportBtn = createEl("button", {
+      className: "btn btn-outline btn-sm",
+      text: "Bildir",
+      attrs: {
+        type: "button",
+        "aria-label": `${product.name || "Ürünü"} bildir`,
+      },
+    });
+    reportBtn.addEventListener("click", () => {
+      if (typeof handlers.onReport === "function") {
+        handlers.onReport(product);
+      } else {
+        openReportModal({
+          targetType: "product",
+          targetId: product.id,
+          targetLabel: product.name || `Ürün #${product.id}`,
+        });
+      }
+    });
+    actions.appendChild(reportBtn);
   }
 
   bodyChildren.push(actions);

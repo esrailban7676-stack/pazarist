@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Doğrulama Ekranı — Pazarist</title>
+    <title>Admin Yönetim Paneli — Pazarist</title>
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
@@ -15,18 +15,104 @@
     <main id="main-content" class="container page-main stack">
       <div class="section-header">
         <div>
-          <h1 class="section-title">Admin Esnaf Doğrulama Kuyruğu</h1>
+          <h1 class="section-title">Admin Yönetim ve Moderasyon Paneli</h1>
           <p class="section-subtitle">
-            Bekleyen yerel esnaf başvurularını inceleyin, onaylayın veya gerekçeli reddedin.
+            Esnaf mağaza başvurularını doğrulayın, içerik şikâyetlerini inceleyin ve denetim kayıtlarını takip edin.
           </p>
         </div>
         <button id="admin-refresh-btn" class="btn btn-outline btn-sm" type="button">
-          Listeyi Yenile
+          Aktif Sekmeyi Yenile
         </button>
       </div>
 
-      <div id="admin-stores-list" class="stack" aria-live="polite"></div>
-      <div id="admin-stores-pagination"></div>
+      <div class="tabs" role="tablist" aria-label="Admin yönetim sekmeleri">
+        <button
+          id="admin-tab-stores"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="admin-panel-stores"
+        >
+          Mağaza Doğrulama
+        </button>
+        <button
+          id="admin-tab-reports"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="admin-panel-reports"
+        >
+          İçerik Moderasyonu
+        </button>
+        <button
+          id="admin-tab-audit"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="admin-panel-audit"
+        >
+          Denetim Kayıtları
+        </button>
+      </div>
+
+      <section id="admin-panel-stores" class="stack" role="tabpanel" aria-labelledby="admin-tab-stores">
+        <div id="admin-stores-list" class="stack" aria-live="polite"></div>
+        <div id="admin-stores-pagination"></div>
+      </section>
+
+      <section id="admin-panel-reports" class="stack" role="tabpanel" aria-labelledby="admin-tab-reports" hidden>
+        <div class="card cluster">
+          <div class="form-group" style="min-width: 180px">
+            <label class="form-label" for="report-status-filter">Durum</label>
+            <select id="report-status-filter" class="select">
+              <option value="">Tümü</option>
+              <option value="beklemede" selected>Beklemede</option>
+              <option value="onaylandi">Onaylandı (Pasife Alındı)</option>
+              <option value="reddedildi">Reddedildi</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width: 180px">
+            <label class="form-label" for="report-target-filter">İçerik Türü</label>
+            <select id="report-target-filter" class="select">
+              <option value="">Tümü</option>
+              <option value="product">Ürün</option>
+              <option value="review">Yorum</option>
+              <option value="store">Mağaza</option>
+            </select>
+          </div>
+        </div>
+        <div id="admin-reports-list" class="stack" aria-live="polite"></div>
+        <div id="admin-reports-pagination"></div>
+      </section>
+
+      <section id="admin-panel-audit" class="stack" role="tabpanel" aria-labelledby="admin-tab-audit" hidden>
+        <form id="audit-filter-form" class="card cluster">
+          <div class="form-group" style="min-width: 200px">
+            <label class="form-label" for="audit-action-filter">Olay Kodu</label>
+            <input
+              id="audit-action-filter"
+              class="input"
+              type="text"
+              placeholder="Örn: auth.login_failed"
+              maxlength="80"
+            />
+          </div>
+          <div class="form-group" style="min-width: 150px">
+            <label class="form-label" for="audit-date-from">Başlangıç</label>
+            <input id="audit-date-from" class="input" type="date" />
+          </div>
+          <div class="form-group" style="min-width: 150px">
+            <label class="form-label" for="audit-date-to">Bitiş</label>
+            <input id="audit-date-to" class="input" type="date" />
+          </div>
+          <button class="btn btn-sm" type="submit" style="align-self: flex-end">Filtrele</button>
+        </form>
+        <div id="admin-audit-list" class="stack" aria-live="polite"></div>
+        <div id="admin-audit-pagination"></div>
+      </section>
     </main>
 
     <footer id="site-footer"></footer>

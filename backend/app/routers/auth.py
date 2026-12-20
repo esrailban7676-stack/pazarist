@@ -6,7 +6,7 @@ from fastapi import APIRouter, Body, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.dependencies import get_current_token_payload, get_current_user
+from app.core.dependencies import get_current_token_payload, get_current_user, resolve_client_ip
 from app.core.security import REFRESH_COOKIE_NAME, TokenPayload
 from app.db.session import get_db
 from app.models.user import User
@@ -96,7 +96,7 @@ def login_endpoint(
     token_data = authenticate_user(
         db,
         payload,
-        client_ip=_resolve_client_ip(request),
+        client_ip=resolve_client_ip(request),
     )
     _set_refresh_cookie(response, token_data.refresh_token)
     return ApiResponse[TokenResponse](
@@ -184,6 +184,7 @@ def me_endpoint(
 )
 def change_password_endpoint(
     payload: ChangePasswordRequest,
+    request: Request,
     response: Response,
     current_user: User = Depends(get_current_user),
     token_payload: TokenPayload = Depends(get_current_token_payload),
@@ -194,6 +195,7 @@ def change_password_endpoint(
         current_user_id=current_user.id,
         access_payload=token_payload,
         payload=payload,
+        client_ip=resolve_client_ip(request),
     )
     _clear_refresh_cookie(response)
     return ApiResponse[None](

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Request, status
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import require_roles
+from app.core.dependencies import require_roles, resolve_client_ip
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.common import ApiResponse, PaginationParams
@@ -96,11 +96,17 @@ def list_store_reviews_endpoint(
     summary="Admin tarafından uygunsuz değerlendirmeyi moderasyonla kaldırır",
 )
 def admin_delete_review_endpoint(
+    request: Request,
     review_id: int = Path(..., ge=1, description="Kaldırılacak değerlendirme kimliği"),
-    _admin_user: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_roles("admin")),
     db: Session = Depends(get_db),
 ) -> ApiResponse[dict[str, int | float]]:
-    result = moderate_remove_review_by_admin(db, review_id=review_id)
+    result = moderate_remove_review_by_admin(
+        db,
+        review_id=review_id,
+        admin_user_id=admin_user.id,
+        client_ip=resolve_client_ip(request),
+    )
     return ApiResponse[dict[str, int | float]](
         success=True,
         message="Değerlendirme moderasyonla yayından kaldırıldı ve mağaza puanı güncellendi.",
