@@ -1,7 +1,7 @@
 /**
- * Pazarist PWA Service Worker — Çevrimdışı Statik Önbellek
+ * Pazarist PWA Service Worker — Ağ Öncelikli (Network-First) & Çevrimdışı Destek
  */
-const CACHE_NAME = "pazarist-pwa-v2";
+const CACHE_NAME = "pazarist-pwa-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -45,17 +45,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Ağ öncelikli: güncel dosyaları hemen göster, çevrimdışında önbellekten sun
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-    )
+    fetch(request)
+      .then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
