@@ -3,7 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#9e3d1e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Pazarist" />
     <title>Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
@@ -14,27 +21,65 @@
 
     <main id="main-content" class="container page-main stack">
       <section class="hero-banner" aria-labelledby="hero-heading">
-        <span class="badge badge-vitrin">Mahalle Esnafı Dijitalde</span>
-        <h1 id="hero-heading" class="hero-title">
-          Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci
-        </h1>
-        <p class="hero-lead">
-          Fiziksel vitrine sığmayan tüm arka raf ürünlerini mahallenizdeki doğrulanmış esnaflarda
-          keşfedin; 72 saat bekleme listesi ve akıllı skorlama ile dürtüsel harcamayı önleyin.
-        </p>
+        <div class="hero-grid">
+          <div>
+            <span class="hero-eyebrow">Mahalle Esnafı Dijitalde · Reklamsız &amp; Şeffaf</span>
+            <h1 id="hero-heading" class="hero-title">
+              Mahallenin Emeği
+              <span class="hero-title-accent">Dijital Vitrinde</span>,
+              Harcaman Kontrolünde
+            </h1>
+            <p class="hero-lead">
+              Fiziksel vitrine sığmayan tüm arka raf ürünlerini ve ustanın hikâyesini mahallenizdeki
+              doğrulanmış esnaflarda keşfedin; 72 saat bekleme listesiyle dürtüsel alımı önleyin.
+            </p>
 
-        <form id="home-quick-search" class="cluster" role="search">
-          <label class="sr-only" for="home-search-input">Ürün veya esnaf ara</label>
-          <input
-            id="home-search-input"
-            class="input"
-            type="search"
-            placeholder="Ne arıyorsunuz? (örn. el yapımı seramik, zeytinyağı, deri çanta)"
-            style="flex: 1 1 260px"
-          />
-          <button class="btn" type="submit">Keşfet</button>
-          <a class="btn btn-secondary" href="./suzgec.html">Akıllı Ürün Süzgeci</a>
-        </form>
+            <form id="home-quick-search" class="cluster" role="search">
+              <label class="sr-only" for="home-search-input">Ürün veya esnaf ara</label>
+              <input
+                id="home-search-input"
+                class="input"
+                type="search"
+                placeholder="Ne arıyorsunuz? (örn. bakır cezve, zeytinyağı, deri çanta)"
+                style="flex: 1 1 240px"
+              />
+              <button class="btn" type="submit">Keşfet</button>
+              <a class="btn btn-secondary" href="./suzgec.html">Akıllı Süzgeç</a>
+              <button
+                id="pwa-install-btn"
+                class="btn btn-outline"
+                type="button"
+                aria-label="Pazarist uygulamasını telefona kur"
+              >
+                Telefona Kur (App)
+              </button>
+            </form>
+          </div>
+
+          <aside class="hero-showcase" aria-label="Pazarist Öne Çıkan Özellikler">
+            <div class="hero-showcase-item">
+              <div>
+                <strong>Ustanın Hikâyesi &amp; Arka Raf</strong>
+                <span>Dükkânın içindeki emeği, bakım önerisini ve zanaat öyküsünü okuyun.</span>
+              </div>
+              <span class="badge badge-vitrin">Zanaat</span>
+            </div>
+            <div class="hero-showcase-item">
+              <div>
+                <strong>72 Saat Bekleme Kalkanı</strong>
+                <span>Emin olmadığınız ürünleri 72 saat soğumaya alın, bütçenizi koruyun.</span>
+              </div>
+              <span class="badge badge-warning">72 Saat</span>
+            </div>
+            <div class="hero-showcase-item">
+              <div>
+                <strong>Bilinçli Komşu Profili &amp; Gel-Al</strong>
+                <span>Daha çok harcadığınızda değil, mahalle esnafını desteklediğinizde rozet kazanın.</span>
+              </div>
+              <span class="badge badge-success">Komşu</span>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section aria-labelledby="featured-stores-heading">

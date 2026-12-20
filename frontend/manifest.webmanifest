@@ -1,0 +1,27 @@
+{
+  "name": "Pazarist — Yerel Esnaf & Bilinçli Tüketim",
+  "short_name": "Pazarist",
+  "description": "Mahalle esnafı dijital vitrini, arka raf ürünleri, 72 saat bekleme listesi ve Bilinçli Komşu Profili.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#9e3d1e",
+  "background_color": "#faf7f2",
+  "lang": "tr",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

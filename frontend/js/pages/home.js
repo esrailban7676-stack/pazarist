@@ -10,6 +10,7 @@ import { createProductCard } from "../components/productCard.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
 import { createStoreCard } from "../components/storeCard.js";
 import { showToast } from "../components/toast.js";
+import { initPwaInstall } from "../utils/pwa.js";
 
 const storesGrid = document.getElementById("home-stores-grid");
 const productsGrid = document.getElementById("home-products-grid");
@@ -103,4 +104,5 @@ searchForm?.addEventListener("submit", (e) => {
 initNavbar({ activePage: "home" }).then((user) => {
   currentUser = user;
   loadHomeData();
+  initPwaInstall("pwa-install-btn");
 });
