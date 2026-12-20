@@ -1,7 +1,7 @@
 /**
  * Pazarist PWA Service Worker — Ağ Öncelikli (Network-First) & Çevrimdışı Destek
  */
-const CACHE_NAME = "pazarist-pwa-v4";
+const CACHE_NAME = "pazarist-pwa-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
