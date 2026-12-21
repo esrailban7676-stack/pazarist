@@ -17,7 +17,7 @@ from app.core.cache import (
 )
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
-from app.models.catalog import Product
+from app.models.catalog import Category, Product
 from app.models.commerce import Order, OrderItem
 from app.models.store import Store, StoreVerification
 from app.models.user import User
@@ -30,6 +30,7 @@ from app.services.qr_service import (
     render_qr_png,
     render_qr_svg,
 )
+from app.services.scorecard_service import compute_store_scorecards_batch
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.store import (
     PendingStoreItemResponse,
@@ -38,8 +39,10 @@ from app.schemas.store import (
     StoreAnalyticsResponse,
     StoreCreateRequest,
     StoreDetailResponse,
+    StorePrimaryCategoryItem,
     StoreProductCounts,
     StorePublicResponse,
+    StoreScorecardResponse,
     StoreUpdateRequest,
     StoreVerificationActionRequest,
     StoreVerificationHistoryItem,
@@ -57,6 +60,8 @@ def _store_load_options():
         Store.owner_id,
         Store.name,
         Store.slug,
+        Store.primary_category_id,
+        Store.sale_highlights,
         Store.tagline,
         Store.description,
         Store.phone,
@@ -152,17 +157,38 @@ def _to_product_counts(raw: dict[str, int] | None) -> StoreProductCounts:
     )
 
 
+def _validate_active_primary_category(db: Session, category_id: int) -> StorePrimaryCategoryItem:
+    """Seçilen ana konu kategorisinin gerçekten var ve aktif olduğunu doğrular."""
+    cat = db.scalars(
+        select(Category)
+        .options(load_only(Category.id, Category.name, Category.slug, Category.is_active))
+        .where(Category.id == category_id)
+    ).first()
+    if cat is None or not cat.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Seçilen dükkân kategorisi bulunamadı veya pasif durumdadır. Lütfen aktif bir kategori seçin.",
+        )
+    return StorePrimaryCategoryItem(id=cat.id, name=cat.name, slug=cat.slug)
+
+
 def _to_public_response(
     store: Store,
     *,
     product_counts: StoreProductCounts | None = None,
+    scorecard: StoreScorecardResponse | None = None,
 ) -> StorePublicResponse:
     badge = build_verification_badge(store.verification_status)
+    highlights = list(store.sale_highlights) if isinstance(store.sale_highlights, list) else []
+    primary_cat = scorecard.primary_category if scorecard is not None else None
     return StorePublicResponse(
         id=store.id,
         name=store.name,
         slug=store.slug,
         storefront_path=f"/magaza/{store.slug}",
+        primary_category_id=store.primary_category_id,
+        primary_category=primary_cat,
+        sale_highlights=highlights,
         tagline=store.tagline,
         description=store.description,
         phone=store.phone,
@@ -192,6 +218,7 @@ def _to_public_response(
         average_rating=Decimal(store.average_rating),
         review_count=int(store.review_count),
         product_counts=product_counts or StoreProductCounts(),
+        scorecard=scorecard,
         created_at=store.created_at,
         updated_at=store.updated_at,
     )
@@ -207,7 +234,10 @@ def _to_detail_response(
     counts = raw_counts
     if counts is None:
         counts = _fetch_product_counts_by_store(db, [store.id]).get(store.id)
-    public = _to_public_response(store, product_counts=_to_product_counts(counts))
+    scorecard = compute_store_scorecards_batch(db, stores=[store]).get(store.id)
+    public = _to_public_response(
+        store, product_counts=_to_product_counts(counts), scorecard=scorecard
+    )
     history = _fetch_verification_history(db, store.id) if include_history else []
     return StoreDetailResponse(
         **public.model_dump(),
@@ -282,6 +312,8 @@ def create_store_for_merchant(
             ),
         )
 
+    _validate_active_primary_category(db, payload.primary_category_id)
+
     store: Store | None = None
     for _attempt in range(3):
         slug = generate_unique_store_slug(db, payload.name)
@@ -289,6 +321,8 @@ def create_store_for_merchant(
             owner_id=current_user.id,
             name=payload.name,
             slug=slug,
+            primary_category_id=payload.primary_category_id,
+            sale_highlights=payload.sale_highlights,
             tagline=payload.tagline,
             description=payload.description,
             phone=payload.phone,
@@ -377,6 +411,18 @@ def _apply_store_updates(
                     detail=f"'{field_name}' alanı boş bırakılamaz.",
                 )
             setattr(store, field_name, value)
+
+    if "primary_category_id" in fields_set:
+        if payload.primary_category_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="'primary_category_id' alanı boş bırakılamaz.",
+            )
+        _validate_active_primary_category(db, payload.primary_category_id)
+        store.primary_category_id = payload.primary_category_id
+
+    if "sale_highlights" in fields_set:
+        store.sale_highlights = payload.sale_highlights
 
     next_pickup = store.offers_pickup
     next_local_delivery = store.offers_local_delivery
@@ -705,7 +751,10 @@ def get_public_store_by_slug(
         record_qr_scan(db, store_id=store.id, source=qr_source)
 
     raw_counts = _fetch_product_counts_by_store(db, [store.id]).get(store.id)
-    response = _to_public_response(store, product_counts=_to_product_counts(raw_counts))
+    scorecard = compute_store_scorecards_batch(db, stores=[store]).get(store.id)
+    response = _to_public_response(
+        store, product_counts=_to_product_counts(raw_counts), scorecard=scorecard
+    )
     storefront_cache.set(cache_key, response.model_dump(mode="json"))
     return response
 

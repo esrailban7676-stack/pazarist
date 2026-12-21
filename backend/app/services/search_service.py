@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy import Select, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.core.cache import (
     discover_stores_cache_key,
@@ -40,8 +40,9 @@ from app.schemas.search import (
     StoreDiscoverResponse,
 )
 from app.schemas.store import build_delivery_options, build_verification_badge
-from app.services.product_service import _product_query_options, _to_product_response
-from app.services.store_service import _fetch_product_counts_by_store
+from app.services.product_service import _product_query_options, _serialize_products_batch
+from app.services.scorecard_service import compute_store_scorecards_batch
+from app.services.store_service import _fetch_product_counts_by_store, _store_load_options
 from app.utils.sanitize import sanitize_plain_text
 
 # Sıralama beyaz listesi (whitelist): ham kullanıcı girdisi asla ORDER BY içine yazılmaz.
@@ -282,6 +283,8 @@ def _build_discover_store_filters(query: StoreDiscoverQuery) -> list[Any]:
         filters.append(Store.offers_pickup.is_(True))
     elif query.delivery_type == "yerel_teslimat":
         filters.append(Store.offers_local_delivery.is_(True))
+    if query.category_id is not None:
+        filters.append(Store.primary_category_id == query.category_id)
     if query.q:
         pattern = _escape_like_pattern(query.q)
         filters.append(
@@ -296,27 +299,42 @@ def _build_discover_store_filters(query: StoreDiscoverQuery) -> list[Any]:
 def build_discover_stores_statement(query: StoreDiscoverQuery) -> Select[Any]:
     """Esnaf keşfi için `SELECT *` kullanmadan yalnızca gerekli sütunları çeken SQLAlchemy sorgusu."""
     filters = _build_discover_store_filters(query)
-    return (
-        select(
-            Store.id,
-            Store.name,
-            Store.slug,
-            Store.tagline,
-            Store.city,
-            Store.district,
-            Store.neighborhood,
-            Store.offers_pickup,
-            Store.offers_local_delivery,
-            Store.verification_status,
-            Store.logo_url,
-            Store.average_rating,
-            Store.review_count,
+    if query.sort == "newest":
+        order_cols = (Store.created_at.desc(), Store.id.desc())
+    elif query.sort == "popular":
+        order_cols = (Store.view_count.desc(), Store.review_count.desc(), Store.id.desc())
+    else:
+        order_cols = (Store.average_rating.desc(), Store.review_count.desc(), Store.id.desc())
+
+    stmt = (
+        select(Store)
+        .options(
+            load_only(
+                Store.id,
+                Store.name,
+                Store.slug,
+                Store.primary_category_id,
+                Store.sale_highlights,
+                Store.tagline,
+                Store.city,
+                Store.district,
+                Store.neighborhood,
+                Store.offers_pickup,
+                Store.offers_local_delivery,
+                Store.verification_status,
+                Store.logo_url,
+                Store.average_rating,
+                Store.review_count,
+                Store.view_count,
+                Store.created_at,
+            )
         )
         .where(*filters)
-        .order_by(Store.average_rating.desc(), Store.review_count.desc(), Store.id.desc())
-        .offset(query.offset)
-        .limit(query.limit)
+        .order_by(*order_cols)
     )
+    if query.sort != "preferred":
+        stmt = stmt.offset(query.offset).limit(query.limit)
+    return stmt
 
 
 def _build_discover_applied_filters_and_chips(
@@ -328,6 +346,8 @@ def _build_discover_applied_filters_and_chips(
         "neighborhood": query.neighborhood,
         "verified_only": query.verified_only,
         "delivery_type": query.delivery_type,
+        "category_id": query.category_id,
+        "sort": query.sort,
         "q": query.q,
     }
     chips: list[ActiveFilterChip] = []
@@ -394,6 +414,8 @@ def discover_stores(db: Session, *, query: StoreDiscoverQuery) -> StoreDiscoverR
         verified_only=query.verified_only,
         delivery_type=query.delivery_type,
         q=query.q,
+        category_id=query.category_id,
+        sort=query.sort,
         page=query.page,
         limit=query.limit,
     )
@@ -406,46 +428,63 @@ def discover_stores(db: Session, *, query: StoreDiscoverQuery) -> StoreDiscoverR
         db.scalar(select(func.count(Store.id)).where(*filters)) or 0
     )
     stmt = build_discover_stores_statement(query)
-    rows = db.execute(stmt).all()
+    stores = list(db.scalars(stmt).all())
 
-    store_ids = [int(row.id) for row in rows]
+    scorecard_map = compute_store_scorecards_batch(db, stores=stores)
+    if query.sort == "preferred":
+        stores.sort(
+            key=lambda s: (
+                scorecard_map[s.id].preference_score if s.id in scorecard_map else 0,
+                float(s.average_rating or 0),
+                s.id,
+            ),
+            reverse=True,
+        )
+        stores = stores[query.offset : query.offset + query.limit]
+
+    store_ids = [int(s.id) for s in stores]
     counts_map = _fetch_product_counts_by_store(db, store_ids)
 
     items: list[StoreDiscoverItem] = []
-    for row in rows:
-        raw_counts = counts_map.get(int(row.id)) or {}
+    for store in stores:
+        raw_counts = counts_map.get(int(store.id)) or {}
         showcase_count = int(raw_counts.get("vitrin", 0))
         back_shelf_count = int(raw_counts.get("arka_raf", 0))
-        badge = build_verification_badge(str(row.verification_status))
+        badge = build_verification_badge(str(store.verification_status))
+        sc = scorecard_map.get(int(store.id))
+        highlights = list(store.sale_highlights) if isinstance(store.sale_highlights, list) else []
         items.append(
             StoreDiscoverItem(
-                id=int(row.id),
-                name=str(row.name),
-                slug=str(row.slug),
-                storefront_path=f"/magaza/{row.slug}",
-                tagline=row.tagline,
-                city=str(row.city),
-                district=str(row.district),
-                neighborhood=str(row.neighborhood),
+                id=int(store.id),
+                name=str(store.name),
+                slug=str(store.slug),
+                storefront_path=f"/magaza/{store.slug}",
+                tagline=store.tagline,
+                city=str(store.city),
+                district=str(store.district),
+                neighborhood=str(store.neighborhood),
                 location=StoreDiscoverLocation(
-                    city=str(row.city),
-                    district=str(row.district),
-                    neighborhood=str(row.neighborhood),
-                    short_label=f"{row.neighborhood}, {row.district} / {row.city}",
-                    full_label=f"{row.neighborhood} Mah., {row.district}, {row.city}",
+                    city=str(store.city),
+                    district=str(store.district),
+                    neighborhood=str(store.neighborhood),
+                    short_label=f"{store.neighborhood}, {store.district} / {store.city}",
+                    full_label=f"{store.neighborhood} Mah., {store.district}, {store.city}",
                 ),
                 verification_badge=badge,
                 is_verified=badge.is_verified,
-                logo_url=row.logo_url,
+                logo_url=store.logo_url,
                 delivery_options=build_delivery_options(
-                    offers_pickup=bool(row.offers_pickup),
-                    offers_local_delivery=bool(row.offers_local_delivery),
+                    offers_pickup=bool(store.offers_pickup),
+                    offers_local_delivery=bool(store.offers_local_delivery),
                 ),
                 active_product_count=showcase_count + back_shelf_count,
                 showcase_product_count=showcase_count,
                 back_shelf_product_count=back_shelf_count,
-                average_rating=Decimal(row.average_rating),
-                review_count=int(row.review_count),
+                average_rating=Decimal(store.average_rating),
+                review_count=int(store.review_count),
+                primary_category=sc.primary_category if sc else None,
+                sale_highlights=highlights,
+                scorecard=sc,
             )
         )
 
@@ -789,7 +828,7 @@ def search_products(db: Session, *, query: ProductSearchQuery) -> ProductSearchR
         category_ids=category_ids,
     )
     products = db.scalars(stmt).all()
-    items = [_to_product_response(product) for product in products]
+    items = _serialize_products_batch(db, list(products))
 
     pagination = PaginationMeta.from_query(
         page=query.page,

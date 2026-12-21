@@ -78,12 +78,21 @@ def test_e2e_merchant_full_lifecycle(client: TestClient, db_session: Session) ->
     assert reg_merchant.status_code == 201, reg_merchant.text
     merchant_headers = _login(client, "esnaf_e2e@pazarist.com", "EsnafE2E!123")
 
-    # 3. Esnaf mağaza oluşturur
+    # 3. Esnaf mağaza oluşturur (önce aktif kategori oluştur)
+    pre_cat_res = client.post(
+        "/api/v1/admin/categories",
+        headers=admin_headers,
+        json={"name": "Seramik & Çömlek", "description": "El yapımı seramik ürünleri"},
+    )
+    assert pre_cat_res.status_code == 201, pre_cat_res.text
+    pre_cat_id = pre_cat_res.json()["data"]["id"]
+
     store_res = client.post(
         "/api/v1/stores",
         headers=merchant_headers,
         json={
             "name": "Moda Çömlek Evi",
+            "primary_category_id": pre_cat_id,
             "description": "Geleneksel el yapımı seramik ve çini atölyesi.",
             "city": "İstanbul",
             "district": "Kadıköy",
@@ -241,11 +250,18 @@ def test_e2e_conscious_consumer_full_lifecycle(client: TestClient, db_session: S
         },
     )
     merchant_headers = _login(client, "esnaf_e2e_2@pazarist.com", "EsnafE2E!123")
+    pre_cat_2 = client.post(
+        "/api/v1/admin/categories",
+        headers=admin_headers,
+        json={"name": "Doğal Dokuma", "description": "El dokuması tekstil"},
+    )
+    assert pre_cat_2.status_code == 201, pre_cat_2.text
     store_res = client.post(
         "/api/v1/stores",
         headers=merchant_headers,
         json={
             "name": "Moda Doğal Dokuma",
+            "primary_category_id": pre_cat_2.json()["data"]["id"],
             "description": "El dokuması doğal keten ve pamuklu peştamal atölyesi.",
             "city": "İstanbul",
             "district": "Kadıköy",

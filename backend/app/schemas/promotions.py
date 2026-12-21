@@ -9,6 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.catalog import PriceFreshnessStatus, ProductPriceTrend
 from app.schemas.common import PaginatedResponse, StrictSchema
 from app.utils.sanitize import sanitize_plain_text
 
@@ -77,6 +78,10 @@ class ProductPriceHistoryResponse(BaseModel):
     discount_percent: int = Field(default=0, ge=0, le=100)
     fake_discount_detected: bool = False
     transparency_note: str
+    days: int = 30
+    price_updated_at: datetime | None = None
+    price_freshness: PriceFreshnessStatus = "guncel"
+    price_trend: ProductPriceTrend = Field(default_factory=ProductPriceTrend)
     history: list[PriceHistoryPointResponse] = Field(default_factory=list)
 
 

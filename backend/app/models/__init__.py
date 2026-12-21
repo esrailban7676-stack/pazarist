@@ -2,7 +2,7 @@
 
 from app.models.budget import UserBudget
 from app.models.analytics import ProductViewEvent
-from app.models.catalog import Category, Product, ProductImage
+from app.models.catalog import Category, Product, ProductImage, ProductPriceHistory
 from app.models.commerce import Cart, CartItem, Order, OrderItem
 from app.models.demand import DemandRequest, MerchantOffer
 from app.models.engagement import (
@@ -42,6 +42,7 @@ __all__ = [
     "Category",
     "Product",
     "ProductImage",
+    "ProductPriceHistory",
     "SmartFilterScore",
     "WaitlistItem",
     "UserBudget",

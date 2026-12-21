@@ -49,6 +49,9 @@ class Product(TimestampMixin, Base):
     slug: Mapped[str] = mapped_column(String(180), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    price_updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
     stock_quantity: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     low_stock_threshold: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
     # Görünürlük: vitrin | arka_raf | taslak | pasif
@@ -84,3 +87,24 @@ class ProductImage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     product: Mapped["Product"] = relationship("Product", back_populates="images")
+
+
+class ProductPriceHistory(Base):
+    """Ürün fiyat değişim geçmişi (fiyat gerçekten değiştiğinde kaydedilir)."""
+
+    __tablename__ = "product_price_history"
+    __table_args__ = (
+        Index("ix_pph_product_changed_at", "product_id", "changed_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), nullable=False
+    )
+    old_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    new_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+    product: Mapped["Product"] = relationship("Product")

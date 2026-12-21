@@ -6,6 +6,7 @@ from decimal import Decimal
 import time
 
 from fastapi.testclient import TestClient
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -55,9 +56,24 @@ def _auth_headers(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest.fixture(autouse=True)
+def _seed_default_store_category(db_session: Session) -> None:
+    if db_session.scalar(select(Category.id).where(Category.id == 1)) is None:
+        db_session.add(
+            Category(
+                id=1,
+                name="Kırtasiye ve Kitap",
+                slug="kirtasiye-ve-kitap-test",
+                is_active=True,
+            )
+        )
+        db_session.commit()
+
+
 def _sample_store_payload(**overrides) -> dict:
     payload = {
         "name": "Örnek Kırtasiye",
+        "primary_category_id": 1,
         "tagline": "Mahallenizin 30 yıllık kitap ve kırtasiye durağı",
         "description": "Okul defterleri, kalem çeşitleri ve arka raftaki özel seri ürünler.",
         "phone": "0216 333 44 55",

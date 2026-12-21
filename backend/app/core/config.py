@@ -54,6 +54,13 @@ class Settings(BaseSettings):
     upload_dir: str = Field(default="uploads", min_length=1)
     max_upload_size_mb: int = Field(default=5, ge=1, le=10)
 
+    # Fiyat Güncelliği Eşikleri (Gün)
+    price_fresh_max_days: int = Field(default=14, ge=1, le=365)
+    price_check_max_days: int = Field(default=45, ge=2, le=365)
+
+    # Demo Veri Parolası (.env'den okunur; üretimde kullanılmaz)
+    demo_password: str | None = Field(default=None)
+
     @field_validator("jwt_secret_key")
     @classmethod
     def validate_jwt_secret(cls, value: str) -> str:

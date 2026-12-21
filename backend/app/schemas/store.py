@@ -17,6 +17,8 @@ VerificationStatus = Literal["beklemede", "onaylandi", "reddedildi"]
 VerificationDecision = Literal["onaylandi", "reddedildi"]
 
 _PHONE_PATTERN = re.compile(r"^[0-9+\-\s()]{7,20}$")
+_CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
+_HTML_ANGLE_RE = re.compile(r"[<>]")
 
 VERIFICATION_BADGE_MAP: dict[str, tuple[str, str]] = {
     "onaylandi": ("Doğrulanmış Esnaf", "verified_local_merchant"),
@@ -77,10 +79,43 @@ def _dedupe_delivery_options(value: Any) -> Any:
     return value
 
 
+def _clean_sale_highlights(value: Any) -> Any:
+    """Satış etiketlerini temizler: 2-30 karakter, maks. 8 adet, HTML/kontrol yasak, tekilleştirilmiş."""
+    if value is None:
+        return None
+    if not isinstance(value, list):
+        raise ValueError("Satış etiketleri liste biçiminde olmalıdır.")
+
+    cleaned_list: list[str] = []
+    seen_lower: set[str] = set()
+    for raw_tag in value:
+        if not isinstance(raw_tag, str):
+            raise ValueError("Her satış etiketi metin olmalıdır.")
+        stripped = raw_tag.strip()
+        if _CONTROL_CHARS_RE.search(stripped) or _HTML_ANGLE_RE.search(stripped):
+            raise ValueError("Satış etiketleri HTML veya kontrol karakteri içeremez.")
+        cleaned = _clean_optional_text(stripped, field_label="Satış etiketi", max_len=30)
+        if not cleaned or len(cleaned) < 2:
+            raise ValueError("Her satış etiketi en az 2 karakter olmalıdır.")
+        key = cleaned.casefold()
+        if key not in seen_lower:
+            seen_lower.add(key)
+            cleaned_list.append(cleaned)
+
+    if len(cleaned_list) > 8:
+        raise ValueError("En fazla 8 satış etiketi ekleyebilirsiniz.")
+    return cleaned_list
+
+
 class StoreCreateRequest(StrictSchema):
     """Esnafın yeni dijital mağaza açma isteği (`extra='forbid'`)."""
 
     name: str = Field(..., min_length=2, max_length=120, description="Mağaza adı")
+    primary_category_id: int = Field(..., ge=1, description="Dükkânın ana konu kategorisi kimliği")
+    sale_highlights: list[str] | None = Field(
+        default=None,
+        description="Dükkânda öne çıkan ürün/hizmet etiketleri (en fazla 8 adet)",
+    )
     tagline: str | None = Field(default=None, max_length=180, description="Kısa vitrin sloganı")
     description: str | None = Field(default=None, max_length=2000, description="Mağaza tanıtım açıklaması")
     phone: str | None = Field(default=None, max_length=20, description="Mağaza iletişim telefonu")
@@ -105,6 +140,11 @@ class StoreCreateRequest(StrictSchema):
     @classmethod
     def sanitize_name(cls, value: Any) -> Any:
         return _clean_required_text(value, field_label="Mağaza adı", min_len=2, max_len=120)
+
+    @field_validator("sale_highlights", mode="before")
+    @classmethod
+    def validate_sale_highlights(cls, value: Any) -> Any:
+        return _clean_sale_highlights(value)
 
     @field_validator("tagline", mode="before")
     @classmethod
@@ -201,6 +241,8 @@ class StoreUpdateRequest(StrictSchema):
     """Esnafın kendi mağazasını kısmi güncelleme isteği (`extra='forbid'`)."""
 
     name: str | None = Field(default=None, min_length=2, max_length=120)
+    primary_category_id: int | None = Field(default=None, ge=1)
+    sale_highlights: list[str] | None = Field(default=None)
     tagline: str | None = Field(default=None, max_length=180)
     description: str | None = Field(default=None, max_length=2000)
     phone: str | None = Field(default=None, max_length=20)
@@ -228,6 +270,11 @@ class StoreUpdateRequest(StrictSchema):
         if value is None:
             return None
         return _clean_required_text(value, field_label="Mağaza adı", min_len=2, max_len=120)
+
+    @field_validator("sale_highlights", mode="before")
+    @classmethod
+    def validate_sale_highlights(cls, value: Any) -> Any:
+        return _clean_sale_highlights(value)
 
     @field_validator("tagline", mode="before")
     @classmethod
@@ -420,6 +467,33 @@ class StoreVerificationHistoryItem(BaseModel):
     created_at: datetime
 
 
+class StorePrimaryCategoryItem(BaseModel):
+    """Dükkânın ana konu kategorisi özeti."""
+
+    id: int
+    name: str
+    slug: str
+
+
+class StoreScorecardResponse(BaseModel):
+    """Müşteriye gösterilen şeffaf Dükkân Karnesi (tercih edilme + üyelik süresi)."""
+
+    member_since: datetime
+    member_for_label: str
+    completed_order_count: int = Field(ge=0)
+    average_rating: float = Field(ge=0.0, le=5.0)
+    review_count: int = Field(ge=0)
+    view_count: int = Field(ge=0)
+    repeat_customer_ratio: float = Field(ge=0.0, le=1.0)
+    preference_score: int = Field(ge=0, le=100)
+    preference_label: str
+    in_stock_product_count: int = Field(ge=0)
+    total_product_count: int = Field(ge=0)
+    fresh_price_ratio: float = Field(ge=0.0, le=1.0)
+    primary_category: StorePrimaryCategoryItem | None = None
+    sale_highlights: list[str] = Field(default_factory=list)
+
+
 class StorePublicResponse(BaseModel):
     """Herkese açık dijital vitrin başlığı (`store-header`) ve liste kartı yanıt şeması."""
 
@@ -427,6 +501,9 @@ class StorePublicResponse(BaseModel):
     name: str
     slug: str
     storefront_path: str
+    primary_category_id: int | None = None
+    primary_category: StorePrimaryCategoryItem | None = None
+    sale_highlights: list[str] = Field(default_factory=list)
     tagline: str | None = None
     description: str | None = None
     phone: str | None = None
@@ -452,6 +529,7 @@ class StorePublicResponse(BaseModel):
     average_rating: Decimal
     review_count: int
     product_counts: StoreProductCounts
+    scorecard: StoreScorecardResponse | None = None
 
     created_at: datetime
     updated_at: datetime

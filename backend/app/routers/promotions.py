@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_roles
@@ -64,12 +64,13 @@ cart_coupon_router = APIRouter(
 )
 def get_product_price_history_endpoint(
     product_id: int = Path(..., ge=1, description="Ürün kimliği"),
+    days: int = Query(default=30, ge=1, le=90, description="Fiyat geçmişi gün penceresi (maks. 90)"),
     db: Session = Depends(get_db),
 ) -> ApiResponse[ProductPriceHistoryResponse]:
-    data = get_product_price_history(db, product_id=product_id)
+    data = get_product_price_history(db, product_id=product_id, days=days)
     return ApiResponse[ProductPriceHistoryResponse](
         success=True,
-        message="Son 30 gün şeffaf fiyat geçmişi getirildi.",
+        message=f"Son {days} gün şeffaf fiyat geçmişi getirildi.",
         data=data,
     )
 

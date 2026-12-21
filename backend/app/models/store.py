@@ -3,7 +3,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, Numeric, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, JSON, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin, utc_now
@@ -32,6 +32,14 @@ class Store(TimestampMixin, Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
+    # Konu ve satış etiketleri
+    primary_category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    sale_highlights: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+
     # Konum (MariaDB 10.4 utf8mb4 bileşik indeks sınırı için 60'ar karakter)
     city: Mapped[str] = mapped_column(String(60), nullable=False)
     district: Mapped[str] = mapped_column(String(60), nullable=False)
@@ -54,6 +62,7 @@ class Store(TimestampMixin, Base):
     view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     owner: Mapped["User"] = relationship("User", back_populates="stores")
+    primary_category: Mapped["Category | None"] = relationship("Category")
     products: Mapped[list["Product"]] = relationship("Product", back_populates="store")
     verifications: Mapped[list["StoreVerification"]] = relationship(
         "StoreVerification",

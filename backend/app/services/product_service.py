@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 
 from fastapi import HTTPException, UploadFile, status
@@ -9,7 +10,9 @@ from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session, joinedload, load_only, selectinload
 
 from app.core.cache import invalidate_analytics_cache, invalidate_store_cache
+from app.core.config import get_settings
 from app.core.dependencies import verify_ownership
+from app.db.base import utc_now
 from app.models.analytics import ProductViewEvent
 from app.models.catalog import Category, Product, ProductImage
 from app.models.store import Store
@@ -18,6 +21,7 @@ from app.schemas.catalog import (
     ProductCategorySummary,
     ProductCreateRequest,
     ProductImageResponse,
+    ProductPriceTrend,
     ProductResponse,
     ProductStockUpdateRequest,
     ProductStoreSummary,
@@ -38,6 +42,12 @@ from app.services.notification_service import (
     notify_product_price_drop,
     notify_product_restocked,
 )
+from app.services.pricing_stock_service import (
+    compute_price_freshness,
+    compute_stock_status,
+    fetch_price_trends_map,
+    record_product_price_history,
+)
 from app.services.promotion_service import fetch_discount_summary_map, record_price_change
 from app.utils.sanitize import sanitize_plain_text
 from app.utils.slug import generate_unique_product_slug
@@ -56,6 +66,7 @@ def _product_query_options():
             Product.slug,
             Product.description,
             Product.price,
+            Product.price_updated_at,
             Product.stock_quantity,
             Product.low_stock_threshold,
             Product.visibility_status,
@@ -115,6 +126,7 @@ def _to_product_response(
     product: Product,
     *,
     discount_summary: dict[str, object] | None = None,
+    price_trend: ProductPriceTrend | None = None,
 ) -> ProductResponse:
     stock_info = build_stock_info(
         stock_quantity=product.stock_quantity,
@@ -166,10 +178,16 @@ def _to_product_response(
         slug=product.slug,
         description=product.description,
         price=Decimal(product.price),
+        price_updated_at=product.price_updated_at,
+        price_freshness=compute_price_freshness(product.price_updated_at),
+        price_trend=price_trend or ProductPriceTrend(),
         stock_quantity=stock_info.stock_quantity,
         low_stock_threshold=stock_info.low_stock_threshold,
         is_out_of_stock=stock_info.is_out_of_stock,
         is_low_stock=stock_info.is_low_stock,
+        stock_status=compute_stock_status(
+            stock_info.stock_quantity, stock_info.low_stock_threshold
+        ),
         stock_status_code=stock_info.status_code,
         stock_status_label=stock_info.status_label,
         stock_info=stock_info,
@@ -194,6 +212,22 @@ def _to_product_response(
         created_at=product.created_at,
         updated_at=product.updated_at,
     )
+
+
+def _serialize_products_batch(db: Session, products: list[Product]) -> list[ProductResponse]:
+    """Ürün listesini fiyat özeti ve eğilimiyle toplu olarak dönüştürür (N+1 yok)."""
+    if not products:
+        return []
+    summary_map = fetch_discount_summary_map(db, products=products)
+    trend_map = fetch_price_trends_map(db, products=products, days=30)
+    return [
+        _to_product_response(
+            product,
+            discount_summary=summary_map.get(product.id),
+            price_trend=trend_map.get(product.id),
+        )
+        for product in products
+    ]
 
 
 def _get_merchant_store_or_404(db: Session, *, current_user: User) -> Store:
@@ -293,6 +327,7 @@ def create_product_for_merchant(
         slug=slug,
         description=payload.description,
         price=payload.price,
+        price_updated_at=utc_now(),
         stock_quantity=payload.stock_quantity,
         low_stock_threshold=payload.low_stock_threshold,
         visibility_status=payload.visibility_status,
@@ -354,11 +389,7 @@ def list_merchant_products(
         .limit(pagination.limit)
     ).all()
 
-    summary_map = fetch_discount_summary_map(db, products=list(products))
-    items = [
-        _to_product_response(product, discount_summary=summary_map.get(product.id))
-        for product in products
-    ]
+    items = _serialize_products_batch(db, list(products))
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
@@ -400,11 +431,7 @@ def list_merchant_low_stock_products(
         .limit(pagination.limit)
     ).all()
 
-    summary_map = fetch_discount_summary_map(db, products=list(products))
-    items = [
-        _to_product_response(product, discount_summary=summary_map.get(product.id))
-        for product in products
-    ]
+    items = _serialize_products_batch(db, list(products))
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
@@ -423,8 +450,57 @@ def get_merchant_product_detail(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
-    summary_map = fetch_discount_summary_map(db, products=[product])
-    return _to_product_response(product, discount_summary=summary_map.get(product.id))
+    return _serialize_products_batch(db, [product])[0]
+
+
+def list_merchant_stale_price_products(
+    db: Session,
+    *,
+    current_user: User,
+    pagination: PaginationParams,
+) -> tuple[list[ProductResponse], PaginationMeta]:
+    """Fiyatı 'kontrol_edilmeli' veya 'eski' olan ürünleri sayfalı listeler."""
+    store = _get_merchant_store_or_404(db, current_user=current_user)
+    settings = get_settings()
+    stale_cutoff = utc_now() - timedelta(days=settings.price_fresh_max_days)
+
+    filters = [
+        Product.store_id == store.id,
+        Product.is_deleted.is_(False),
+        Product.price_updated_at < stale_cutoff,
+    ]
+    total_items = int(db.scalar(select(func.count(Product.id)).where(*filters)) or 0)
+    products = db.scalars(
+        select(Product)
+        .options(*_product_query_options())
+        .where(*filters)
+        .order_by(Product.price_updated_at.asc(), Product.id.asc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+    ).all()
+    items = _serialize_products_batch(db, list(products))
+    meta = PaginationMeta.from_query(
+        page=pagination.page, limit=pagination.limit, total_items=total_items
+    )
+    return items, meta
+
+
+def confirm_merchant_product_price(
+    db: Session,
+    *,
+    current_user: User,
+    product_id: int,
+) -> ProductResponse:
+    """Fiyatı değiştirmeden 'Fiyat hâlâ doğru' onayıyla `price_updated_at` değerini yeniler."""
+    product = _get_owned_product_or_error(
+        db, product_id=product_id, current_user=current_user
+    )
+    product.price_updated_at = utc_now()
+    db.commit()
+    invalidate_store_cache(product.store.slug)
+    loaded = _load_product_by_id(db, product_id=product.id)
+    assert loaded is not None
+    return _serialize_products_batch(db, [loaded])[0]
 
 
 def update_merchant_product(
@@ -479,6 +555,13 @@ def update_merchant_product(
         new_price = Decimal(payload.price).quantize(Decimal("0.01"))
         if new_price != old_price:
             product.price = new_price
+            product.price_updated_at = utc_now()
+            record_product_price_history(
+                db,
+                product_id=product.id,
+                old_price=old_price,
+                new_price=new_price,
+            )
             record_price_change(
                 db,
                 product_id=product.id,
@@ -883,8 +966,7 @@ def get_public_product_by_id(db: Session, *, product_id: int) -> ProductResponse
     db.commit()
     invalidate_analytics_cache(product.store_id)
     db.expire(product, ["view_count"])
-    summary_map = fetch_discount_summary_map(db, products=[product])
-    response = _to_product_response(product, discount_summary=summary_map.get(product.id))
+    response = _serialize_products_batch(db, [product])[0]
     response.view_count = next_view_count
     return response
 
@@ -942,11 +1024,7 @@ def list_public_store_products(
         .limit(pagination.limit)
     ).all()
 
-    summary_map = fetch_discount_summary_map(db, products=list(products))
-    items = [
-        _to_product_response(product, discount_summary=summary_map.get(product.id))
-        for product in products
-    ]
+    items = _serialize_products_batch(db, list(products))
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,

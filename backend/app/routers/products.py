@@ -21,12 +21,14 @@ from app.schemas.catalog import (
 )
 from app.schemas.common import ApiResponse, PaginationParams
 from app.services.product_service import (
+    confirm_merchant_product_price,
     create_product_for_merchant,
     delete_product_image_for_merchant,
     get_merchant_product_detail,
     get_public_product_by_id,
     list_merchant_low_stock_products,
     list_merchant_products,
+    list_merchant_stale_price_products,
     list_public_store_products,
     set_product_cover_image_for_merchant,
     soft_delete_merchant_product,
@@ -116,6 +118,52 @@ def list_my_products_endpoint(
 
 
 @merchant_products_router.get(
+    "/stale-prices",
+    response_model=ProductListResponse,
+    summary="Fiyatı 'kontrol_edilmeli' veya 'eski' durumundaki ürünleri sayfalı listeler",
+)
+def list_my_stale_price_products_endpoint(
+    pagination: PaginationParams = Depends(),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ProductListResponse:
+    items, meta = list_merchant_stale_price_products(
+        db, current_user=current_user, pagination=pagination
+    )
+    message = (
+        "Fiyat güncellemesi veya doğrulaması gereken ürünler listelendi."
+        if items
+        else "Tüm ürünlerinizin fiyatları güncel durumda."
+    )
+    return ProductListResponse(
+        success=True,
+        message=message,
+        items=items,
+        pagination=meta,
+    )
+
+
+@merchant_products_router.post(
+    "/{product_id}/confirm-price",
+    response_model=ApiResponse[ProductResponse],
+    summary="Fiyatı değiştirmeden 'Fiyat hâlâ doğru' onayıyla güncellik tarihini yeniler",
+)
+def confirm_my_product_price_endpoint(
+    product_id: int,
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ProductResponse]:
+    product = confirm_merchant_product_price(
+        db, current_user=current_user, product_id=product_id
+    )
+    return ApiResponse[ProductResponse](
+        success=True,
+        message="Ürün fiyatının güncelliği onaylandı.",
+        data=product,
+    )
+
+
+@merchant_products_router.get(
     "/low-stock",
     response_model=ProductListResponse,
     summary="Kritik stok seviyesine düşen veya tükenen (stok=0) ürünleri listeler",
@@ -145,6 +193,52 @@ def list_my_low_stock_products_endpoint(
         message=message,
         items=items,
         pagination=meta,
+    )
+
+
+@merchant_products_router.get(
+    "/stale-prices",
+    response_model=ProductListResponse,
+    summary="Fiyatı 'kontrol_edilmeli' veya 'eski' durumundaki ürünleri sayfalı listeler",
+)
+def list_my_stale_price_products_endpoint(
+    pagination: PaginationParams = Depends(),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ProductListResponse:
+    items, meta = list_merchant_stale_price_products(
+        db, current_user=current_user, pagination=pagination
+    )
+    message = (
+        "Fiyat güncellemesi veya doğrulaması gereken ürünler listelendi."
+        if items
+        else "Tüm ürünlerinizin fiyatları güncel durumda."
+    )
+    return ProductListResponse(
+        success=True,
+        message=message,
+        items=items,
+        pagination=meta,
+    )
+
+
+@merchant_products_router.post(
+    "/{product_id}/confirm-price",
+    response_model=ApiResponse[ProductResponse],
+    summary="Fiyatı değiştirmeden 'Fiyat hâlâ doğru' onayıyla güncellik tarihini yeniler",
+)
+def confirm_my_product_price_endpoint(
+    product_id: int,
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ProductResponse]:
+    product = confirm_merchant_product_price(
+        db, current_user=current_user, product_id=product_id
+    )
+    return ApiResponse[ProductResponse](
+        success=True,
+        message="Ürün fiyatının güncelliği onaylandı.",
+        data=product,
     )
 
 
@@ -410,4 +504,50 @@ def list_public_store_products_endpoint(
         message=message,
         items=items,
         pagination=meta,
+    )
+
+
+@merchant_products_router.get(
+    "/stale-prices",
+    response_model=ProductListResponse,
+    summary="Fiyatı 'kontrol_edilmeli' veya 'eski' durumundaki ürünleri sayfalı listeler",
+)
+def list_my_stale_price_products_endpoint(
+    pagination: PaginationParams = Depends(),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ProductListResponse:
+    items, meta = list_merchant_stale_price_products(
+        db, current_user=current_user, pagination=pagination
+    )
+    message = (
+        "Fiyat güncellemesi veya doğrulaması gereken ürünler listelendi."
+        if items
+        else "Tüm ürünlerinizin fiyatları güncel durumda."
+    )
+    return ProductListResponse(
+        success=True,
+        message=message,
+        items=items,
+        pagination=meta,
+    )
+
+
+@merchant_products_router.post(
+    "/{product_id}/confirm-price",
+    response_model=ApiResponse[ProductResponse],
+    summary="Fiyatı değiştirmeden 'Fiyat hâlâ doğru' onayıyla güncellik tarihini yeniler",
+)
+def confirm_my_product_price_endpoint(
+    product_id: int,
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ApiResponse[ProductResponse]:
+    product = confirm_merchant_product_price(
+        db, current_user=current_user, product_id=product_id
+    )
+    return ApiResponse[ProductResponse](
+        success=True,
+        message="Ürün fiyatının güncelliği onaylandı.",
+        data=product,
     )

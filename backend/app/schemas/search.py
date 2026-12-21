@@ -9,11 +9,17 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.catalog import ProductResponse
 from app.schemas.common import PaginatedResponse, StrictSchema
-from app.schemas.store import DeliveryOption, StoreVerificationBadge
+from app.schemas.store import (
+    DeliveryOption,
+    StorePrimaryCategoryItem,
+    StoreScorecardResponse,
+    StoreVerificationBadge,
+)
 from app.utils.sanitize import sanitize_plain_text
 
 ProductSearchVisibility = Literal["vitrin", "arka_raf", "all"]
 ProductSortOption = Literal["newest", "price_asc", "price_desc", "rating_desc"]
+StoreDiscoverSort = Literal["rating", "popular", "newest", "preferred"]
 
 SORT_LABEL_MAP: dict[ProductSortOption, str] = {
     "newest": "En Yeniler",
@@ -143,6 +149,11 @@ class StoreDiscoverQuery(StrictSchema):
         max_length=100,
         description="Mağaza adı veya sloganında arama terimi (maks. 100 karakter)",
     )
+    category_id: int | None = Field(default=None, ge=1, description="Ana konu kategorisi filtresi")
+    sort: StoreDiscoverSort = Field(
+        default="rating",
+        description="Sıralama ölçütü: 'rating' | 'popular' | 'newest' | 'preferred'",
+    )
     page: int = Field(default=1, ge=1, description="Sayfa numarası (1'den başlar)")
     limit: int = Field(default=20, ge=1, le=50, description="Sayfa başına kayıt sayısı (maks. 50)")
 
@@ -170,6 +181,15 @@ class StoreDiscoverQuery(StrictSchema):
     @classmethod
     def normalize_delivery_type(cls, value: Any) -> Any:
         return _normalize_optional_literal(value)
+
+    @field_validator("sort", mode="before")
+    @classmethod
+    def normalize_sort(cls, value: Any) -> Any:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return "rating"
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
     @property
     def offset(self) -> int:
@@ -207,6 +227,9 @@ class StoreDiscoverItem(BaseModel):
     back_shelf_product_count: int = Field(default=0, ge=0)
     average_rating: Decimal
     review_count: int = Field(default=0, ge=0)
+    primary_category: StorePrimaryCategoryItem | None = None
+    sale_highlights: list[str] = Field(default_factory=list)
+    scorecard: StoreScorecardResponse | None = None
 
 
 class StoreDiscoverResponse(PaginatedResponse[StoreDiscoverItem]):
@@ -319,6 +342,15 @@ class ProductSearchQuery(StrictSchema):
     @classmethod
     def normalize_delivery_type(cls, value: Any) -> Any:
         return _normalize_optional_literal(value)
+
+    @field_validator("sort", mode="before")
+    @classmethod
+    def normalize_sort(cls, value: Any) -> Any:
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return "rating"
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
     @model_validator(mode="after")
     def validate_price_range(self) -> "ProductSearchQuery":

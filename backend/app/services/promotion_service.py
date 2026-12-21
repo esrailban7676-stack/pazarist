@@ -11,11 +11,15 @@ from sqlalchemy.orm import Session, load_only, selectinload
 
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
-from app.models.catalog import Product, ProductImage
+from app.models.catalog import Product, ProductImage, ProductPriceHistory
 from app.models.commerce import Cart, CartItem
 from app.models.promotions import Bundle, BundleItem, Coupon, CouponUsage, PriceHistory
 from app.models.store import Store
 from app.models.user import User
+from app.services.pricing_stock_service import (
+    compute_price_freshness,
+    compute_price_trend_from_history,
+)
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.promotions import (
     BundleCreateRequest,
@@ -222,8 +226,9 @@ def get_product_price_history(
     db: Session,
     *,
     product_id: int,
+    days: int = 30,
 ) -> ProductPriceHistoryResponse:
-    """Herkese açık ürünün son 30 günlük şeffaf fiyat geçmişini döndürür."""
+    """Herkese açık ürünün son N günlük şeffaf fiyat geçmişini döndürür."""
     row = db.execute(
         select(Product, Store)
         .join(Store, Store.id == Product.store_id)
@@ -232,6 +237,8 @@ def get_product_price_history(
                 Product.id,
                 Product.name,
                 Product.price,
+                Product.price_updated_at,
+                Product.created_at,
                 Product.visibility_status,
                 Product.is_deleted,
             ),
@@ -257,7 +264,7 @@ def get_product_price_history(
             detail="Bu ürün şu anda herkese açık vitrinde yer almıyor.",
         )
 
-    cutoff = utc_now() - timedelta(days=30)
+    cutoff = utc_now() - timedelta(days=days)
     history_rows = db.scalars(
         select(PriceHistory)
         .options(
@@ -273,9 +280,33 @@ def get_product_price_history(
         .order_by(PriceHistory.changed_at.asc(), PriceHistory.id.asc())
     ).all()
 
+    pph_rows = list(
+        db.scalars(
+            select(ProductPriceHistory)
+            .options(
+                load_only(
+                    ProductPriceHistory.id,
+                    ProductPriceHistory.product_id,
+                    ProductPriceHistory.old_price,
+                    ProductPriceHistory.new_price,
+                    ProductPriceHistory.changed_at,
+                )
+            )
+            .where(ProductPriceHistory.product_id == product.id, ProductPriceHistory.changed_at >= cutoff)
+            .order_by(ProductPriceHistory.changed_at.asc(), ProductPriceHistory.id.asc())
+        ).all()
+    )
+
     summary = _evaluate_price_history(
         current_price=Decimal(product.price),
         rows=list(history_rows),
+    )
+    freshness = compute_price_freshness(product.price_updated_at)
+    trend = compute_price_trend_from_history(
+        pph_rows,
+        current_price=Decimal(product.price),
+        product_created_at=product.created_at,
+        days=days,
     )
 
     return ProductPriceHistoryResponse(
@@ -291,6 +322,10 @@ def get_product_price_history(
         discount_percent=int(summary["discount_percent"]),  # type: ignore[arg-type]
         fake_discount_detected=bool(summary["fake_discount_detected"]),
         transparency_note=str(summary["transparency_note"]),
+        days=days,
+        price_updated_at=product.price_updated_at,
+        price_freshness=freshness,
+        price_trend=trend,
         history=[PriceHistoryPointResponse.model_validate(item) for item in history_rows],
     )
 

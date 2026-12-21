@@ -184,6 +184,8 @@ def discover_stores_cache_key(
     verified_only: bool = True,
     delivery_type: str | None = None,
     q: str | None = None,
+    category_id: int | None = None,
+    sort: str = "rating",
     page: int = 1,
     limit: int = 20,
 ) -> str:
@@ -195,6 +197,8 @@ def discover_stores_cache_key(
         f":v={int(verified_only)}"
         f":dt={(delivery_type or '').strip().lower()}"
         f":q={(q or '').strip().lower()}"
+        f":cat={category_id}"
+        f":sort={sort.strip().lower()}"
         f":p={page}:l={limit}"
     )
 

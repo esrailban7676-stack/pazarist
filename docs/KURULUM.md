@@ -1,77 +1,56 @@
-# Pazarist — Kurulum, Çalıştırma ve Test Rehberi
+# Pazarist — Kurulum ve Demo Verisi Kılavuzu (`docs/KURULUM.md`)
 
-Bu rehber, **Pazarist** çekirdek platformunun (`v1.0` — Faz 1–10) sıfırdan yerel geliştirme ortamında çalıştırılması, veritabanı göçlerinin (`Alembic`) uygulanması, örnek verilerin (`seed`) yüklenmesi ve testlerin koşulması için adım adım yönergeleri içerir.
+## 1. Ortam Değişkenleri (`.env`)
 
----
-
-## 1. Ön Koşullar
-
-- **Python:** `3.11+` (önerilen: `3.12.7`)
-- **Veritabanı:** `MySQL 8.0` veya `MariaDB 10.4.32`
-- **Git:** Sürüm kontrolü için
+1. Kök dizindeki `.env.example` şablonunu `.env` olarak kopyalayın.
+2. `JWT_SECRET_KEY` (en az 32 karakter), veritabanı bağlantısı (`DATABASE_URL` veya `DB_*`) ve `DEMO_PASSWORD` değerlerini tanımlayın.
+3. `.env` dosyası `.gitignore` koruması altındadır ve **asla** GitHub'a gönderilmez.
 
 ---
 
-## 2. Ortam Değişkenleri (`.env`)
-
-1. Proje kök dizinindeki `.env.example` dosyasını `.env` olarak kopyalayın:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. `.env` dosyasını açıp `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` ve en az 32 karakterli `JWT_SECRET_KEY` değerlerini kendi ortamınıza göre doldurun.
-3. `.gitignore` dosyası `.env` ve `.env.*` dosyalarını otomatik olarak dışlar; gizli anahtarları asla GitHub'a göndermeyin.
-
----
-
-## 3. Backend Kurulumu (`FastAPI 0.115.6`)
+## 2. Veritabanı Göçleri ve Sunucu Başlatma
 
 ```powershell
 cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-### Veritabanı Göçleri ve Örnek Veri (`Seed`)
+Ön yüz için ayrı bir terminalde:
 
 ```powershell
-# Alembic ile tabloları ve indeksleri oluştur
-.\.venv\Scripts\python.exe -m alembic upgrade head
-
-# (Opsiyonel) Örnek şehir/ilçe/mahalle, kategori, mağaza ve ürün verisi yükle
-.\.venv\Scripts\python.exe -m app.db.seed
+python -m http.server 5500 -d frontend --bind 127.0.0.1
 ```
-
-### API Sunucusunu Başlatma
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-- **Sağlık Kontrolü:** `http://127.0.0.1:8000/api/v1/health`
-- **OpenAPI / Swagger UI:** `http://127.0.0.1:8000/docs`
-- **ReDoc:** `http://127.0.0.1:8000/redoc`
 
 ---
 
-## 4. Front-End Çalıştırma (`HTML5 / CSS3 / JS ES2023+`)
+## 3. Demo Verisi Tohumlama (`demo_seed`)
 
-Front-end statik ES modüllerinden oluşur. Doğrudan `frontend/` dizininden basit bir HTTP sunucusuyla servis edebilirsiniz:
-
-```powershell
-cd frontend
-python -m http.server 5500
-```
-
-Tarayıcıda `http://127.0.0.1:5500/index.html` adresini açın. (`frontend/js/config.js` varsayılan olarak `http://127.0.0.1:8000/api/v1` adresine bağlanır.)
-
----
-
-## 5. Test Paketini Çalıştırma (`pytest 8.3.4` + `httpx 0.28.1`)
-
-Testler izole geçici SQLite veritabanı üzerinde çalışır ve gerçek `.env` veya canlı veritabanını etkilemez:
+Sunum ve test amacıyla 8 doğrulanmış mağaza, 64 ürün (güncel/eski fiyat ve stok çeşitliliğiyle), fiyat geçmişi, örnek siparişler ve yorumları tek seferde yüklemek için:
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m app.db.demo_seed
 ```
+
+> **Not:** `demo_seed` yalnızca `APP_ENV != "production"` ortamında çalışır ve tekrar çalıştırmaya güvenlidir (idempotent).
+
+---
+
+## Demo Hesapları
+
+Tüm demo hesaplarının parolası `.env` dosyasındaki `DEMO_PASSWORD` değişkeninden okunur (varsayılan şablon değeri `.env.example` içindedir):
+
+| Rol | E-posta | Açıklama |
+| :--- | :--- | :--- |
+| **Admin** | `admin@pazarist.demo` | Mağaza onay ve moderasyon yöneticisi |
+| **Müşteri 1** | `musteri1@pazarist.demo` | Örnek sipariş ve yorum sahibi komşu |
+| **Müşteri 2** | `musteri2@pazarist.demo` | Örnek mahalle müşterisi |
+| **Esnaf (Kırtasiye)** | `esnaf.kirtasiye@pazarist.demo` | Kadıköy Kalem & Defter Evi |
+| **Esnaf (Züccaciye)** | `esnaf.zuccaciye@pazarist.demo` | Ahmet Usta Bakır & Züccaciye |
+| **Esnaf (Tuhafiye)** | `esnaf.tuhafiye@pazarist.demo` | Nevin Hanım Tuhafiye & Tekstil |
+| **Esnaf (Hırdavat)** | `esnaf.hirdavat@pazarist.demo` | Hasan Usta Hırdavat & Tamir |
+| **Esnaf (Aktar)** | `esnaf.aktar@pazarist.demo` | Ege Aktar & Doğal Mahalle |
+| **Esnaf (Butik)** | `esnaf.butik@pazarist.demo` | Alsancak Deri & Butik Atölye |
+| **Esnaf (Elektronik)** | `esnaf.elektronik@pazarist.demo` | Beşiktaş Kablo & Aksesuar |
+| **Esnaf (Oyuncak)** | `esnaf.oyuncak@pazarist.demo` | Bostanlı Ahşap Oyuncak & Hobi |

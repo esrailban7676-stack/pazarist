@@ -15,6 +15,9 @@ VisibilityStatus = Literal["vitrin", "arka_raf", "taslak", "pasif"]
 PublicVisibilityFilter = Literal["vitrin", "arka_raf"]
 CategoryViewMode = Literal["tree", "flat"]
 StockStatusCode = Literal["in_stock", "low_stock", "out_of_stock"]
+StockStatusTR = Literal["stokta", "az_kaldi", "tukendi"]
+PriceFreshnessStatus = Literal["guncel", "kontrol_edilmeli", "eski"]
+PriceTrendDirection = Literal["down", "up", "flat"]
 
 VISIBILITY_BADGE_MAP: dict[str, tuple[str, str]] = {
     "vitrin": ("Ana Vitrin", "showcase"),
@@ -397,6 +400,13 @@ class ProductStoreSummary(BaseModel):
     is_verified: bool
 
 
+class ProductPriceTrend(BaseModel):
+    """Son 30 gün içindeki fiyat eğilimi (sahte indirim korumalı)."""
+
+    direction: PriceTrendDirection = "flat"
+    percent: float = 0.0
+
+
 class ProductResponse(BaseModel):
     """Responsive ürün kartları ve ürün detay sayfası için eksiksiz ürün yanıtı."""
 
@@ -407,10 +417,14 @@ class ProductResponse(BaseModel):
     slug: str
     description: str | None = None
     price: Decimal
+    price_updated_at: datetime | None = None
+    price_freshness: PriceFreshnessStatus = "guncel"
+    price_trend: ProductPriceTrend = Field(default_factory=ProductPriceTrend)
     stock_quantity: int = Field(ge=0)
     low_stock_threshold: int = Field(ge=0)
     is_out_of_stock: bool
     is_low_stock: bool
+    stock_status: StockStatusTR = "stokta"
     stock_status_code: StockStatusCode
     stock_status_label: str
     stock_info: ProductStockInfo
