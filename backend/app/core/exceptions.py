@@ -96,7 +96,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             details=details,
         )
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             content=payload.model_dump(),
         )
 

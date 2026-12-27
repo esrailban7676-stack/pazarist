@@ -515,25 +515,25 @@ def validate_and_calculate_coupon(
     coupon = next((c for c in matching_coupons if c.store_id == store_id), None)
     if coupon is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Bu kupon kodu seçili mağaza için geçerli değil; yalnızca tanımlandığı mağazada kullanılabilir.",
         )
 
     if not coupon.is_active:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Bu kupon kampanyası esnaf tarafından sonlandırılmıştır.",
         )
 
     now = utc_now()
     if now < _ensure_utc(coupon.starts_at):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Bu kuponun kullanım başlangıç tarihi henüz gelmedi.",
         )
     if now > _ensure_utc(coupon.expires_at):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Bu kuponun geçerlilik süresi dolmuştur.",
         )
 
@@ -563,7 +563,7 @@ def validate_and_calculate_coupon(
     if subtotal < min_amount:
         missing = (min_amount - subtotal).quantize(Decimal("0.01"))
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 f"Bu kupon en az {format_tl(min_amount)} tutarındaki sepetlerde geçerlidir. "
                 f"Kuponu kullanabilmek için sepetine {format_tl(missing)} daha ürün ekle."
@@ -593,7 +593,7 @@ def apply_coupon_to_cart(
     ).first()
     if cart is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Kupon uygulamak için önce sepetine ürün eklemelisin.",
         )
 
@@ -611,7 +611,7 @@ def apply_coupon_to_cart(
 
     if not cart_rows:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Sepetin boş. Kupon uygulamak için önce sepete ürün ekle.",
         )
 
@@ -619,14 +619,14 @@ def apply_coupon_to_cart(
     if payload.store_id is not None:
         if payload.store_id not in distinct_store_ids:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Seçilen mağazaya ait ürün sepetinde bulunamadı.",
             )
         target_store_id = payload.store_id
     else:
         if len(distinct_store_ids) > 1:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Sepetinde birden fazla mağaza var. Kuponun uygulanacağı mağazayı seç.",
             )
         target_store_id = distinct_store_ids[0]
@@ -802,7 +802,7 @@ def create_bundle_for_merchant(
             )
         if prod.visibility_status not in PUBLISHED_PRODUCT_STATUSES:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail=f"'{prod.name}' ürünü yayında (Ana Vitrin / Arka Raf) olmadığı için pakete eklenemez.",
             )
         if prod.stock_quantity < item.quantity:
@@ -815,7 +815,7 @@ def create_bundle_for_merchant(
 
     if Decimal(payload.bundle_price) >= normal_total:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 f"Fırsat paketi fiyatı ({format_tl(payload.bundle_price)}), ürünlerin tekil toplamından "
                 f"({format_tl(normal_total)}) düşük olmalıdır."

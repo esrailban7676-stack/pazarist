@@ -6,7 +6,7 @@ from collections import defaultdict
 from decimal import Decimal
 from typing import Any
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, load_only
 
@@ -108,7 +108,7 @@ def _clean_required_location_param(value: str, *, field_label: str) -> str:
     cleaned = sanitize_plain_text(value)
     if len(cleaned) < 2 or len(cleaned) > 60:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=f"{field_label} bilgisi 2 ile 60 karakter arasında olmalıdır.",
         )
     return cleaned
@@ -681,7 +681,7 @@ def build_product_search_statement(
     sort_clauses = PRODUCT_SORT_WHITELIST.get(query.sort)
     if sort_clauses is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 "Geçersiz sıralama ölçütü seçildi. İzin verilen değerler: "
                 "'newest', 'price_asc', 'price_desc', 'rating_desc'."
@@ -844,7 +844,7 @@ def search_products(db: Session, *, query: ProductSearchQuery) -> ProductSearchR
     """Çok kriterli, parametreli, beyaz liste sıralamalı ve TTL önbellekli ürün arama motoru."""
     if query.sort not in PRODUCT_SORT_WHITELIST:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 "Geçersiz sıralama ölçütü seçildi. İzin verilen değerler: "
                 "'newest', 'price_asc', 'price_desc', 'rating_desc'."

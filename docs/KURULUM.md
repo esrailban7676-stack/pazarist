@@ -19,7 +19,7 @@ MySQL ve `.env` gerekmez. Yalnızca **Python 3.11, 3.12 ya da 3.13** kurulu olma
 - "Parolamı unuttum" kodu, e-posta ayarı (`SMTP_*`) yapılmadıysa başlatma penceresinde görünür.
 - Örnek veri istemezsen `backend` klasöründe: `.\.venv\Scripts\python.exe yerel_baslat.py --ornek-yok`
 - Baştan başlamak için `%LOCALAPPDATA%\Pazarist` klasöründeki `pazarist-20faz.db` dosyasını sil.
-- Örnek hesapların parolasını herkes bilir. Bu yüzden örnek veri canlı ortama (`APP_ENV=production`) yüklenmez.
+- Örnek hesapların parolasını herkes bilir. Bu yüzden canlı ortamda (`APP_ENV=production`) örnek veri yalnızca `python -m app.db.demo --canli` ile, rastgele parolayla yüklenir.
 
 Hızlı başlangıç verileri bir SQLite dosyasında tutar. Canlı yayında MySQL ya da MariaDB kullanılır.
 

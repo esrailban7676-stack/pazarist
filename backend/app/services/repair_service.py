@@ -263,7 +263,7 @@ def update_repair_service(
     new_max = updates.get("estimated_max_price", service.estimated_max_price)
     if new_max < new_min:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Tahmini maksimum ücret, minimum ücretten küçük olamaz.",
         )
 

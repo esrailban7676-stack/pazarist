@@ -174,7 +174,7 @@ def _validate_active_primary_category(db: Session, category_id: int) -> StorePri
     ).first()
     if cat is None or not cat.is_active:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Seçilen dükkân kategorisi bulunamadı veya pasif durumdadır. Aktif bir kategori seç.",
         )
     return StorePrimaryCategoryItem(id=cat.id, name=cat.name, slug=cat.slug)
@@ -424,7 +424,7 @@ def _apply_store_updates(
             # Zorunlu metin alanları None olarak ezilemez
             if field_name in ("name", "city", "district", "neighborhood", "address") and value is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=422,
                     detail=f"'{field_name}' alanı boş bırakılamaz.",
                 )
             setattr(store, field_name, value)
@@ -432,7 +432,7 @@ def _apply_store_updates(
     if "primary_category_id" in fields_set:
         if payload.primary_category_id is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="'primary_category_id' alanı boş bırakılamaz.",
             )
         _validate_active_primary_category(db, payload.primary_category_id)
@@ -454,7 +454,7 @@ def _apply_store_updates(
 
     if not next_pickup and not next_local_delivery:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="En az bir teslimat seçeneği (Mağazadan Gel-Al veya Yerel Teslimat) aktif olmalıdır.",
         )
     store.offers_pickup = next_pickup

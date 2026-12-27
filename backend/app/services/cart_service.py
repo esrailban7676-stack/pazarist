@@ -88,7 +88,7 @@ def _validate_product_for_cart(
 
     if product.is_deleted or product.visibility_status not in PUBLISHED_PRODUCT_STATUSES:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 f"'{product.name}' ürünü şu anda yayında olmadığı için sepete eklenemez."
             ),
@@ -96,7 +96,7 @@ def _validate_product_for_cart(
 
     if not store.is_published or store.verification_status != "onaylandi":
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 f"'{store.name}' mağazası şu anda aktif olmadığı için sepete ürün eklenemez."
             ),

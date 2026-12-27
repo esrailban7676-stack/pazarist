@@ -241,7 +241,7 @@ def update_category_by_admin(
     if "name" in fields_set:
         if payload.name is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Kategori adı boş bırakılamaz.",
             )
         category.name = payload.name
@@ -256,7 +256,7 @@ def update_category_by_admin(
     if "display_order" in fields_set:
         if payload.display_order is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Görüntüleme sırası boş bırakılamaz.",
             )
         category.display_order = payload.display_order
@@ -264,7 +264,7 @@ def update_category_by_admin(
     if "is_active" in fields_set:
         if payload.is_active is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Aktiflik durumu boş bırakılamaz.",
             )
         category.is_active = payload.is_active

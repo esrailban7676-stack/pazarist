@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import PROJECT_ROOT, Settings, get_settings
 from app.core.middleware import CSP_POLICY, MAX_JSON_BODY_BYTES, EndpointRateLimiter, RateLimitRule
+from app.db import demo
 from app.db.create_admin import create_admin
 from app.main import create_app
 
@@ -107,3 +108,15 @@ def test_deploy_files_send_the_same_policy() -> None:
     nginx = (PROJECT_ROOT / "deploy" / "guvenlik-basliklari.conf").read_text(encoding="utf-8")
     caddy = (PROJECT_ROOT / "deploy" / "Caddyfile.example").read_text(encoding="utf-8")
     assert policy in nginx and policy in caddy
+
+
+def test_demo_accounts_never_use_the_known_password_live(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(demo, "get_settings", _production)
+    with pytest.raises(RuntimeError):
+        demo.seed_demo(db_session)
+    assert demo.seed_demo(db_session, password="rastgele-Uzun-7a") is True
+    login = {"email": demo.DEMO_CUSTOMER, "password": demo.DEMO_PASSWORD}
+    assert client.post("/api/v1/auth/login", json=login).status_code == 401
+    assert client.post("/api/v1/auth/login", json={**login, "password": "rastgele-Uzun-7a"}).status_code == 200

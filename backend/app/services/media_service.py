@@ -230,7 +230,7 @@ async def _read_and_clean_uploaded_image(upload_file: UploadFile) -> Image.Image
         )
     if len(raw_bytes) > max_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=413,
             detail=(
                 f"Görsel boyutu izin verilen en fazla {max_mb} MB sınırını aşıyor. "
                 f"Lütfen {max_mb} MB veya daha küçük bir JPEG, PNG ya da WebP görseli yükle."

@@ -267,7 +267,7 @@ def create_order_from_cart(
         ).first()
         if cart is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Sipariş oluşturmak için sepetinde en az bir ürün bulunmalıdır.",
             )
 
@@ -283,7 +283,7 @@ def create_order_from_cart(
 
         if not cart_rows:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Sepetin boş. Sipariş vermek için önce sepete ürün ekle.",
             )
 
@@ -291,14 +291,14 @@ def create_order_from_cart(
         if payload.store_id is not None:
             if payload.store_id not in distinct_store_ids:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=422,
                     detail="Seçilen mağazaya ait ürün sepetinde bulunamadı.",
                 )
             target_store_id = payload.store_id
         else:
             if len(distinct_store_ids) > 1:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=422,
                     detail=(
                         "Sepetinde birden fazla mağazaya ait ürün bulunuyor. "
                         "Sipariş vermek istediğin mağazayı (`store_id`) seç."
@@ -327,18 +327,18 @@ def create_order_from_cart(
 
         if store is None or not store.is_published or store.verification_status != "onaylandi":
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Sipariş verilmek istenen mağaza şu anda aktif değil.",
             )
 
         if payload.delivery_method == "magazadan_teslim" and not store.offers_pickup:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail=f"'{store.name}' mağazası Mağazadan Teslim Alma (Gel-Al) seçeneği sunmuyor.",
             )
         if payload.delivery_method == "yerel_teslimat" and not store.offers_local_delivery:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail=f"'{store.name}' mağazası Yerel Teslimat seçeneği sunmuyor.",
             )
 
@@ -375,7 +375,7 @@ def create_order_from_cart(
                 or product.visibility_status not in PUBLISHED_PRODUCT_STATUSES
             ):
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=422,
                     detail="Sepetindeki bir ürün artık satışta değil. Sepetini güncelle.",
                 )
 

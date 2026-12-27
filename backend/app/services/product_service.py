@@ -523,7 +523,7 @@ def update_merchant_product(
     if "category_id" in fields_set:
         if payload.category_id is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Kategori alanı boş bırakılamaz.",
             )
         _ensure_active_category(db, category_id=payload.category_id)
@@ -532,7 +532,7 @@ def update_merchant_product(
     if "name" in fields_set:
         if payload.name is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Ürün adı boş bırakılamaz.",
             )
         product.name = payload.name
@@ -550,7 +550,7 @@ def update_merchant_product(
     if "price" in fields_set:
         if payload.price is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Ürün fiyatı boş bırakılamaz ve 0'dan büyük olmalıdır.",
             )
         old_price = Decimal(product.price).quantize(Decimal("0.01"))
@@ -574,7 +574,7 @@ def update_merchant_product(
     if "stock_quantity" in fields_set:
         if payload.stock_quantity is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Stok miktarı boş bırakılamaz ve 0 veya daha büyük olmalıdır.",
             )
         product.stock_quantity = payload.stock_quantity
@@ -582,7 +582,7 @@ def update_merchant_product(
     if "low_stock_threshold" in fields_set:
         if payload.low_stock_threshold is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Kritik stok eşiği boş bırakılamaz.",
             )
         product.low_stock_threshold = payload.low_stock_threshold
@@ -590,7 +590,7 @@ def update_merchant_product(
     if "visibility_status" in fields_set:
         if payload.visibility_status is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Görünürlük durumu boş bırakılamaz.",
             )
         product.visibility_status = payload.visibility_status
@@ -622,7 +622,7 @@ def update_merchant_product(
     if "is_suspendable" in fields_set:
         if payload.is_suspendable is None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Askıda uygunluk alanı boş bırakılamaz.",
             )
         product.is_suspendable = bool(payload.is_suspendable)
@@ -791,7 +791,7 @@ async def upload_product_image_for_merchant(
         sanitized = sanitize_plain_text(alt_text)
         if len(sanitized) > 180:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Görsel alternatif metni (alt_text) en fazla 180 karakter olabilir.",
             )
         cleaned_alt = sanitized or product.name
@@ -800,7 +800,7 @@ async def upload_product_image_for_merchant(
 
     if display_order is not None and (display_order < 0 or display_order > 100):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Görsel sırası (display_order) 0 ile 100 arasında olmalıdır.",
         )
 

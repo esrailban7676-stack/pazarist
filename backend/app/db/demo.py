@@ -1,14 +1,17 @@
-"""Sunum için örnek dükkânlar, ürünler, siparişler ve hesaplar (yalnızca geliştirme ortamı).
+"""Sunum için örnek dükkânlar, ürünler, siparişler ve hesaplar (yerel deneme ve sunum).
 
 Kullanım:
     cd backend
-    python -m app.db.demo
+    python -m app.db.demo            (yerel deneme)
+    python -m app.db.demo --canli    (canlı sunucu: rastgele parola)
 """
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta
 from decimal import Decimal
+import secrets
+import sys
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -191,19 +194,19 @@ REVIEWS = [
 ]
 
 
-def seed_demo(db: Session) -> bool:
+def seed_demo(db: Session, *, password: str = DEMO_PASSWORD) -> bool:
     """Örnek içeriği bir kez ekler; daha önce eklendiyse yalnızca sonradan yazılan örnek dükkânları tamamlar."""
-    if get_settings().app_env == "production":
-        raise RuntimeError("Örnek veriler canlı ortama yüklenemez: parolaları herkes bilir.")
+    if get_settings().app_env == "production" and password == DEMO_PASSWORD:
+        raise RuntimeError("Canlıda örnek hesaplar herkesin bildiği parolayla açılamaz: --canli ile çalıştır.")
     now = utc_now()
     if db.scalar(select(User.id).where(User.email.in_((DEMO_CUSTOMER, DEMO_MERCHANT)))) is not None:
         # `or` kullanılmaz: ikinci iş, ilki bir şey eklese de çalışmalı
-        changes = [_add_later_stores(db, now), _add_store_life(db, now), _refresh_demands(db, now)]
+        changes = [_add_later_stores(db, now, password), _add_store_life(db, now), _refresh_demands(db, now)]
         return any(changes[:2])
 
     seed_database(db)
     joined = now - timedelta(days=60)
-    password_hash = hash_password(DEMO_PASSWORD)
+    password_hash = hash_password(password)
 
     def user(email: str, name: str, role: str) -> User:
         row = User(email=email, password_hash=password_hash, full_name=name, role=role, terms_accepted_at=joined, created_at=joined)
@@ -271,7 +274,7 @@ def _demo_customers(users: dict[str, User]) -> list[User]:
     return [user or spare for user in found] if spare is not None else []
 
 
-def _add_later_stores(db: Session, now: datetime) -> bool:
+def _add_later_stores(db: Session, now: datetime, password: str) -> bool:
     """Veritabanı eski bir sürümle hazırlandıysa listeye sonradan giren dükkânları ekler."""
     known = {
         user.email: user
@@ -282,7 +285,7 @@ def _add_later_stores(db: Session, now: datetime) -> bool:
     if not missing or not customers:
         return False
     joined = now - timedelta(days=60)
-    password_hash = hash_password(DEMO_PASSWORD)
+    password_hash = hash_password(password)
     owners = {
         i: User(
             email=_owner_email(i), password_hash=password_hash, full_name=OWNERS[i], role="esnaf",
@@ -648,10 +651,15 @@ def _add_neighborhood(
 
 
 def main() -> None:
+    # Canlı sunucuda örnek hesaplar her kurulumda rastgele, yalnızca bir kez gösterilen parolayla açılır
+    live = "--canli" in sys.argv
+    password = f"{secrets.token_urlsafe(12)}7a" if live else DEMO_PASSWORD
     with get_session_factory()() as db:
-        added = seed_demo(db)
+        added = seed_demo(db, password=password)
         total = db.scalar(select(func.count(Store.id)))
     print("Örnek veriler eklendi." if added else "Örnek veriler zaten var.", f"Dükkân sayısı: {total}")
+    if added and live:
+        print(f"Örnek hesaplar: {DEMO_CUSTOMER} ve {DEMO_MERCHANT}\nParolaları (bir daha gösterilmez): {password}")
 
 
 if __name__ == "__main__":

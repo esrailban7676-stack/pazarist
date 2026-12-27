@@ -4,7 +4,25 @@ Bu rehber, **Pazarist (v2.0)** platformunun üretim ortamına alınması, sağl�
 
 ---
 
-## 1. Sunucuya kurulum, adım adım
+## 0. Kısa yol: tek komutla kurulum
+
+1. Ubuntu 24.04 kurulu bir sunucu aç. Öğrenciysen Azure for Students kart istemeden kredi verir.
+2. Sunucu panelinde 22, 80 ve 443 numaralı kapıları (inbound port) aç ve sunucuya bir ad ver.
+   Azure'da bu ad ücretsizdir: sunucunun *DNS name* ayarına `pazarist-esra` gibi bir ad yaz, adresin
+   `pazarist-esra.BOLGE.cloudapp.azure.com` olur.
+3. Sunucuya bağlanıp şu iki satırı çalıştır (adresi ve e-postayı değiştir):
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/esrailban7676-stack/pazarist/main/scripts/sunucu_kur.sh
+sudo bash sunucu_kur.sh alanadin.com sen@eposta.com
+```
+
+Betik yönetici parolanı sorar, bitince sitenin adresini yazar. Yarıda kalırsa aynı komutla sürdürülür.
+Neyi neden yaptığı 1. bölümde adım adım anlatılıyor. Sonra 1.6'daki güvenlik taramasını çalıştır.
+
+---
+
+## 1. Aynı kurulum, elle adım adım
 
 Gerekenler: Ubuntu 24.04 kurulu bir sanal sunucu (en az 1 GB bellek) ve ona yönlendirilmiş bir alan adı.
 Aşağıda `alanadin.com` yazan her yere kendi alan adını yaz.
@@ -84,6 +102,7 @@ cd backend
 sudo -u pazarist .venv/bin/alembic upgrade head
 sudo -u pazarist .venv/bin/python -m app.db.seed                       # kategoriler ve 81 il
 sudo -u pazarist .venv/bin/python -m app.db.create_admin sen@alanadin.com
+sudo -u pazarist .venv/bin/python -m app.db.demo --canli               # istersen örnek dükkânlar
 ```
 
 ### 1.5 Servisi ve siteyi aç
