@@ -1,5 +1,27 @@
 # Pazarist — Kurulum ve Demo Verisi Kılavuzu (`docs/KURULUM.md`)
 
+## 0. Hızlı Başlangıç (sunum için)
+
+MySQL ve `.env` gerekmez, `backend/.venv` kurulu olsun yeter.
+
+- **Çift tıklayarak:** `PAZARIST-BASLAT.bat` siteyi, `TESTLERI-CALISTIR.bat` testleri çalıştırır.
+- **Antigravity içinden:** Proje klasörünü aç, `Ctrl+Shift+B` ile siteyi başlat. Testler için *Terminal → Run Task → Testleri çalıştır*.
+
+Site `http://127.0.0.1:5500/index.html` adresinde açılır. İlk açılışta örnek dükkânlar, ürünler ve siparişler eklenir.
+
+| Rol | E-posta | Parola |
+| :--- | :--- | :--- |
+| Müşteri | `musteri@pazarist.com` | `Pazarist123` |
+| Esnaf | `esnaf@pazarist.com` | `Pazarist123` |
+| Yönetici | `yonetici@pazarist.com` | Başlatma penceresinde yazar |
+
+- "Parolamı unuttum" kodu, e-posta ayarı (`SMTP_*`) yapılmadıysa başlatma penceresinde görünür.
+- Örnek veri istemezsen: `python yerel_baslat.py --ornek-yok`
+- Baştan başlamak için `%LOCALAPPDATA%\Pazarist` klasöründeki `pazarist-20faz.db` dosyasını sil.
+- Örnek hesapların parolası herkesçe bilinir. Bu yüzden örnek veri canlı ortama (`APP_ENV=production`) yüklenmez.
+
+---
+
 ## 1. Ortam Değişkenleri (`.env`)
 
 1. Kök dizindeki `.env.example` şablonunu `.env` olarak kopyalayın.
@@ -19,6 +41,14 @@ cd backend
 Ön yüz için ayrı bir terminalde:
 
 ```powershell
+# Alembic ile tabloları ve indeksleri oluştur
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+# Kategori ve il/ilçe/mahalle verisi
+.\.venv\Scripts\python.exe -m app.db.seed
+
+# (Opsiyonel) Sunum için örnek dükkân, ürün, sipariş ve hesaplar
+.\.venv\Scripts\python.exe -m app.db.demo
 python -m http.server 5500 -d frontend --bind 127.0.0.1
 ```
 

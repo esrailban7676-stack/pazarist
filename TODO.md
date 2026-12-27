@@ -1,3 +1,4 @@
+
 # Pazarist — 20 Fazlı Proje Yol Haritası ve Genel Dizin (`TODO.md`)
 
 > **Proje Makalesi:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) | **Ana Yol Haritası & Sürümler:** [`docs/roadmap/README.md`](./docs/roadmap/README.md) | **AI Kuralları:** [`.cursor/rules/proje_kurallari.mdc`](./.cursor/rules/proje_kurallari.mdc) · [`.antigravity/rules.md`](./.antigravity/rules.md)
@@ -45,6 +46,19 @@
 | **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`docs/roadmap/faz-18.md`](./docs/roadmap/faz-18.md) | ✅ Tamamlandı |
 | **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`docs/roadmap/faz-19.md`](./docs/roadmap/faz-19.md) | ✅ Tamamlandı |
 | **Faz 20** | "Ustanın Hikâyesi" Zanaat Kartları, Bilinçli Komşu Profili ve 20 Fazlık Tam Sistem Finali | [`docs/roadmap/faz-20.md`](./docs/roadmap/faz-20.md) | ✅ Tamamlandı |
+
+---
+
+### Final Sürümünde Eklenenler (faz planının dışında)
+
+- [x] Yenilenen giriş ve kayıt, KVKK/koşul onayı, kayıttan sonra otomatik giriş
+- [x] Tek kullanımlık kodla parola yenileme, profil sayfası, parola değiştirme
+- [x] Hakkımızda, İletişim formu, KVKK, Kullanım koşulları ve 404 sayfaları
+- [x] Yönetim: özet, kullanıcılar, kategoriler, mesajlar
+- [x] Esnafa 14 günlük satış grafiği, siparişte teslimde nakit/kart seçimi
+- [x] Örnek veriler, Türkçe harfe duyarlı arama (ı/I, i/İ)
+- [x] Mahalle sokağı, tasarruf kumbarası ve yazdırılabilir QR afiş
+- [x] 20 fazın ekranları yeni tasarımda tek projede birleştirildi (27 Aralık 2026)
 
 ---
 

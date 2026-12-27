@@ -33,7 +33,7 @@
 
 - [x] Tükenen (`stock_quantity == 0`) ürünler için müşterilerin `POST /api/v1/products/{product_id}/stock-alert` ile tekrar stok bildirimi talep etmesini sağla.
 - [x] Esnaf ürün stokunu `0`'dan pozitif değere çıkardığında veya fiyatını en az `%5` düşürdüğünde, ilgili takipçi/favori müşterilere Faz 8 bildirim servisi üzerinden otomatik Türkçe bildirim oluştur.
-- [x] Ön yüzde mağaza ve ürün kartlarına erişilebilir favori butonu (`aria-pressed`, `150–250 ms` mikro etkileşim) ve `favorilerim.html` sayfasını ekle.
+- [x] Ön yüzde mağaza ve ürün kartlarına erişilebilir favori butonu (`aria-pressed`, `150–250 ms` mikro etkileşim) ve `favoriler.html` sayfasını ekle.
 
 ## 4. 4 Temel İlke Doğrulaması ve Faz 11 Kapanışı
 

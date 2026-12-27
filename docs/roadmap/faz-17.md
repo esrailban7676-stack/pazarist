@@ -33,7 +33,7 @@
 
 ## 3. Ön Yüz İhtiyaç Panosu ve Teklif Karşılaştırma Arayüzü
 
-- [x] Müşteri için `mahallede-var-mi.html` sayfasını oluştur: 3 adımda ihtiyaç oluşturma, gelen esnaf tekliflerini fiyat + mahalle mesafesi + hazır olma süresine göre karşılaştırma, `skeleton` yükleme ve boş durum yönlendirmesi.
+- [x] Müşteri için `var-mi.html` sayfasını oluştur: 3 adımda ihtiyaç oluşturma, gelen esnaf tekliflerini fiyat + mahalle mesafesi + hazır olma süresine göre karşılaştırma, `skeleton` yükleme ve boş durum yönlendirmesi.
 - [x] Esnaf paneline **"Mahalle Talepleri"** sekmesi ekle: arka raftaki atıl ürünü anında teklife bağlama ve tek tıkla teklif gönderme akışı.
 
 ## 4. 4 Temel İlke Doğrulaması ve Faz 17 Kapanışı
