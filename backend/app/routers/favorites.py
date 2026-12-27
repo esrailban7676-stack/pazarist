@@ -16,6 +16,7 @@ from app.schemas.engagement import (
     FavoriteStoreItemResponse,
     StockAlertResponse,
 )
+from app.schemas.search import StoreDiscoverItem
 from app.services.favorite_service import (
     add_favorite_product,
     add_favorite_store,
@@ -25,9 +26,26 @@ from app.services.favorite_service import (
     remove_favorite_product,
     remove_favorite_store,
 )
+from app.services.search_service import list_favorite_store_cards
 
 favorites_router = APIRouter(prefix="/api/v1/favorites", tags=["Favoriler ve Takip"])
 stock_alerts_router = APIRouter(prefix="/api/v1/products", tags=["Ürün Stok Uyarıları"])
+
+
+@favorites_router.get(
+    "",
+    response_model=PaginatedResponse[StoreDiscoverItem],
+    summary="Takip edilen dükkânları keşif kartı biçiminde listeler",
+)
+def list_favorite_store_cards_endpoint(
+    pagination: PaginationParams = Depends(),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[StoreDiscoverItem]:
+    items, meta = list_favorite_store_cards(db, user_id=current_user.id, pagination=pagination)
+    return PaginatedResponse[StoreDiscoverItem](
+        message="Favori dükkânlarınız listelendi.", items=items, pagination=meta
+    )
 
 
 @favorites_router.post(

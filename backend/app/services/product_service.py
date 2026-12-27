@@ -32,6 +32,7 @@ from app.schemas.catalog import (
     build_stock_info,
     build_visibility_badge,
 )
+from app.services.favorite_service import notify_followers_of_product
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.services.media_service import (
     delete_product_image_files,
@@ -344,6 +345,7 @@ def create_product_for_merchant(
         new_price=product.price,
         previous_price=None,
     )
+    notify_followers_of_product(db, store=store, product=product)
     db.commit()
 
     invalidate_store_cache(store.slug)

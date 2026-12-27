@@ -26,3 +26,16 @@ class UserBudget(TimestampMixin, Base):
     warning_threshold_pct: Mapped[int] = mapped_column(Integer, default=80, nullable=False)
 
     user: Mapped["User"] = relationship("User")
+
+
+class SavingsGoal(TimestampMixin, Base):
+    """Müşterinin tasarruf kumbarası hedefi (kullanıcı başına bir tane)."""
+
+    __tablename__ = "savings_goals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(80), nullable=False)
+    target_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)

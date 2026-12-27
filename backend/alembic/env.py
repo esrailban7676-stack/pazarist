@@ -5,7 +5,7 @@ from __future__ import annotations
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import Connection, engine_from_config, pool, text
 
 from app.core.config import get_settings
 from app.db.base import Base
@@ -25,6 +25,17 @@ def get_database_url() -> str:
     if "url" in x_args and x_args["url"]:
         return x_args["url"]
     return get_settings().sqlalchemy_database_url
+
+
+def widen_version_table(connection: Connection) -> None:
+    """Alembic sürüm sütunu varsayılan 32 karakterdir; bu projedeki uzun göç adları MySQL'e sığmaz."""
+    if connection.dialect.name not in ("mysql", "mariadb"):
+        return
+    connection.execute(
+        text("CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(128) NOT NULL PRIMARY KEY)")
+    )
+    connection.execute(text("ALTER TABLE alembic_version MODIFY version_num VARCHAR(128) NOT NULL"))
+    connection.commit()
 
 
 def run_migrations_offline() -> None:
@@ -52,6 +63,7 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
+        widen_version_table(connection)
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

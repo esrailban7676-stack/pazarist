@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+import hashlib
+import hmac
+import secrets
+
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, load_only
 
 from app.core.config import get_settings
@@ -19,20 +24,27 @@ from app.core.security import (
     is_token_revoked,
     login_rate_limiter,
     password_needs_rehash,
+    password_reset_limiter,
     revoke_token,
     verify_password,
 )
-from app.models.user import User
+from app.db.base import utc_now
+from app.models.user import PasswordReset, User
 from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
+    ProfileUpdateRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     TokenResponse,
     UserPublicResponse,
     UserRole,
 )
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.services.audit_service import record_audit_log
+
+RESET_CODE_MINUTES = 15
+RESET_MAX_ATTEMPTS = 5
 
 INVALID_CREDENTIALS_MSG = "E-posta adresi veya parola hatalı."
 
@@ -115,6 +127,7 @@ def register_user(db: Session, payload: RegisterRequest) -> UserPublicResponse:
         role=payload.role,
         is_active=True,
         token_version=1,
+        terms_accepted_at=utc_now() if payload.terms_accepted else None,
     )
     db.add(user)
     db.commit()
@@ -318,6 +331,102 @@ def change_user_password(
         target_id=user.id,
         ip_address=client_ip,
     )
+    db.commit()
+
+
+def update_user_profile(
+    db: Session, *, current_user_id: int, payload: ProfileUpdateRequest
+) -> UserPublicResponse:
+    """Kullanıcının kendi ad ve telefon bilgisini günceller."""
+    user = db.scalars(
+        select(User).options(_user_public_load_options()).where(User.id == current_user_id)
+    ).one()
+    user.full_name = payload.full_name
+    user.phone = payload.phone
+    db.commit()
+    db.refresh(user)
+    return UserPublicResponse.model_validate(user)
+
+
+def _reset_code_hash(user_id: int, code: str) -> str:
+    """Kısa kodun özeti gizli anahtarla alınır; veritabanı sızsa bile kod denenerek bulunamaz."""
+    key = get_settings().jwt_secret_key.encode("utf-8")
+    return hmac.new(key, f"parola-sifirlama:{user_id}:{code}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def create_password_reset(db: Session, *, email: str, client_ip: str) -> tuple[str, str, str] | None:
+    """Hesap varsa tek kullanımlık kod üretir: (e-posta, ad, kod). Hesap yoksa None döner."""
+    for key in (f"{client_ip}:{email}", f"hesap:{email}"):
+        retry_after = password_reset_limiter.get_retry_after(key)
+        if retry_after > 0:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=f"Çok fazla kod istedin. Yaklaşık {retry_after // 60 + 1} dakika sonra tekrar dene.",
+                headers={"Retry-After": str(retry_after)},
+            )
+    password_reset_limiter.record_failure(f"{client_ip}:{email}")
+    password_reset_limiter.record_failure(f"hesap:{email}")
+
+    user = db.scalars(
+        select(User).options(_user_public_load_options()).where(User.email == email)
+    ).first()
+    if user is None or not user.is_active:
+        return None
+
+    now = utc_now()
+    # Önceki kodlar geçersiz olur: aynı anda tek kod çalışır
+    db.execute(
+        update(PasswordReset)
+        .where(PasswordReset.user_id == user.id, PasswordReset.used_at.is_(None))
+        .values(used_at=now)
+    )
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    db.add(
+        PasswordReset(
+            user_id=user.id,
+            code_hash=_reset_code_hash(user.id, code),
+            expires_at=now + timedelta(minutes=RESET_CODE_MINUTES),
+        )
+    )
+    db.commit()
+    return user.email, user.full_name, code
+
+
+def reset_password_with_code(db: Session, payload: ResetPasswordRequest) -> None:
+    """Kodu doğrular, yeni parolayı kaydeder ve açık bütün oturumları kapatır."""
+    invalid = HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Kod hatalı ya da süresi dolmuş. Kodu kontrol et veya yeni kod iste.",
+    )
+    user = db.scalars(
+        select(User).options(_user_auth_load_options()).where(User.email == payload.email)
+    ).first()
+    if user is None or not user.is_active:
+        raise invalid
+
+    now = utc_now()
+    reset = db.scalars(
+        select(PasswordReset)
+        .where(
+            PasswordReset.user_id == user.id,
+            PasswordReset.used_at.is_(None),
+            PasswordReset.expires_at > now,
+            PasswordReset.failed_attempts < RESET_MAX_ATTEMPTS,
+        )
+        .order_by(PasswordReset.id.desc())
+        .limit(1)
+        .with_for_update()
+    ).first()
+    if reset is None:
+        raise invalid
+    if not hmac.compare_digest(reset.code_hash, _reset_code_hash(user.id, payload.code)):
+        reset.failed_attempts += 1
+        db.commit()
+        raise invalid
+
+    reset.used_at = now
+    user.password_hash = hash_password(payload.new_password)
+    user.token_version += 1
     db.commit()
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException, status
@@ -19,6 +20,7 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Category, Product
 from app.models.commerce import Order, OrderItem
+from app.models.engagement import FavoriteStore
 from app.models.store import Store, StoreVerification
 from app.models.user import User
 from app.services.audit_service import record_audit_log
@@ -33,10 +35,13 @@ from app.services.qr_service import (
 from app.services.scorecard_service import compute_store_scorecards_batch
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.store import (
+    DailySales,
     PendingStoreItemResponse,
     QrPosterQuery,
     QrSource,
     StoreAnalyticsResponse,
+    StoreSalesResponse,
+    TopProduct,
     StoreCreateRequest,
     StoreDetailResponse,
     StorePrimaryCategoryItem,
@@ -70,6 +75,9 @@ def _store_load_options():
         Store.neighborhood,
         Store.address,
         Store.working_hours,
+        Store.opens_at,
+        Store.closes_at,
+        Store.open_days,
         Store.offers_pickup,
         Store.offers_local_delivery,
         Store.verification_status,
@@ -197,6 +205,9 @@ def _to_public_response(
         neighborhood=store.neighborhood,
         address=store.address,
         working_hours=store.working_hours,
+        opens_at=store.opens_at,
+        closes_at=store.closes_at,
+        open_days=store.open_days,
         location=build_location_card(
             city=store.city,
             district=store.district,
@@ -331,6 +342,9 @@ def create_store_for_merchant(
             neighborhood=payload.neighborhood,
             address=payload.address,
             working_hours=payload.working_hours,
+            opens_at=payload.opens_at,
+            closes_at=payload.closes_at,
+            open_days=payload.open_days,
             offers_pickup=bool(payload.offers_pickup),
             offers_local_delivery=bool(payload.offers_local_delivery),
             verification_status="beklemede",
@@ -398,6 +412,9 @@ def _apply_store_updates(
         "neighborhood",
         "address",
         "working_hours",
+        "opens_at",
+        "closes_at",
+        "open_days",
         "logo_url",
         "cover_url",
     )
@@ -938,6 +955,12 @@ def get_merchant_store_analytics(
         slug=store.slug,
         storefront_path=f"/magaza/{store.slug}",
         view_count=int(store.view_count),
+        follower_count=int(
+            db.scalar(
+                select(func.count(FavoriteStore.id)).where(FavoriteStore.store_id == store.id)
+            )
+            or 0
+        ),
         showcase_product_count=showcase_count,
         back_shelf_product_count=back_shelf_count,
         draft_product_count=draft_count,
@@ -963,6 +986,49 @@ def get_merchant_store_analytics(
         qr_vitrin_scans=qr_vitrin_scans,
         qr_arka_raf_scans=qr_arka_raf_scans,
         total_qr_scans=qr_vitrin_scans + qr_arka_raf_scans,
+    )
+
+
+SALES_WINDOW_DAYS = 14
+# Türkiye 2016'dan beri yaz saati uygulamıyor: sabit UTC+3
+TURKEY_TZ = timezone(timedelta(hours=3))
+
+
+def get_merchant_sales(db: Session, *, current_user: User) -> StoreSalesResponse:
+    """Son 14 günün günlük satışını ve en çok satan 5 ürünü hesaplar (iptaller hariç)."""
+    store = _get_owned_store_or_404(db, current_user=current_user)
+    today = datetime.now(TURKEY_TZ).date()
+    first_day = today - timedelta(days=SALES_WINDOW_DAYS - 1)
+    since = datetime.combine(first_day, datetime.min.time(), TURKEY_TZ).astimezone(timezone.utc)
+    in_window = (Order.store_id == store.id, Order.status != "iptal", Order.created_at >= since)
+
+    revenue = {first_day + timedelta(days=i): Decimal("0.00") for i in range(SALES_WINDOW_DAYS)}
+    counts = dict.fromkeys(revenue, 0)
+    for created_at, amount in db.execute(select(Order.created_at, Order.total_amount).where(*in_window)):
+        if created_at.tzinfo is None:
+            created_at = created_at.replace(tzinfo=timezone.utc)
+        day = created_at.astimezone(TURKEY_TZ).date()
+        if day in revenue:
+            revenue[day] += Decimal(amount)
+            counts[day] += 1
+
+    quantity = func.sum(OrderItem.quantity)
+    top_rows = db.execute(
+        select(OrderItem.product_name_snapshot, quantity, func.sum(OrderItem.line_total))
+        .join(Order, Order.id == OrderItem.order_id)
+        .where(*in_window)
+        .group_by(OrderItem.product_name_snapshot)
+        .order_by(quantity.desc(), OrderItem.product_name_snapshot.asc())
+        .limit(5)
+    ).all()
+    return StoreSalesResponse(
+        days=[DailySales(day=d.isoformat(), revenue=revenue[d], order_count=counts[d]) for d in revenue],
+        total_revenue=sum(revenue.values(), Decimal("0.00")),
+        order_count=sum(counts.values()),
+        top_products=[
+            TopProduct(name=name, quantity=int(qty), revenue=Decimal(total).quantize(Decimal("0.01")))
+            for name, qty, total in top_rows
+        ],
     )
 
 

@@ -5,18 +5,20 @@ from __future__ import annotations
 from uuid import uuid4
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session, load_only, selectinload
 
 from app.core.cache import invalidate_search_cache, invalidate_store_cache
 from app.core.security import TokenPayload, hash_password, revoke_token, verify_password
 from app.db.base import utc_now
 from app.models.commerce import Cart, CartItem, Order, OrderItem
-from app.models.engagement import Question, Review
+from app.models.engagement import FavoriteProduct, FavoriteStore, Question, Review, StockAlert
 from app.models.security import ContentReport
 from app.models.smart_filter import SmartFilterScore, WaitlistItem
+from app.models.budget import SavingsGoal, UserBudget
+from app.models.demand import DemandRequest
 from app.models.store import Store
-from app.models.user import User
+from app.models.user import PasswordReset, User
 from app.schemas.security import (
     DeleteAccountRequest,
     DeleteAccountResponse,
@@ -368,6 +370,20 @@ def delete_and_anonymize_account(
     cart_id = db.scalar(select(Cart.id).where(Cart.user_id == user.id))
     if cart_id is not None:
         db.execute(delete(CartItem).where(CartItem.cart_id == cart_id))
+
+    # Kişiye özel kayıtları sil, açık taleplerini kapat
+    for personal in (FavoriteStore, FavoriteProduct, StockAlert, SavingsGoal, UserBudget, PasswordReset):
+        db.execute(
+            delete(personal)
+            .where(personal.user_id == user.id)
+            .execution_options(synchronize_session=False)
+        )
+    db.execute(
+        update(DemandRequest)
+        .where(DemandRequest.user_id == user.id, DemandRequest.status == "acik")
+        .values(status="kapali")
+        .execution_options(synchronize_session=False)
+    )
 
     # Mevcut erişim anahtarını iptal listesine ekle (token_version artışı tüm eski JWT'leri geçersiz kılar)
     revoke_token(db, payload=access_payload, reason="account_deleted")

@@ -351,3 +351,6 @@ class LoginRateLimiter:
 
 
 login_rate_limiter = LoginRateLimiter(max_attempts=5, window_seconds=300)
+
+password_reset_limiter = LoginRateLimiter(max_attempts=3, window_seconds=900)
+contact_rate_limiter = LoginRateLimiter(max_attempts=5, window_seconds=900)

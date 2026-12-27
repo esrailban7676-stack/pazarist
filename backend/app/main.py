@@ -22,14 +22,16 @@ from app.routers.auth import router as auth_router
 from app.routers.budget import router as budget_router
 from app.routers.cart import router as cart_router
 from app.routers.categories import router as categories_router
-from app.routers.favorites import favorites_router, stock_alerts_router
-from app.routers.demands import demands_router, merchant_demands_router
+from app.routers.admin_summary import router as admin_summary_router
 from app.routers.community import (
     admin_collections_router,
     askida_router,
     collections_router,
     merchant_askida_router,
 )
+from app.routers.contact import admin_contact_router, contact_router
+from app.routers.demands import demands_router, merchant_demands_router
+from app.routers.favorites import favorites_router, stock_alerts_router
 from app.routers.health import router as health_router
 from app.routers.impact import customer_impact_router, merchant_impact_router
 from app.routers.notifications import router as notifications_router
@@ -63,6 +65,7 @@ from app.routers.reviews import (
     order_reviews_router,
     store_reviews_router,
 )
+from app.routers.savings import router as savings_router
 from app.routers.search import (
     discover_router,
     locations_router,
@@ -126,6 +129,9 @@ def create_app() -> FastAPI:
     app.include_router(admin_users_router)
     app.include_router(admin_stores_router)
     app.include_router(admin_categories_router)
+    app.include_router(admin_summary_router)
+    app.include_router(admin_contact_router)
+    app.include_router(contact_router)
     app.include_router(admin_reports_router)
     app.include_router(admin_audit_router)
     app.include_router(categories_router)
@@ -141,6 +147,7 @@ def create_app() -> FastAPI:
     app.include_router(order_reviews_router)
     app.include_router(admin_reviews_router)
     app.include_router(notifications_router)
+    app.include_router(savings_router)
     app.include_router(customer_questions_router)
     app.include_router(profile_router)
     app.include_router(demands_router)

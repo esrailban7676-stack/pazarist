@@ -5,11 +5,12 @@ from __future__ import annotations
 from decimal import Decimal
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session, load_only
 
+from app.db.base import utc_now
 from app.models.catalog import Product, ProductImage
-from app.models.engagement import FavoriteProduct, FavoriteStore, StockAlert
+from app.models.engagement import FavoriteProduct, FavoriteStore, Notification, StockAlert
 from app.models.store import Store
 from app.models.user import User
 from app.schemas.common import PaginationMeta, PaginationParams
@@ -20,6 +21,8 @@ from app.schemas.engagement import (
     FavoriteStoreItemResponse,
     StockAlertResponse,
 )
+
+MAX_FOLLOWER_NOTIFICATIONS = 500
 
 
 def _get_published_store_or_404(db: Session, *, store_id: int) -> Store:
@@ -190,6 +193,39 @@ def list_favorite_stores(
         total_items=total_items,
     )
     return items, meta
+
+
+def notify_followers_of_product(db: Session, *, store: Store, product: Product) -> None:
+    """Takipçilere yeni ürünü tek toplu ekleme ile bildirir (çağıran transaction içinde)."""
+    if (
+        not store.is_published
+        or store.verification_status != "onaylandi"
+        or product.visibility_status not in ("vitrin", "arka_raf")
+    ):
+        return
+    user_ids = db.scalars(
+        select(FavoriteStore.user_id)
+        .where(FavoriteStore.store_id == store.id)
+        .limit(MAX_FOLLOWER_NOTIFICATIONS)
+    ).all()
+    if not user_ids:
+        return
+    now = utc_now()
+    db.execute(
+        insert(Notification),
+        [
+            {
+                "user_id": uid,
+                "notification_type": "favorite_new_product",
+                "title": f"{store.name} rafa yeni ürün koydu"[:120],
+                "message": f"{product.name}, {product.price} TL.",
+                "target_url": f"/urun.html?id={product.id}",
+                "is_read": False,
+                "created_at": now,
+            }
+            for uid in user_ids
+        ],
+    )
 
 
 # ---------------------------------------------------------------------------

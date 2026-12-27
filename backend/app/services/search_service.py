@@ -20,9 +20,10 @@ from app.core.cache import (
     search_cache,
 )
 from app.models.catalog import Category, Product
+from app.models.engagement import FavoriteStore
 from app.models.location import Location
 from app.models.store import Store
-from app.schemas.common import PaginationMeta
+from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.search import (
     DELIVERY_LABEL_MAP,
     SORT_LABEL_MAP,
@@ -84,6 +85,23 @@ def _escape_like_pattern(term: str) -> str:
     """Kullanıcı arama metnindeki LIKE joker karakterlerini (`%`, `_`, `\\`) güvenli biçimde kaçışlar."""
     escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{escaped}%"
+
+
+def _tr_upper(text: str) -> str:
+    return text.replace("i", "İ").replace("ı", "I").upper()
+
+
+def _tr_lower(text: str) -> str:
+    return text.replace("İ", "i").replace("I", "ı").lower()
+
+
+def _matches_text(term: str, *columns: Any) -> Any:
+    """Terimi sütunlarda arar. Veritabanı ı/I ve i/İ eşlemesini bilmediği için Türkçe yazımlar da denenir."""
+    lower = _tr_lower(term)
+    capitalized = " ".join(_tr_upper(word[0]) + word[1:] for word in lower.split())
+    first_only = _tr_upper(lower[0]) + lower[1:]
+    patterns = {_escape_like_pattern(v) for v in (term, lower, _tr_upper(term), capitalized, first_only)}
+    return or_(*(col.ilike(p, escape="\\") for col in columns for p in sorted(patterns)))
 
 
 def _clean_required_location_param(value: str, *, field_label: str) -> str:
@@ -286,14 +304,34 @@ def _build_discover_store_filters(query: StoreDiscoverQuery) -> list[Any]:
     if query.category_id is not None:
         filters.append(Store.primary_category_id == query.category_id)
     if query.q:
-        pattern = _escape_like_pattern(query.q)
-        filters.append(
-            or_(
-                Store.name.ilike(pattern, escape="\\"),
-                Store.tagline.ilike(pattern, escape="\\"),
-            )
-        )
+        filters.append(_matches_text(query.q, Store.name, Store.tagline))
     return filters
+
+
+def _discover_load_options() -> Any:
+    """Keşif kartında kullanılan mağaza sütunları."""
+    return load_only(
+        Store.id,
+        Store.name,
+        Store.slug,
+        Store.primary_category_id,
+        Store.sale_highlights,
+        Store.tagline,
+        Store.city,
+        Store.district,
+        Store.neighborhood,
+        Store.offers_pickup,
+        Store.offers_local_delivery,
+        Store.verification_status,
+        Store.logo_url,
+        Store.average_rating,
+        Store.review_count,
+        Store.view_count,
+        Store.created_at,
+        Store.opens_at,
+        Store.closes_at,
+        Store.open_days,
+    )
 
 
 def build_discover_stores_statement(query: StoreDiscoverQuery) -> Select[Any]:
@@ -309,25 +347,7 @@ def build_discover_stores_statement(query: StoreDiscoverQuery) -> Select[Any]:
     stmt = (
         select(Store)
         .options(
-            load_only(
-                Store.id,
-                Store.name,
-                Store.slug,
-                Store.primary_category_id,
-                Store.sale_highlights,
-                Store.tagline,
-                Store.city,
-                Store.district,
-                Store.neighborhood,
-                Store.offers_pickup,
-                Store.offers_local_delivery,
-                Store.verification_status,
-                Store.logo_url,
-                Store.average_rating,
-                Store.review_count,
-                Store.view_count,
-                Store.created_at,
-            )
+            _discover_load_options()
         )
         .where(*filters)
         .order_by(*order_cols)
@@ -405,43 +425,15 @@ def _build_discover_empty_suggestion(query: StoreDiscoverQuery) -> str:
     return f"Aradığınız kriterlerde mağaza bulunamadı. Sonuçları genişletmek için {joined}siniz."
 
 
-def discover_stores(db: Session, *, query: StoreDiscoverQuery) -> StoreDiscoverResponse:
-    """Konum, teslimat seçeneği ve anahtar kelimeye göre aktif esnafları TTL önbellekle listeler."""
-    cache_key = discover_stores_cache_key(
-        city=query.city,
-        district=query.district,
-        neighborhood=query.neighborhood,
-        verified_only=query.verified_only,
-        delivery_type=query.delivery_type,
-        q=query.q,
-        category_id=query.category_id,
-        sort=query.sort,
-        page=query.page,
-        limit=query.limit,
-    )
-    cached_payload = search_cache.get(cache_key)
-    if cached_payload is not None:
-        return StoreDiscoverResponse.model_validate(cached_payload)
-
-    filters = _build_discover_store_filters(query)
-    total_count = int(
-        db.scalar(select(func.count(Store.id)).where(*filters)) or 0
-    )
-    stmt = build_discover_stores_statement(query)
-    stores = list(db.scalars(stmt).all())
-
-    scorecard_map = compute_store_scorecards_batch(db, stores=stores)
-    if query.sort == "preferred":
-        stores.sort(
-            key=lambda s: (
-                scorecard_map[s.id].preference_score if s.id in scorecard_map else 0,
-                float(s.average_rating or 0),
-                s.id,
-            ),
-            reverse=True,
-        )
-        stores = stores[query.offset : query.offset + query.limit]
-
+def _build_discover_items(
+    db: Session,
+    stores: list[Store],
+    *,
+    scorecard_map: dict[int, Any] | None = None,
+) -> list[StoreDiscoverItem]:
+    """Mağazaları ürün sayaçları ve dükkân karnesiyle birlikte keşif kartlarına dönüştürür."""
+    if scorecard_map is None:
+        scorecard_map = compute_store_scorecards_batch(db, stores=stores)
     store_ids = [int(s.id) for s in stores]
     counts_map = _fetch_product_counts_by_store(db, store_ids)
 
@@ -483,10 +475,86 @@ def discover_stores(db: Session, *, query: StoreDiscoverQuery) -> StoreDiscoverR
                 average_rating=Decimal(store.average_rating),
                 review_count=int(store.review_count),
                 primary_category=sc.primary_category if sc else None,
+                opens_at=store.opens_at,
+                closes_at=store.closes_at,
+                open_days=store.open_days,
                 sale_highlights=highlights,
                 scorecard=sc,
             )
         )
+    return items
+
+
+def list_favorite_store_cards(
+    db: Session, *, user_id: int, pagination: PaginationParams
+) -> tuple[list[StoreDiscoverItem], PaginationMeta]:
+    """Müşterinin takip ettiği, hâlâ yayında olan dükkânları listeler."""
+    filters = (
+        FavoriteStore.user_id == user_id,
+        Store.is_published.is_(True),
+        Store.verification_status == "onaylandi",
+    )
+    total = int(
+        db.scalar(
+            select(func.count(FavoriteStore.id))
+            .join(Store, Store.id == FavoriteStore.store_id)
+            .where(*filters)
+        )
+        or 0
+    )
+    stores = list(
+        db.scalars(
+        select(Store)
+        .options(_discover_load_options())
+        .join(FavoriteStore, FavoriteStore.store_id == Store.id)
+        .where(*filters)
+        .order_by(FavoriteStore.id.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+        ).all()
+    )
+    meta = PaginationMeta.from_query(page=pagination.page, limit=pagination.limit, total_items=total)
+    return _build_discover_items(db, stores), meta
+
+
+def discover_stores(db: Session, *, query: StoreDiscoverQuery) -> StoreDiscoverResponse:
+    """Konum, teslimat seçeneği ve anahtar kelimeye göre aktif esnafları TTL önbellekle listeler."""
+    cache_key = discover_stores_cache_key(
+        city=query.city,
+        district=query.district,
+        neighborhood=query.neighborhood,
+        verified_only=query.verified_only,
+        delivery_type=query.delivery_type,
+        q=query.q,
+        category_id=query.category_id,
+        sort=query.sort,
+        page=query.page,
+        limit=query.limit,
+    )
+    cached_payload = search_cache.get(cache_key)
+    if cached_payload is not None:
+        return StoreDiscoverResponse.model_validate(cached_payload)
+
+    filters = _build_discover_store_filters(query)
+    total_count = int(
+        db.scalar(select(func.count(Store.id)).where(*filters)) or 0
+    )
+    stmt = build_discover_stores_statement(query)
+    stores = list(db.scalars(stmt).all())
+
+    scorecard_map = compute_store_scorecards_batch(db, stores=stores)
+    if query.sort == "preferred":
+        stores.sort(
+            key=lambda s: (
+                scorecard_map[s.id].preference_score if s.id in scorecard_map else 0,
+                float(s.average_rating or 0),
+                s.id,
+            ),
+            reverse=True,
+        )
+        stores = stores[query.offset : query.offset + query.limit]
+
+    items = _build_discover_items(db, stores, scorecard_map=scorecard_map)
 
     pagination = PaginationMeta.from_query(
         page=query.page,
@@ -595,14 +663,7 @@ def _build_product_search_filters(
         filters.append(Store.offers_local_delivery.is_(True))
 
     if query.q:
-        pattern = _escape_like_pattern(query.q)
-        filters.append(
-            or_(
-                Product.name.ilike(pattern, escape="\\"),
-                Product.description.ilike(pattern, escape="\\"),
-                Product.shelf_note.ilike(pattern, escape="\\"),
-            )
-        )
+        filters.append(_matches_text(query.q, Product.name, Product.description, Product.shelf_note))
 
     return filters
 

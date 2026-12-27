@@ -50,6 +50,16 @@ class Settings(BaseSettings):
         default="http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:8000,http://localhost:8000"
     )
 
+    # Yalnızca güvenilen bir ters vekil (nginx vb.) arkasında açılır
+    trust_proxy_headers: bool = Field(default=False)
+
+    # E-posta (boşsa sıfırlama kodu geliştirme ortamında sunucu penceresine yazılır)
+    smtp_host: str = Field(default="")
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_user: str = Field(default="")
+    smtp_password: str = Field(default="")
+    mail_from: str = Field(default="")
+
     # Dosya Yükleme
     upload_dir: str = Field(default="uploads", min_length=1)
     max_upload_size_mb: int = Field(default=5, ge=1, le=10)

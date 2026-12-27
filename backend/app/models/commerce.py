@@ -56,6 +56,8 @@ class Order(TimestampMixin, Base):
     pickup_time_slot: Mapped[str | None] = mapped_column(String(60), nullable=True)
     pickup_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
     customer_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Ödeme teslimde yapılır: nakit | kart (eski siparişlerde boş)
+    payment_method: Mapped[str | None] = mapped_column(String(20), nullable=True)
     coupon_id: Mapped[int | None] = mapped_column(
         ForeignKey("coupons.id", ondelete="SET NULL"), nullable=True
     )

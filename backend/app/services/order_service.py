@@ -28,6 +28,7 @@ from app.services.promotion_service import validate_and_calculate_coupon
 from app.schemas.commerce import (
     DELIVERY_METHOD_LABELS,
     ORDER_STATUS_LABELS,
+    PAYMENT_METHOD_LABELS,
     DeliveryMethod,
     OrderCreateRequest,
     OrderItemResponse,
@@ -71,6 +72,7 @@ def _order_load_options():
             Order.pickup_time_slot,
             Order.pickup_code,
             Order.customer_note,
+            Order.payment_method,
             Order.coupon_id,
             Order.coupon_code,
             Order.subtotal_amount,
@@ -180,6 +182,8 @@ def _to_order_response(order: Order) -> OrderResponse:
         pickup_code=order.pickup_code,
         pickup_card=pickup_card,
         customer_note=order.customer_note,
+        payment_method=order.payment_method,
+        payment_method_label=PAYMENT_METHOD_LABELS.get(order.payment_method or ""),
         coupon_code=order.coupon_code,
         subtotal_amount=(
             Decimal(order.subtotal_amount)
@@ -484,6 +488,7 @@ def create_order_from_cart(
             pickup_time_slot=payload.pickup_time_slot,
             pickup_code=pickup_code,
             customer_note=payload.customer_note,
+            payment_method=payload.payment_method,
             coupon_id=applied_coupon_id,
             coupon_code=applied_coupon_code,
             subtotal_amount=subtotal_amount,

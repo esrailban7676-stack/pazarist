@@ -16,6 +16,8 @@ DeliveryOption = Literal["gel_al", "yerel_teslimat"]
 VerificationStatus = Literal["beklemede", "onaylandi", "reddedildi"]
 VerificationDecision = Literal["onaylandi", "reddedildi"]
 
+_TIME_PATTERN = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
+_DAYS_PATTERN = r"^(?:[01]{7})$"
 _PHONE_PATTERN = re.compile(r"^[0-9+\-\s()]{7,20}$")
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
 _HTML_ANGLE_RE = re.compile(r"[<>]")
@@ -63,6 +65,20 @@ def _validate_optional_phone(value: Any) -> Any:
                 "Telefon numarası 7 ile 20 karakter arasında geçerli bir biçimde olmalıdır."
             )
         return cleaned
+    return value
+
+
+def _validate_hours_pair(opens_at: str | None, closes_at: str | None) -> None:
+    """Açılış ve kapanış birlikte verilir; kapanış açılıştan küçükse gece yarısını aşar."""
+    if (opens_at is None) != (closes_at is None):
+        raise ValueError("Açılış ve kapanış saatini birlikte girmelisiniz.")
+    if opens_at is not None and opens_at == closes_at:
+        raise ValueError("Açılış ve kapanış saati aynı olamaz.")
+
+
+def _validate_open_days(value: str | None) -> str | None:
+    if value is not None and "1" not in value:
+        raise ValueError("En az bir açık gün seçmelisiniz.")
     return value
 
 
@@ -125,6 +141,13 @@ class StoreCreateRequest(StrictSchema):
     neighborhood: str = Field(..., min_length=2, max_length=60, description="Mahalle")
     address: str = Field(..., min_length=5, max_length=300, description="Açık adres")
     working_hours: str | None = Field(default=None, max_length=200, description="Çalışma saatleri")
+    opens_at: str | None = Field(default=None, pattern=_TIME_PATTERN, description="Açılış saati, '09:00'")
+    closes_at: str | None = Field(default=None, pattern=_TIME_PATTERN, description="Kapanış saati, '19:00'")
+    open_days: str | None = Field(
+        default=None,
+        pattern=_DAYS_PATTERN,
+        description="Pazartesiden pazara açık günler: '1111110' (en az bir gün açık)",
+    )
 
     offers_pickup: bool | None = Field(default=None, description="Mağazadan gel-al seçeneği")
     offers_local_delivery: bool | None = Field(default=None, description="Yerel teslimat seçeneği")
@@ -188,6 +211,11 @@ class StoreCreateRequest(StrictSchema):
     def sanitize_working_hours(cls, value: Any) -> Any:
         return _clean_optional_text(value, field_label="Çalışma saatleri", max_len=200)
 
+    @field_validator("open_days")
+    @classmethod
+    def check_open_days(cls, value: str | None) -> str | None:
+        return _validate_open_days(value)
+
     @field_validator("delivery_options", mode="before")
     @classmethod
     def normalize_delivery_options(cls, value: Any) -> Any:
@@ -202,6 +230,7 @@ class StoreCreateRequest(StrictSchema):
 
     @model_validator(mode="after")
     def resolve_and_validate_delivery_options(self) -> "StoreCreateRequest":
+        _validate_hours_pair(self.opens_at, self.closes_at)
         if self.delivery_options is not None:
             if len(self.delivery_options) == 0:
                 raise ValueError(
@@ -252,6 +281,13 @@ class StoreUpdateRequest(StrictSchema):
     neighborhood: str | None = Field(default=None, min_length=2, max_length=60)
     address: str | None = Field(default=None, min_length=5, max_length=300)
     working_hours: str | None = Field(default=None, max_length=200)
+    opens_at: str | None = Field(default=None, pattern=_TIME_PATTERN, description="Açılış saati, '09:00'")
+    closes_at: str | None = Field(default=None, pattern=_TIME_PATTERN, description="Kapanış saati, '19:00'")
+    open_days: str | None = Field(
+        default=None,
+        pattern=_DAYS_PATTERN,
+        description="Pazartesiden pazara açık günler: '1111110' (en az bir gün açık)",
+    )
 
     offers_pickup: bool | None = Field(default=None)
     offers_local_delivery: bool | None = Field(default=None)
@@ -326,6 +362,11 @@ class StoreUpdateRequest(StrictSchema):
     def sanitize_working_hours(cls, value: Any) -> Any:
         return _clean_optional_text(value, field_label="Çalışma saatleri", max_len=200)
 
+    @field_validator("open_days")
+    @classmethod
+    def check_open_days(cls, value: str | None) -> str | None:
+        return _validate_open_days(value)
+
     @field_validator("delivery_options", mode="before")
     @classmethod
     def normalize_delivery_options(cls, value: Any) -> Any:
@@ -343,6 +384,8 @@ class StoreUpdateRequest(StrictSchema):
         editable_fields = self.model_fields_set - {"regenerate_slug"}
         if not editable_fields:
             raise ValueError("Güncellemek için en az bir mağaza bilgisi göndermelisiniz.")
+        if {"opens_at", "closes_at"} & self.model_fields_set:
+            _validate_hours_pair(self.opens_at, self.closes_at)
 
         if self.delivery_options is not None:
             if len(self.delivery_options) == 0:
@@ -513,6 +556,9 @@ class StorePublicResponse(BaseModel):
     neighborhood: str
     address: str
     working_hours: str | None = None
+    opens_at: str | None = None
+    closes_at: str | None = None
+    open_days: str | None = None
     location: StoreLocationCard
 
     offers_pickup: bool
@@ -560,6 +606,7 @@ class StoreAnalyticsResponse(BaseModel):
     slug: str
     storefront_path: str
     view_count: int = Field(ge=0)
+    follower_count: int = Field(default=0, ge=0)
     showcase_product_count: int = Field(ge=0)
     back_shelf_product_count: int = Field(ge=0)
     draft_product_count: int = Field(ge=0)
@@ -641,3 +688,24 @@ def build_location_card(
         short_label=f"{neighborhood}, {district} / {city}",
         full_label=f"{neighborhood} Mah., {district}, {city}",
     )
+
+
+class DailySales(BaseModel):
+    day: str = Field(description="Türkiye saatine göre gün: YYYY-MM-DD")
+    revenue: Decimal
+    order_count: int = Field(ge=0)
+
+
+class TopProduct(BaseModel):
+    name: str
+    quantity: int = Field(ge=0)
+    revenue: Decimal
+
+
+class StoreSalesResponse(BaseModel):
+    """Son 14 günün satışı (iptaller hariç) ve en çok satan ürünler."""
+
+    days: list[DailySales]
+    total_revenue: Decimal
+    order_count: int = Field(ge=0)
+    top_products: list[TopProduct]

@@ -22,6 +22,7 @@ class Store(TimestampMixin, Base):
             "is_published",
         ),
         Index("ix_stores_verification_published", "verification_status", "is_published"),
+        Index("ix_stores_primary_category_id", "primary_category_id"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -47,6 +48,14 @@ class Store(TimestampMixin, Base):
     address: Mapped[str] = mapped_column(String(300), nullable=False)
     working_hours: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
+    # Dükkânın türü ve yapılandırılmış çalışma saatleri (Türkiye saati)
+    primary_category_id: Mapped[int | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"), nullable=True
+    )
+    opens_at: Mapped[str | None] = mapped_column(String(5), nullable=True)  # "09:00"
+    closes_at: Mapped[str | None] = mapped_column(String(5), nullable=True)  # "19:00"
+    open_days: Mapped[str | None] = mapped_column(String(7), nullable=True)  # Pzt-Paz: "1111110"
+
     # Teslimat ve doğrulama
     offers_pickup: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     offers_local_delivery: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -61,6 +70,7 @@ class Store(TimestampMixin, Base):
     review_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
+    primary_category: Mapped["Category | None"] = relationship("Category")
     owner: Mapped["User"] = relationship("User", back_populates="stores")
     primary_category: Mapped["Category | None"] = relationship("Category")
     products: Mapped[list["Product"]] = relationship("Product", back_populates="store")

@@ -17,6 +17,7 @@ from app.schemas.store import (
     QrSource,
     QrTarget,
     StoreAnalyticsResponse,
+    StoreSalesResponse,
     StoreCreateRequest,
     StoreDetailResponse,
     StorePublicResponse,
@@ -28,6 +29,7 @@ from app.services.store_service import (
     create_store_for_merchant,
     generate_merchant_qr_poster,
     get_merchant_store,
+    get_merchant_sales,
     get_merchant_store_analytics,
     get_public_store_by_slug,
     list_public_stores,
@@ -171,6 +173,22 @@ def update_my_store_visibility_endpoint(
         success=True,
         message=message,
         data=store,
+    )
+
+
+@router.get(
+    "/me/sales",
+    response_model=ApiResponse[StoreSalesResponse],
+    summary="Esnafın son 14 günlük satışını ve en çok satan ürünlerini döndürür",
+)
+def get_my_store_sales_endpoint(
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ApiResponse[StoreSalesResponse]:
+    return ApiResponse[StoreSalesResponse](
+        success=True,
+        message="Satış özeti getirildi.",
+        data=get_merchant_sales(db, current_user=current_user),
     )
 
 

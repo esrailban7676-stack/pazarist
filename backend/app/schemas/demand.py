@@ -24,16 +24,17 @@ class DemandCreateRequest(StrictSchema):
         max_length=120,
         description="Aranan ürün başlığı (5-120 karakter)",
     )
-    description: str = Field(
-        min_length=10,
+    description: str | None = Field(
+        default=None,
         max_length=1000,
         description="İhtiyaç detayı, marka/ölçü/özellik beklentisi",
     )
-    category_id: int = Field(ge=1, description="İlgili kategori ID")
+    category_id: int | None = Field(default=None, ge=1, description="İlgili kategori ID")
     city: str = Field(min_length=2, max_length=60, description="İl")
     district: str = Field(min_length=2, max_length=60, description="İlçe")
     neighborhood: str = Field(min_length=2, max_length=60, description="Mahalle")
-    max_budget: Decimal = Field(
+    max_budget: Decimal | None = Field(
+        default=None,
         gt=Decimal("0"),
         max_digits=10,
         decimal_places=2,
@@ -54,31 +55,37 @@ class DemandCreateRequest(StrictSchema):
 
     @field_validator("description")
     @classmethod
-    def sanitize_description(cls, value: str) -> str:
-        cleaned = sanitize_plain_text(value, allow_newlines=True)
-        if len(cleaned) < 10:
-            raise ValueError("Açıklama en az 10 anlamlı karakter içermelidir.")
-        return cleaned
+    def sanitize_description(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return sanitize_plain_text(value, allow_newlines=True) or None
 
 
 class DemandResponse(BaseModel):
     """İhtiyaç talebi standart yanıt şeması."""
 
     id: int
-    user_id: int
+    user_id: int | None = Field(default=None, description="Herkese açık panoda gizlenir")
     title: str
-    description: str
-    category_id: int
+    description: str | None = None
+    category_id: int | None = None
     category_name: str | None = None
+    category_slug: str | None = None
     city: str
     district: str
     neighborhood: str
-    max_budget: Decimal
+    max_budget: Decimal | None = None
     urgency: str
     status: str
     offer_count: int = 0
     same_neighborhood: bool | None = None
     already_offered: bool | None = None
+    requester_name: str | None = Field(default=None, description="Kısaltılmış ad: 'Ayşe K.'")
+    is_mine: bool = False
+    offers: list["MerchantOfferResponse"] = Field(
+        default_factory=list,
+        description="Yalnızca talep sahibine (tümü) ve teklifi veren esnafa (kendi teklifi) gösterilir",
+    )
     expires_at: datetime
     created_at: datetime
 
@@ -117,6 +124,21 @@ class MerchantOfferCreateRequest(StrictSchema):
         return cleaned or None
 
 
+class MerchantOfferUpdateRequest(StrictSchema):
+    """Esnafın bekleyen teklifini değiştirme isteği."""
+
+    offered_price: Decimal = Field(gt=Decimal("0"), max_digits=10, decimal_places=2)
+    pickup_ready_minutes: int = Field(ge=5, le=2880)
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("note")
+    @classmethod
+    def sanitize_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return sanitize_plain_text(value, allow_newlines=True) or None
+
+
 class MerchantOfferResponse(BaseModel):
     """Esnaf teklif kartı ve karşılaştırma yanıt şeması."""
 
@@ -128,6 +150,8 @@ class MerchantOfferResponse(BaseModel):
     store_city: str
     store_district: str
     store_neighborhood: str
+    store_address: str | None = None
+    store_category_slug: str | None = None
     same_neighborhood: bool
     product_id: int | None = None
     product_name: str | None = None
@@ -147,3 +171,6 @@ class OfferAcceptResponse(BaseModel):
     store_slug: str
     product_id: int | None = None
     redirect_url: str
+
+
+DemandResponse.model_rebuild()

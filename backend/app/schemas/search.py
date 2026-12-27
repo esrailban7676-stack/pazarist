@@ -228,6 +228,9 @@ class StoreDiscoverItem(BaseModel):
     average_rating: Decimal
     review_count: int = Field(default=0, ge=0)
     primary_category: StorePrimaryCategoryItem | None = None
+    opens_at: str | None = None
+    closes_at: str | None = None
+    open_days: str | None = None
     sale_highlights: list[str] = Field(default_factory=list)
     scorecard: StoreScorecardResponse | None = None
 

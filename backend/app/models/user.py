@@ -22,6 +22,8 @@ class User(TimestampMixin, Base):
     role: Mapped[str] = mapped_column(String(20), default="musteri", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     token_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    # Kullanım koşulları ve KVKK metninin onaylandığı an (eski hesaplarda boş)
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     stores: Mapped[list["Store"]] = relationship("Store", back_populates="owner")
     revoked_tokens: Mapped[list["RevokedToken"]] = relationship(
@@ -57,3 +59,24 @@ class RevokedToken(Base):
     )
 
     user: Mapped["User"] = relationship("User", back_populates="revoked_tokens")
+
+
+class PasswordReset(Base):
+    """Tek kullanımlık parola sıfırlama kodu (yalnızca özeti saklanır)."""
+
+    __tablename__ = "password_resets"
+    __table_args__ = (
+        Index("ix_password_resets_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)

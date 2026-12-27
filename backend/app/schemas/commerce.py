@@ -27,6 +27,13 @@ DELIVERY_METHOD_LABELS: dict[str, str] = {
     "yerel_teslimat": "Yerel Teslimat",
 }
 
+PaymentMethod = Literal["nakit", "kart"]
+
+PAYMENT_METHOD_LABELS: dict[str, str] = {
+    "nakit": "Teslimde nakit",
+    "kart": "Teslimde kart",
+}
+
 ORDER_STATUS_LABELS: dict[str, str] = {
     "beklemede": "Sipariş Alındı (Onay Bekliyor)",
     "onaylandi": "Esnaf Tarafından Onaylandı",
@@ -157,6 +164,10 @@ class OrderCreateRequest(StrictSchema):
         max_length=300,
         description="Esnafa iletilecek sipariş notu (opsiyonel)",
     )
+    payment_method: PaymentMethod = Field(
+        default="nakit",
+        description="Teslimde ödeme yöntemi: 'nakit' veya 'kart'",
+    )
     coupon_code: str | None = Field(
         default=None,
         max_length=40,
@@ -279,6 +290,8 @@ class OrderResponse(BaseModel):
     pickup_time_slot: str | None = None
     pickup_code: str | None = None
     pickup_card: PickupCodeCard | None = None
+    payment_method: PaymentMethod | None = None
+    payment_method_label: str | None = None
     customer_note: str | None = None
     coupon_code: str | None = None
     subtotal_amount: Decimal | None = None

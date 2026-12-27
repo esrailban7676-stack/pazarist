@@ -69,6 +69,22 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
 
 
+class ContactMessage(Base):
+    """İletişim sayfasından gönderilen mesaj; yönetici panelinde okunur."""
+
+    __tablename__ = "contact_messages"
+    __table_args__ = (
+        Index("ix_contact_messages_read_created", "is_read", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    full_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    email: Mapped[str] = mapped_column(String(191), nullable=False)
+    message: Mapped[str] = mapped_column(String(1000), nullable=False)
+    is_read: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
 class FavoriteStore(Base):
     """Müşteri favori yerel esnaf mağazaları."""
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import case, func, select, update
+from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, load_only
 
@@ -21,6 +21,7 @@ from app.schemas.demand import (
     DemandResponse,
     MerchantOfferCreateRequest,
     MerchantOfferResponse,
+    MerchantOfferUpdateRequest,
     OfferAcceptResponse,
 )
 from app.services.notification_service import (
@@ -107,6 +108,7 @@ def _to_demand_response(
     offer_count: int = 0,
     same_neighborhood: bool | None = None,
     already_offered: bool | None = None,
+    category_slug: str | None = None,
 ) -> DemandResponse:
     return DemandResponse(
         id=demand.id,
@@ -115,6 +117,7 @@ def _to_demand_response(
         description=demand.description,
         category_id=demand.category_id,
         category_name=category_name,
+        category_slug=category_slug,
         city=demand.city,
         district=demand.district,
         neighborhood=demand.neighborhood,
@@ -164,12 +167,14 @@ def create_demand_request(
     payload: DemandCreateRequest,
 ) -> DemandResponse:
     """Müşteri için yeni ihtiyaç talebi oluşturur ve aynı konumdaki ilgili esnafları bilgilendirir."""
-    category = db.scalars(
-        select(Category)
-        .options(load_only(Category.id, Category.name, Category.is_active))
-        .where(Category.id == payload.category_id, Category.is_active.is_(True))
-    ).first()
-    if category is None:
+    category: Category | None = None
+    if payload.category_id is not None:
+        category = db.scalars(
+            select(Category)
+            .options(load_only(Category.id, Category.name, Category.is_active))
+            .where(Category.id == payload.category_id, Category.is_active.is_(True))
+        ).first()
+    if payload.category_id is not None and category is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Seçilen kategori bulunamadı veya aktif değil.",
@@ -185,6 +190,7 @@ def create_demand_request(
             DemandRequest.expires_at <= now,
         )
         .values(status="suresi_doldu")
+        .execution_options(synchronize_session=False)
     )
 
     active_count = (
@@ -211,7 +217,7 @@ def create_demand_request(
         user_id=current_user.id,
         title=payload.title,
         description=payload.description,
-        category_id=category.id,
+        category_id=category.id if category is not None else None,
         city=payload.city,
         district=payload.district,
         neighborhood=payload.neighborhood,
@@ -223,21 +229,20 @@ def create_demand_request(
     db.add(demand)
     db.flush()
 
-    # Aynı il/ilçedeki ilgili kategoride ürünü bulunan doğrulanmış mağaza sahiplerini bilgilendir
-    matching_merchant_ids = db.scalars(
-        select(Store.owner_id)
-        .join(Product, Product.store_id == Store.id)
-        .where(
-            Store.verification_status == "onaylandi",
-            Store.is_published.is_(True),
-            func.lower(Store.city) == func.lower(payload.city),
-            func.lower(Store.district) == func.lower(payload.district),
+    # Aynı il/ilçedeki doğrulanmış esnafı bilgilendir (kategori seçildiyse yalnızca o türü satanları)
+    recipients = select(Store.owner_id).where(
+        Store.verification_status == "onaylandi",
+        Store.is_published.is_(True),
+        func.lower(Store.city) == func.lower(payload.city),
+        func.lower(Store.district) == func.lower(payload.district),
+        Store.owner_id != current_user.id,
+    )
+    if category is not None:
+        recipients = recipients.join(Product, Product.store_id == Store.id).where(
             Product.category_id == category.id,
             Product.is_deleted.is_(False),
-            Store.owner_id != current_user.id,
         )
-        .distinct()
-    ).all()
+    matching_merchant_ids = db.scalars(recipients.distinct()).all()
 
     for merchant_user_id in matching_merchant_ids:
         notify_nearby_demand(
@@ -251,7 +256,7 @@ def create_demand_request(
 
     db.commit()
     db.refresh(demand)
-    return _to_demand_response(demand, category_name=category.name, offer_count=0)
+    return _hydrate_demand_responses(db, [demand])[0]
 
 
 def list_my_demands(
@@ -271,6 +276,7 @@ def list_my_demands(
             DemandRequest.expires_at <= now,
         )
         .values(status="suresi_doldu")
+        .execution_options(synchronize_session=False)
     )
     db.commit()
 
@@ -304,7 +310,9 @@ def list_my_demands(
         .limit(pagination.limit)
     ).all()
 
-    items = _hydrate_demand_responses(db, demands)
+    items = attach_board_details(
+        db, _hydrate_demand_responses(db, demands), viewer=current_user
+    )
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
@@ -407,6 +415,121 @@ def list_merchant_nearby_demands(
         total_items=total_items,
     )
     return items, meta
+
+
+def _short_name(full_name: str) -> str:
+    """Kişisel veriyi azaltmak için 'Ayşe Kaya' adını 'Ayşe K.' olarak kısaltır."""
+    parts = full_name.split()
+    if not parts:
+        return "Komşu"
+    return parts[0] if len(parts) == 1 else f"{parts[0]} {parts[-1][0]}."
+
+
+def attach_board_details(
+    db: Session, items: list[DemandResponse], *, viewer: User | None
+) -> list[DemandResponse]:
+    """Pano için kısaltılmış adı ve görme yetkisi olan teklifleri ekler; kullanıcı kimliğini gizler."""
+    if not items:
+        return items
+    names = dict(
+        db.execute(
+            select(User.id, User.full_name).where(User.id.in_({i.user_id for i in items}))
+        ).all()
+    )
+    neighborhoods = {i.id: i.neighborhood for i in items}
+    offers_by_demand: dict[int, list[MerchantOfferResponse]] = {}
+    if viewer is not None:
+        offers = db.scalars(
+            select(MerchantOffer)
+            .join(DemandRequest, DemandRequest.id == MerchantOffer.demand_id)
+            .join(Store, Store.id == MerchantOffer.store_id)
+            .where(
+                MerchantOffer.demand_id.in_(neighborhoods),
+                or_(DemandRequest.user_id == viewer.id, Store.owner_id == viewer.id),
+            )
+            .order_by(MerchantOffer.offered_price.asc(), MerchantOffer.id.asc())
+        ).all()
+        for demand_id, neighborhood in neighborhoods.items():
+            own = [o for o in offers if o.demand_id == demand_id]
+            offers_by_demand[demand_id] = _hydrate_offer_responses(
+                db, own, demand_neighborhood=neighborhood
+            )
+    for item in items:
+        item.is_mine = viewer is not None and item.user_id == viewer.id
+        item.requester_name = _short_name(names.get(item.user_id, ""))
+        item.offers = offers_by_demand.get(item.id, [])
+        if not item.is_mine:
+            item.user_id = None
+    return items
+
+
+def list_open_demands(
+    db: Session,
+    *,
+    viewer: User | None,
+    pagination: PaginationParams,
+    city: str | None = None,
+    district: str | None = None,
+    neighborhood: str | None = None,
+    category_id: int | None = None,
+) -> tuple[list[DemandResponse], PaginationMeta]:
+    """Herkese açık panodaki güncel talepleri listeler."""
+    filters = [DemandRequest.status == "acik", DemandRequest.expires_at > utc_now()]
+    for column, value in (
+        (DemandRequest.city, city),
+        (DemandRequest.district, district),
+        (DemandRequest.neighborhood, neighborhood),
+        (DemandRequest.category_id, category_id),
+    ):
+        if value:
+            filters.append(column == value)
+    total_items = db.scalar(select(func.count(DemandRequest.id)).where(*filters)) or 0
+    demands = db.scalars(
+        select(DemandRequest)
+        .where(*filters)
+        .order_by(DemandRequest.created_at.desc(), DemandRequest.id.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
+    ).all()
+    items = attach_board_details(db, _hydrate_demand_responses(db, demands), viewer=viewer)
+    meta = PaginationMeta.from_query(
+        page=pagination.page, limit=pagination.limit, total_items=total_items
+    )
+    return items, meta
+
+
+def update_my_offer(
+    db: Session,
+    *,
+    current_user: User,
+    demand_id: int,
+    payload: MerchantOfferUpdateRequest,
+) -> MerchantOfferResponse:
+    """Esnafın henüz yanıtlanmamış kendi teklifini değiştirmesini sağlar."""
+    store = _get_merchant_store_or_404(db, current_user=current_user)
+    demand = _get_demand_or_404(db, demand_id=demand_id)
+    _sync_demand_expiry_if_needed(db, demand, now=utc_now())
+    offer = db.scalars(
+        select(MerchantOffer).where(
+            MerchantOffer.demand_id == demand.id, MerchantOffer.store_id == store.id
+        )
+    ).first()
+    if offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Bu talebe henüz teklif vermediniz.",
+        )
+    if demand.status != "acik" or offer.status != "beklemede":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Bu talep artık açık değil; teklif değiştirilemez.",
+        )
+    offer.offered_price = payload.offered_price
+    offer.pickup_ready_minutes = payload.pickup_ready_minutes
+    offer.note = payload.note
+    db.commit()
+    db.refresh(offer)
+    return _hydrate_offer_responses(db, [offer], demand_neighborhood=demand.neighborhood)[0]
 
 
 def submit_merchant_offer(
@@ -710,14 +833,14 @@ def _hydrate_demand_responses(
         return []
 
     demand_ids = [d.id for d in demands]
-    category_ids = list({d.category_id for d in demands})
+    category_ids = list({d.category_id for d in demands if d.category_id is not None})
 
     categories = db.scalars(
         select(Category)
-        .options(load_only(Category.id, Category.name))
+        .options(load_only(Category.id, Category.name, Category.slug))
         .where(Category.id.in_(category_ids))
     ).all()
-    cat_map = {c.id: c.name for c in categories}
+    cat_map = {c.id: c for c in categories}
 
     offer_counts_rows = db.execute(
         select(MerchantOffer.demand_id, func.count(MerchantOffer.id))
@@ -739,6 +862,7 @@ def _hydrate_demand_responses(
 
     results: list[DemandResponse] = []
     for d in demands:
+        category = cat_map.get(d.category_id)
         same_nb = None
         already_offered = None
         if store_for_context is not None:
@@ -747,7 +871,8 @@ def _hydrate_demand_responses(
         results.append(
             _to_demand_response(
                 d,
-                category_name=cat_map.get(d.category_id),
+                category_name=category.name if category is not None else None,
+                category_slug=category.slug if category is not None else None,
                 offer_count=offer_count_map.get(d.id, 0),
                 same_neighborhood=same_nb,
                 already_offered=already_offered,
@@ -778,11 +903,20 @@ def _hydrate_offer_responses(
                 Store.city,
                 Store.district,
                 Store.neighborhood,
+                Store.address,
+                Store.primary_category_id,
             )
         )
         .where(Store.id.in_(store_ids))
     ).all()
     store_map = {s.id: s for s in stores}
+    slug_map = dict(
+        db.execute(
+            select(Category.id, Category.slug).where(
+                Category.id.in_({s.primary_category_id for s in stores if s.primary_category_id})
+            )
+        ).all()
+    )
 
     product_map: dict[int, Product] = {}
     if product_ids:
@@ -799,12 +933,13 @@ def _hydrate_offer_responses(
         if store is None:
             continue
         product = product_map.get(o.product_id) if o.product_id is not None else None
-        results.append(
-            _to_offer_response(
-                o,
-                store=store,
-                demand_neighborhood=demand_neighborhood,
-                product=product,
-            )
+        item = _to_offer_response(
+            o,
+            store=store,
+            demand_neighborhood=demand_neighborhood,
+            product=product,
         )
+        item.store_address = store.address
+        item.store_category_slug = slug_map.get(store.primary_category_id)
+        results.append(item)
     return results

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import require_roles
+from app.core.dependencies import get_current_token_payload, get_current_user, require_roles
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.common import ApiResponse, PaginatedResponse, PaginationParams
@@ -15,6 +16,7 @@ from app.schemas.demand import (
     DemandStatus,
     MerchantOfferCreateRequest,
     MerchantOfferResponse,
+    MerchantOfferUpdateRequest,
     OfferAcceptResponse,
 )
 from app.services.demand_service import (
@@ -24,7 +26,9 @@ from app.services.demand_service import (
     list_demand_offers_for_owner,
     list_merchant_nearby_demands,
     list_my_demands,
+    list_open_demands,
     submit_merchant_offer,
+    update_my_offer,
 )
 
 demands_router = APIRouter(
@@ -36,6 +40,48 @@ merchant_demands_router = APIRouter(
     prefix="/api/v1/stores/me/nearby-demands",
     tags=["Esnaf Mahalle Talepleri"],
 )
+
+
+_optional_bearer = HTTPBearer(auto_error=False)
+
+
+def get_optional_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_optional_bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Giriş yapılmışsa kullanıcıyı, yapılmamışsa None döndürür (geçersiz anahtar yine 401)."""
+    if credentials is None:
+        return None
+    return get_current_user(get_current_token_payload(request, credentials, db), db)
+
+
+@demands_router.get(
+    "",
+    response_model=PaginatedResponse[DemandResponse],
+    summary="Mahalle panosundaki açık talepleri herkese listeler",
+)
+def list_open_demands_endpoint(
+    city: str | None = Query(default=None, max_length=60),
+    district: str | None = Query(default=None, max_length=60),
+    neighborhood: str | None = Query(default=None, max_length=60),
+    category_id: int | None = Query(default=None, ge=1),
+    pagination: PaginationParams = Depends(),
+    viewer: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[DemandResponse]:
+    items, meta = list_open_demands(
+        db,
+        viewer=viewer,
+        pagination=pagination,
+        city=city,
+        district=district,
+        neighborhood=neighborhood,
+        category_id=category_id,
+    )
+    return PaginatedResponse[DemandResponse](
+        message="Talepler listelendi.", items=items, pagination=meta
+    )
 
 
 @demands_router.post(
@@ -135,6 +181,21 @@ def submit_offer_endpoint(
         message="Teklifiniz müşteriye iletildi.",
         data=offer,
     )
+
+
+@demands_router.put(
+    "/{demand_id}/offers/mine",
+    response_model=ApiResponse[MerchantOfferResponse],
+    summary="Esnafın bekleyen kendi teklifini değiştirir",
+)
+def update_my_offer_endpoint(
+    payload: MerchantOfferUpdateRequest,
+    demand_id: int = Path(..., ge=1),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> ApiResponse[MerchantOfferResponse]:
+    offer = update_my_offer(db, current_user=current_user, demand_id=demand_id, payload=payload)
+    return ApiResponse[MerchantOfferResponse](message="Teklifiniz güncellendi.", data=offer)
 
 
 @demands_router.get(

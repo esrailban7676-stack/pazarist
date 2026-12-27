@@ -40,15 +40,16 @@ class DemandRequest(Base):
         nullable=False,
     )
     title: Mapped[str] = mapped_column(String(120), nullable=False)
-    description: Mapped[str] = mapped_column(Text, nullable=False)
-    category_id: Mapped[int] = mapped_column(
+    # Ayrıntı, kategori ve bütçe isteğe bağlıdır: müşteri tek cümleyle de sorabilir
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    category_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.id", ondelete="RESTRICT"),
-        nullable=False,
+        nullable=True,
     )
     city: Mapped[str] = mapped_column(String(60), nullable=False)
     district: Mapped[str] = mapped_column(String(60), nullable=False)
     neighborhood: Mapped[str] = mapped_column(String(60), nullable=False)
-    max_budget: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    max_budget: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
     # Aciliyet: normal | bugun_lazim
     urgency: Mapped[str] = mapped_column(String(20), default="normal", nullable=False)
     # Durum: acik | karsilandi | kapali | suresi_doldu

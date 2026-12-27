@@ -28,6 +28,7 @@ NOTIFICATION_META: dict[str, tuple[str, str]] = {
     "store_verified": ("store", "shield-check"),
     "store_verification_rejected": ("store", "shield-alert"),
     "waitlist_unlocked": ("waitlist", "clock"),
+    "favorite_new_product": ("favorite", "heart"),
     "product_restocked": ("stock", "package-check"),
     "price_drop": ("price", "trending-down"),
     "demand_nearby": ("demand", "map-pin"),
@@ -268,7 +269,7 @@ def notify_nearby_demand(
             f"{neighborhood} ({district}) bölgesinden '{demand_title}' talebi açıldı. "
             "Arka rafınızdaki ürünle hemen teklif verebilirsiniz."
         ),
-        target_url=f"./esnaf-panel.html?tab=demands&demand_id={demand_id}",
+        target_url="./var-mi.html",
     )
 
 
@@ -288,7 +289,7 @@ def notify_demand_offer_created(
         notification_type="demand_offer_created",
         title="Talebinize yeni esnaf teklifi geldi!",
         message=f"{store_name}, '{demand_title}' talebiniz için {offered_price} TL teklif sundu.",
-        target_url=f"./mahallede-var-mi.html?demand_id={demand_id}",
+        target_url="./var-mi.html",
     )
 
 
@@ -309,7 +310,7 @@ def notify_demand_offer_accepted(
         message=(
             f"'{demand_title}' talebi için sunduğunuz {offered_price} TL tutarındaki teklif kabul edildi."
         ),
-        target_url=f"./esnaf-panel.html?tab=demands&demand_id={demand_id}",
+        target_url="./var-mi.html",
     )
 
 
@@ -654,7 +655,7 @@ def notify_repair_appointment_created(
         notification_type="repair_appointment_created",
         title="Yeni tamir randevusu talebi",
         message=f"'{service_title}' hizmetiniz için {preferred_date_str} tarihli yeni bir tamir randevusu talebi var.",
-        target_url="./esnaf-panel.html",
+        target_url="./esnaf-panel.html?sekme=tamir",
     )
 
 
