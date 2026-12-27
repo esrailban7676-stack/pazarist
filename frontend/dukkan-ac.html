@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Dükkân aç | Pazarist</title>
+    <meta name="description" content="Dükkânını Pazarist'te ücretsiz aç: nasıl çalışır, neler gerekir?" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/home.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main open-store">
+      <section class="open-hero">
+        <div class="container open-hero-inner">
+          <div>
+            <h1>Dükkânını internete taşı</h1>
+            <p>Adını yaz, ne sattığını seç, rafını doldur. Komisyon yok, aidat yok.</p>
+            <a class="btn" data-open-cta href="./kayit.html?rol=esnaf">Dükkânımı aç</a>
+          </div>
+          <div id="open-figure" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="container home-section" aria-labelledby="open-steps-heading">
+        <h2 id="open-steps-heading">Üç adımda açılır</h2>
+        <ol class="open-steps">
+          <li><strong>Hesabını aç</strong>Adın, e-postan ve bir parola yeter.</li>
+          <li><strong>Dükkânını anlat</strong>Türünü, adresini ve çalışma saatlerini gir. Figürün sen yazdıkça çizilir.</li>
+          <li><strong>Onayı bekle</strong>Yönetici başvurunu inceler. Bu sırada ürünlerini eklemeye başlayabilirsin.</li>
+        </ol>
+      </section>
+
+      <section class="container home-section" aria-labelledby="open-gains-heading">
+        <h2 id="open-gains-heading">Dükkânınla neler yaparsın?</h2>
+        <dl class="open-gains">
+          <div><dt>Rafını yönet</dt><dd>Ürünün fiyatını ve stoğunu telefondan değiştir. Eski malını arka rafa koy.</dd></div>
+          <div><dt>Siparişi hazırla</dt><dd>Müşteri koduyla gelir, ödemesini dükkânda nakit ya da kartla yapar.</dd></div>
+          <div><dt>Mahallenin aradığını gör</dt><dd>"Var mı?" panosunda ilçendeki istekler önüne düşer, fiyatını verirsin.</dd></div>
+          <div><dt>Afişini as</dt><dd>Karekodlu afişini yazdır, vitrine as. Geçen herkes rafını telefonunda görsün.</dd></div>
+        </dl>
+      </section>
+
+      <section class="container home-section open-faq" aria-labelledby="open-faq-heading">
+        <h2 id="open-faq-heading">Aklına takılanlar</h2>
+        <details><summary>Hangi illerden açabilirim?</summary><p>81 ilin hepsinden. İlini ve ilçeni listeden seçer, mahalleni yazarsın.</p></details>
+        <details><summary>Ücreti var mı?</summary><p>Hayır. Dükkân açmak, ürün eklemek ve sipariş almak ücretsiz.</p></details>
+        <details><summary>Kargo yapmam gerekir mi?</summary><p>Hayır. Müşteri gelip alır. İstersen mahallene teslimat da yaparsın.</p></details>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/dukkanAc.js"></script>
+  </body>
+</html>

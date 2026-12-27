@@ -10,7 +10,7 @@ import { renderCollectionStrip } from "../components/collectionStrip.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { createProductCard } from "../components/productCard.js";
-import { createEmptyPlot, createShopCard } from "../components/shopCard.js";
+import { createShopCard } from "../components/shopCard.js";
 import { createFigureIcon, createShopFigure } from "../components/shopFigure.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
 import { createStoryCard } from "../components/storyCard.js";
@@ -104,10 +104,6 @@ function renderStores(stores, products, favoriteIds = new Set()) {
       isFavorite: favoriteIds.has(store.id),
     })
   );
-  const role = currentUser?.role;
-  if (!role || role === "esnaf") {
-    cards.push(createEmptyPlot(visible.length, { isMerchant: role === "esnaf" }));
-  }
   if (cards.length === 0) {
     renderEmptyState(storesGrid, {
       title: "Henüz açılmış dükkân yok",
@@ -172,6 +168,9 @@ async function loadStories() {
   }
 }
 
+document
+  .querySelector("#home-open [data-figure]")
+  .appendChild(createShopFigure({ name: "Senin dükkânın", decorative: true, empty: true }));
 renderStreet();
 loadCategories();
 loadStories();
@@ -179,5 +178,7 @@ renderCollectionStrip(document.getElementById("home-collections"));
 
 initNavbar({ activePage: "home" }).then((user) => {
   currentUser = user;
+  // Dükkân açma daveti yalnızca hesabı olmayan ziyaretçiye
+  document.getElementById("home-open").hidden = Boolean(user);
   loadHomeData();
 });

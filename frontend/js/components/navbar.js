@@ -153,6 +153,7 @@ function renderHeader(headerEl, user, activePage) {
     navActions.appendChild(createAccountMenu(user, activePage));
   } else {
     navActions.append(
+      makeNavLink("./dukkan-ac.html", "Dükkân aç", "open-store", activePage),
       createEl("a", {
         className: "btn btn-outline",
         text: "Giriş yap",
@@ -194,7 +195,7 @@ function renderHeader(headerEl, user, activePage) {
 
 const FOOTER_GROUPS = [
   ["Çarşı", [["./kesif.html", "Keşfet"], ["./sokak.html", "Mahalle sokağı"], ["./var-mi.html", "Mahallede var mı?"], ["./tamir-rehberi.html", "Tamir rehberi"], ["./askida-mahalle.html", "Askıda Mahalle"], ["./suzgec.html", "Akıllı Süzgeç"]]],
-  ["Esnaf", [["./kayit.html?rol=esnaf", "Dükkân aç"], ["./esnaf-panel.html", "Esnaf paneli"], ["./kosullar.html", "Kullanım koşulları"]]],
+  ["Esnaf", [["./dukkan-ac.html", "Dükkân aç"], ["./esnaf-panel.html", "Esnaf paneli"], ["./kosullar.html", "Kullanım koşulları"]]],
   ["Pazarist", [["./hakkimizda.html", "Hakkımızda"], ["./iletisim.html", "İletişim"], ["./kvkk.html", "KVKK metni"]]],
 ];
 
@@ -209,7 +210,7 @@ function renderFooter(footerEl) {
           children: [
             createEl("strong", { text: "Pazarist" }),
             createEl("p", { text: "Mahalle esnafının dijital vitrini." }),
-            createEl("p", { text: "Final projesidir, dükkânlar ve ürünler örnektir." }),
+            createEl("p", { text: "81 ilin esnafına açık." }),
           ],
         }),
         ...FOOTER_GROUPS.map(([title, links]) =>
@@ -222,6 +223,10 @@ function renderFooter(footerEl) {
           })
         ),
       ],
+    }),
+    createEl("p", {
+      className: "container footer-note",
+      text: `© ${new Date().getFullYear()} Pazarist. Okul projesidir; dükkânlar, ürünler ve kişiler örnektir.`,
     })
   );
 }

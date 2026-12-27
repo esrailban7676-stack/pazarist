@@ -361,6 +361,10 @@ select {
   text-decoration: none;
 }
 
+.footer-note {
+  margin-block: var(--space-3) 0;
+}
+
 .footer-inner a:hover {
   text-decoration: underline;
 }
@@ -438,6 +442,25 @@ select {
 
   .sidebar-layout {
     grid-template-columns: 290px minmax(0, 1fr);
+  }
+}
+
+/* Dar masaüstü: menü tek satırda kalsın */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .navbar-inner .nav-link,
+  .nav-actions .btn {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .nav-actions .btn {
+    padding-inline: 0.875rem;
+  }
+
+  .nav-links,
+  .nav-actions {
+    gap: 0.25rem;
   }
 }
 

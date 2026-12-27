@@ -221,6 +221,115 @@
   margin-top: auto;
 }
 
+/* ---------- 7. Dükkân aç: ana sayfanın sonu ve dukkan-ac.html ---------- */
+.home-open {
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.home-open + .site-footer,
+.home:has(.home-open:not([hidden])) + .site-footer {
+  margin-top: 0;
+}
+
+.home-open-inner,
+.open-hero-inner {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.home-open p,
+.open-hero p {
+  max-width: 44ch;
+  margin: var(--space-1-5) 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.home-open .btn,
+.home-open .btn:hover:not(:disabled) {
+  background: var(--color-sun);
+  color: #2a174f;
+}
+
+.home-open .shop-figure,
+.open-hero .shop-figure {
+  display: block;
+  width: min(260px, 70%);
+  height: auto;
+  margin-inline: auto;
+}
+
+.open-store.page-main {
+  padding-block: 0 var(--space-4);
+}
+
+.open-hero {
+  background: var(--color-sun);
+}
+
+.open-hero h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.open-store h2 {
+  margin: 0;
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.open-steps,
+.open-gains {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+}
+
+.open-steps {
+  padding-left: 1.5rem;
+  font-size: var(--text-lg);
+}
+
+.open-steps li::marker {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.open-steps strong,
+.open-gains dt {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+.open-gains dd {
+  max-width: 46ch;
+  margin: var(--space-0-5) 0 0;
+}
+
+.open-faq details {
+  max-width: 760px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.open-faq summary {
+  padding-block: var(--space-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.open-faq details p {
+  margin: 0 0 var(--space-2);
+}
+
 /* ---------- Kırılımlar ---------- */
 @media (min-width: 640px) {
   .home-cats {
@@ -230,6 +339,19 @@
 }
 
 @media (min-width: 860px) {
+  .home-open-inner,
+  .open-hero-inner {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .open-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .open-gains {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .home-street .shop-figure:nth-child(1),
   .home-street .shop-figure:nth-child(5) {
     display: block;

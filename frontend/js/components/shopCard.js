@@ -1,5 +1,5 @@
 /**
- * Pazarist Figürlü Dükkân Kartı ve "Boş Arsa" Daveti (XSS-Güvenli)
+ * Pazarist Figürlü Dükkân Kartı (XSS-Güvenli)
  */
 import { createEl } from "../api/client.js";
 import { storeOpenState } from "../utils/storeHours.js";
@@ -33,7 +33,7 @@ export function createShopCard(store, { categorySlug, user, isFavorite, onFavori
     Number(store.review_count) > 0 &&
       `${Number(store.average_rating).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} puan`,
   ].filter(Boolean);
-  const place = [store.neighborhood, store.district].filter(Boolean).join(", ");
+  const place = [store.neighborhood, [store.district, store.city].filter(Boolean).join("/")].filter(Boolean).join(", ");
   const openState = createOpenState(store);
 
   const card = createEl("article", {
@@ -68,38 +68,4 @@ export function createShopCard(store, { categorySlug, user, isFavorite, onFavori
   });
   card.style.setProperty("--shop-soft", themeForCategory(slug).soft);
   return card;
-}
-
-/**
- * Esnafı dükkân açmaya davet eden kart; ızgaranın son satırında kalan yeri doldurur.
- * @param {number} storeCount Kendisinden önceki dükkân sayısı
- * @param {{ isMerchant?: boolean }} [opts]
- */
-export function createEmptyPlot(storeCount, { isMerchant = false } = {}) {
-  return createEl("aside", {
-    className: "shop-plot",
-    attrs: {
-      "data-span-2": 2 - (storeCount % 2),
-      "data-span-3": 3 - (storeCount % 3),
-    },
-    children: [
-      createShopFigure({ name: "Senin dükkânın", decorative: true, empty: true }),
-      createEl("div", {
-        className: "shop-plot-copy",
-        children: [
-          createEl("h3", { text: isMerchant ? "Rafına yeni ürün ekle" : "Buraya senin dükkânın gelsin" }),
-          createEl("p", {
-            text: isMerchant
-              ? "Ürünlerini ve siparişlerini esnaf panelinden yönetebilirsin."
-              : "Esnafsan hesabını aç, dükkânını anlat, ürünlerini ekle. Ücretsiz.",
-          }),
-          createEl("a", {
-            className: "btn",
-            text: isMerchant ? "Esnaf paneline git" : "Dükkânımı aç",
-            attrs: { href: isMerchant ? "./esnaf-panel.html" : "./kayit.html?rol=esnaf" },
-          }),
-        ],
-      }),
-    ],
-  });
 }
