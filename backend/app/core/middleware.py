@@ -47,6 +47,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "Permissions-Policy",
             "geolocation=(), microphone=(), camera=()",
         )
+        if get_settings().serve_frontend:
+            # Nginx'li kurulumda bu başlığı Nginx ekler
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         response.headers.setdefault("Cross-Origin-Resource-Policy", "same-site")
         # Sipariş, adres gibi kişisel yanıtlar tarayıcı ve vekil önbelleğinde kalmasın

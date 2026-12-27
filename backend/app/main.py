@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core.config import get_settings
+from app.core.config import PROJECT_ROOT, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.middleware import BodySizeLimitMiddleware, RateLimitMiddleware, SecurityHeadersMiddleware
 from app.routers.admin_audit import router as admin_audit_router
@@ -99,6 +99,22 @@ class CachedStaticFiles(StaticFiles):
         response = await super().get_response(path, scope)
         if response.status_code == 200:
             response.headers.setdefault("Cache-Control", "public, max-age=86400")
+        return response
+
+
+class FrontendFiles(StaticFiles):
+    """Nginx olmayan yayında site dosyalarını sunar; bulunamayan sayfada 404.html döner."""
+
+    async def __call__(self, scope, receive, send) -> None:  # type: ignore[override]
+        headers = [(name, value) for name, value in scope["headers"] if name.lower() != b"range"]
+        await super().__call__({**scope, "headers": headers}, receive, send)
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        parts = path.replace("\\", "/").split("/")
+        if parts[0] == "api" or any(part.startswith(".") and part != "." for part in parts):
+            raise HTTPException(status_code=404)
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
         return response
 
 
@@ -200,6 +216,8 @@ def create_app() -> FastAPI:
         CachedStaticFiles(directory=str(settings.upload_path)),
         name="uploads",
     )
+    if settings.serve_frontend:
+        app.mount("/", FrontendFiles(directory=str(PROJECT_ROOT / "frontend"), html=True), name="site")
     return app
 
 

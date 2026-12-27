@@ -61,6 +61,11 @@ class Settings(BaseSettings):
 
     # Yalnızca güvenilen bir ters vekil (nginx vb.) arkasında açılır
     trust_proxy_headers: bool = Field(default=False)
+    # Barındırma servisinin kendisinin yazdığı, ziyaretçinin değiştiremediği adres başlığı (Render: CF-Connecting-IP)
+    client_ip_header: str = Field(default="")
+
+    # Nginx yoksa siteyi de API sunar (render.yaml)
+    serve_frontend: bool = Field(default=False)
 
     # E-posta (boşsa sıfırlama kodu geliştirme ortamında sunucu penceresine yazılır)
     smtp_host: str = Field(default="")

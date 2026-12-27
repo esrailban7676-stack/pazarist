@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core import security, totp
 from app.core.config import PROJECT_ROOT, Settings, get_settings
 from app.core.middleware import CSP_POLICY, MAX_JSON_BODY_BYTES, EndpointRateLimiter, RateLimitRule, endpoint_rate_limiter
-from app.db import demo
+from app.db import bulut, demo
 from app.db.create_admin import create_admin, set_two_factor
 from app.main import create_app
 
@@ -212,3 +212,39 @@ def test_well_known_passwords_are_refused(password: str) -> None:
 
 def test_personal_answers_are_not_cached(client: TestClient) -> None:
     assert client.get("/api/v1/auth/me").headers["Cache-Control"] == "no-store"
+
+
+def test_single_service_serves_site_and_api(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SERVE_FRONTEND", "true")
+    monkeypatch.setenv("CLIENT_IP_HEADER", "CF-Connecting-IP")
+    get_settings.cache_clear()
+    try:
+        site = TestClient(create_app())
+        home = site.get("/")
+        assert home.status_code == 200 and "Pazarist" in home.text
+        assert home.headers["Content-Security-Policy"] == CSP_POLICY
+        assert "max-age" in home.headers["Strict-Transport-Security"]
+        assert site.get("/yok.html").status_code == 404
+        assert "Pazarist" in site.get("/yok.html").text
+        assert site.get("/api/v1/yok").json()["success"] is False
+        for path in ("/.env", "/../.env", "/%2e%2e/.env", "/../backend/app/main.py", "/%2e%2e/render.yaml"):
+            assert site.get(path).status_code == 404
+        # Ziyaretçinin yazdığı adres değil, servisin yazdığı adres sayılır
+        codes = [
+            site.post("/api/v1/auth/refresh", json={}, headers={"X-Forwarded-For": f"9.9.9.{i}", "CF-Connecting-IP": "5.5.5.5"}).status_code
+            for i in range(121)
+        ]
+        assert codes[-1] == 429
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+
+
+def test_cloud_setup_needs_private_passwords(db_session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ADMIN_EMAIL", "yonetici@ornek.com")
+    monkeypatch.setenv("ADMIN_PASSWORD", "UzunBirParola2026")
+    monkeypatch.delenv("DEMO_PASSWORD", raising=False)
+    assert bulut.main() == 1
+    for bad in (demo.DEMO_PASSWORD, "UzunBirParola2026"):
+        monkeypatch.setenv("DEMO_PASSWORD", bad)
+        assert bulut.main() == 1

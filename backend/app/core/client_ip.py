@@ -9,7 +9,12 @@ from app.core.config import get_settings
 
 def client_ip(request: Request) -> str:
     """X-Forwarded-For başlığını isteyen herkes yazabilir; yalnızca güvenilen vekil arkasında okunur."""
-    if get_settings().trust_proxy_headers:
+    settings = get_settings()
+    if settings.client_ip_header:
+        address = request.headers.get(settings.client_ip_header, "").strip()
+        if address:
+            return address[:64]
+    if settings.trust_proxy_headers:
         forwarded_for = request.headers.get("X-Forwarded-For")
         if forwarded_for:
             # Vekilin eklediği son adres güvenilirdir; öncekileri istemci uydurabilir

@@ -1,0 +1,40 @@
+# Pazarist'i Render'ın ücretsiz planında yayınlar: tek servis hem siteyi hem API'yi sunar, HTTPS hazır gelir.
+# Kurulum adımları: docs/UCRETSIZ_YAYIN.md
+services:
+  - type: web
+    name: pazarist
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: >-
+      pip install -r backend/requirements.txt &&
+      cd backend && rm -f pazarist-canli.db &&
+      python -m alembic upgrade head && python -m app.db.bulut
+    # Tek işçi: hız sınırı ve önbellekler bellekte tutulur
+    startCommand: >-
+      cd backend && python -m app.db.bulut &&
+      python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-server-header --limit-concurrency 100
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:///pazarist-canli.db
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      # Site ve API aynı adreste: başka siteye izin gerekmez
+      - key: CORS_ORIGINS
+        value: ""
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      # Aşağıdakileri Render kurulumda sorar, GitHub'a yazılmaz
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
