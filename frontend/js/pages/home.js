@@ -178,7 +178,7 @@ renderCollectionStrip(document.getElementById("home-collections"));
 
 initNavbar({ activePage: "home" }).then((user) => {
   currentUser = user;
-  // Dükkân açma daveti yalnızca hesabı olmayan ziyaretçiye
-  document.getElementById("home-open").hidden = Boolean(user);
+  // Dükkân açma daveti ziyaretçiye ve müşteriye görünür; esnafın zaten dükkânı var
+  document.getElementById("home-open").hidden = Boolean(user) && user.role !== "musteri";
   loadHomeData();
 });

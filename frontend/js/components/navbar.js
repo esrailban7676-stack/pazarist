@@ -144,6 +144,7 @@ function renderHeader(headerEl, user, activePage) {
   const navActions = createEl("div", { className: "nav-actions" });
   if (user) {
     if (user.role === "musteri") {
+      navActions.appendChild(makeNavLink("./dukkan-ac.html", "Dükkân aç", "open-store", activePage));
       navActions.appendChild(makeNavLink("./sepet.html", "Sepetim", "cart", activePage));
     } else if (user.role === "esnaf") {
       navActions.appendChild(makeNavLink("./esnaf-panel.html", "Dükkânım", "merchant", activePage));
