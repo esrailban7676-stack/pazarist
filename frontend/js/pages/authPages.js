@@ -62,13 +62,23 @@ if (loginForm) {
     const password = byId("login-password");
     if (!isEmail(email.value.trim())) return showError(errorBox, "E-posta adresini kontrol et.", email);
     if (!password.value) return showError(errorBox, "Parolanı yaz.", password);
+    const codeGroup = byId("login-code-group");
+    const code = byId("login-code");
+    if (!codeGroup.hidden && !/^\d{6}$/.test(code.value.trim())) return showError(errorBox, "6 haneli kodu yaz.", code);
     showError(errorBox);
     try {
       const data = await withBusy(e.submitter, "Giriş yapılıyor…", () =>
-        loginUser({ email: email.value.trim(), password: password.value })
+        loginUser({ email: email.value.trim(), password: password.value, code: codeGroup.hidden ? "" : code.value.trim() })
       );
       goInside(data.user);
     } catch (err) {
+      // 428: parola doğru, hesapta iki aşamalı giriş açık
+      if (err.status === 428) {
+        codeGroup.hidden = false;
+        code.focus();
+        return;
+      }
+      code.value = "";
       showError(errorBox, errorText(err));
     }
   });

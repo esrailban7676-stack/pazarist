@@ -127,7 +127,7 @@ def refresh_endpoint(
         if payload and payload.refresh_token
         else request.cookies.get(REFRESH_COOKIE_NAME)
     )
-    token_data = refresh_user_session(db, raw_refresh)
+    token_data = refresh_user_session(db, raw_refresh, client_ip=resolve_client_ip(request))
     _set_refresh_cookie(response, token_data.refresh_token)
     return ApiResponse[TokenResponse](
         success=True,

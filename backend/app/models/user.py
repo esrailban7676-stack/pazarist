@@ -25,6 +25,10 @@ class User(TimestampMixin, Base):
     # Kullanım koşulları ve KVKK metninin onaylandığı an (eski hesaplarda boş)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # İki aşamalı giriş: doluysa parolanın yanında telefondaki kod da istenir (core/totp.py)
+    totp_nonce: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    totp_last_step: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
     stores: Mapped[list["Store"]] = relationship("Store", back_populates="owner")
     revoked_tokens: Mapped[list["RevokedToken"]] = relationship(
         "RevokedToken",

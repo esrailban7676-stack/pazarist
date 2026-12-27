@@ -39,6 +39,19 @@ ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw --force enable
 
+# Sunucuya anahtarla girildiyse parola ile SSH kapanır; anahtar yoksa dokunulmaz, yoksa dışarıda kalınırdı
+OWNER_HOME="$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)"
+if [[ -s "$OWNER_HOME/.ssh/authorized_keys" ]]; then
+  cat > /etc/ssh/sshd_config.d/10-pazarist.conf <<'SSH'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+MaxAuthTries 4
+X11Forwarding no
+SSH
+  if sshd -t; then systemctl reload ssh || true; else rm -f /etc/ssh/sshd_config.d/10-pazarist.conf; fi
+fi
+
 step "3/9 Proje"
 if [[ -d "$ROOT/.git" ]]; then git -C "$ROOT" pull --ff-only; else git clone -q "$REPO" "$ROOT"; fi
 id "$APP_USER" >/dev/null 2>&1 || adduser --system --group --no-create-home --home "$ROOT" --shell /usr/sbin/nologin "$APP_USER"
@@ -106,6 +119,10 @@ step "6/9 Yönetici hesabın ($EMAIL, parola en az 12 karakter)"
 if ! as_app -m app.db.create_admin "$EMAIL"; then
   echo "Hesap daha önce açıldıysa sorun yok. Açılmadıysa bu betiği yeniden çalıştır."
 fi
+read -rp "Yönetici girişinde telefon kodu da istensin mi? Google Authenticator gerekir. (e/h) " CEVAP || CEVAP=h
+if [[ "$CEVAP" == [eE]* ]] && ! as_app -m app.db.create_admin "$EMAIL" --iki-asama; then
+  echo "Kurulmadı, site etkilenmez. Sonra yeniden denersin: docs/CANLI_YAYIN_REHBERI.md"
+fi
 
 step "7/9 Örnek dükkânlar"
 as_app -m app.db.demo --canli | tee /dev/tty
@@ -135,6 +152,20 @@ nginx -t
 systemctl enable nginx
 systemctl restart nginx
 curl -fsS "https://$DOMAIN/api/v1/health" >/dev/null || stop "Site dışarıdan açılmadı. Sunucu panelinde 443 numaralı kapıyı kontrol et."
+
+# Her gece yedek: veritabanı ve yüklenen görseller, son 7 gün saklanır
+cat > /etc/cron.daily/pazarist-yedek <<'YEDEK'
+#!/bin/bash
+set -euo pipefail
+umask 077
+mkdir -p /var/backups/pazarist
+gun="$(date +%F)"
+mariadb-dump --single-transaction pazarist_prod | gzip > "/var/backups/pazarist/veritabani-$gun.sql.gz"
+tar -czf "/var/backups/pazarist/gorseller-$gun.tar.gz" -C /srv/pazarist uploads
+find /var/backups/pazarist -type f -mtime +7 -delete
+YEDEK
+chmod 755 /etc/cron.daily/pazarist-yedek
+/etc/cron.daily/pazarist-yedek && echo "İlk yedek alındı: /var/backups/pazarist"
 
 cat <<SON
 

@@ -102,6 +102,8 @@ cd backend
 sudo -u pazarist .venv/bin/alembic upgrade head
 sudo -u pazarist .venv/bin/python -m app.db.seed                       # kategoriler ve 81 il
 sudo -u pazarist .venv/bin/python -m app.db.create_admin sen@alanadin.com
+sudo -u pazarist .venv/bin/python -m app.db.create_admin sen@alanadin.com --iki-asama   # telefon kodu (önerilir)
+# Telefon kaybolursa: aynı komut, sonunda --iki-asama-kapat
 sudo -u pazarist .venv/bin/python -m app.db.demo --canli               # istersen örnek dükkânlar
 ```
 

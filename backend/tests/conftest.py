@@ -33,6 +33,7 @@ from app.core.cache import category_cache, collection_cache, location_cache, sea
 from app.core.config import get_settings
 from app.core.middleware import endpoint_rate_limiter
 from app.core.security import (
+    account_login_limiter,
     contact_rate_limiter,
     login_rate_limiter,
     password_reset_limiter,
@@ -48,6 +49,7 @@ import app.models  # noqa: F401
 def reset_security_state() -> Generator[None, None, None]:
     """Her test öncesi/sonrası bellek içi hız sınırlayıcı, iptal, vitrin, kategori, konum ve arama önbelleklerini sıfırlar."""
     login_rate_limiter.reset()
+    account_login_limiter.reset()
     password_reset_limiter.reset()
     contact_rate_limiter.reset()
     endpoint_rate_limiter.reset()
@@ -62,6 +64,7 @@ def reset_security_state() -> Generator[None, None, None]:
     impact_cache.clear()
     yield
     login_rate_limiter.reset()
+    account_login_limiter.reset()
     password_reset_limiter.reset()
     contact_rate_limiter.reset()
     endpoint_rate_limiter.reset()

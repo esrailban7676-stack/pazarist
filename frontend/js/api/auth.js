@@ -137,12 +137,12 @@ export async function registerUser({ email, password, full_name, phone = null, r
 
 /**
  * Kullanıcı girişi yapar ve oturum durumunu bellekte saklar (`POST /api/v1/auth/login`).
- * @param {{ email: string, password: string }} credentials
+ * @param {{ email: string, password: string, code?: string }} credentials - `code` yalnızca iki aşamalı girişte
  */
-export async function loginUser({ email, password }) {
+export async function loginUser({ email, password, code }) {
   const payload = await requestAuthJson(AUTH_ENDPOINTS.login, {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(code ? { email, password, code } : { email, password }),
   });
   setSessionState(payload.data?.access_token ?? null, payload.data?.user ?? null);
   return payload.data;

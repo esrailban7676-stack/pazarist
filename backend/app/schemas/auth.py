@@ -96,6 +96,7 @@ class LoginRequest(StrictSchema):
 
     email: EmailStr = Field(..., max_length=191)
     password: str = Field(..., min_length=1, max_length=128)
+    code: str | None = Field(default=None, pattern=r"^[0-9]{6}$")
 
     @field_validator("email", mode="after")
     @classmethod

@@ -54,6 +54,21 @@ class TokenPayload:
     expires_at: datetime
 
 
+# Parola listelerinde en başta denenenler; harf ve rakam içerseler de korumazlar
+_COMMON_PASSWORDS = frozenset(
+    """
+    12345678a a12345678 a1234567 1234567a abc12345 abc123456 abcd1234 abcd12345 abcdef123 aa123456
+    asd12345 asdf1234 asd123456 asdfgh123 1q2w3e4r 1q2w3e4r5t q1w2e3r4 qwe12345 qwer1234 qwerty12
+    qwerty123 qwerty1234 qwerty12345 1qaz2wsx zaq12wsx password1 password12 password123 passw0rd
+    p4ssw0rd parola12 parola123 parola1234 sifre123 sifre1234 sifre12345 şifre123 şifre1234 admin123
+    admin1234 admin12345 yonetici1 yonetici123 yönetici123 iloveyou1 welcome1 welcome123 letmein1
+    letmein123 turkiye1 turkiye123 türkiye1 türkiye123 istanbul34 ankara06 izmir35 galatasaray1
+    galatasaray1905 fenerbahce1 fenerbahce1907 besiktas1 besiktas1903 trabzonspor61 atatürk1881
+    ataturk1881 ataturk1923 123456789a a123456789 1a2b3c4d test1234 test12345 deneme123 deneme1234
+    """.split()
+)
+
+
 def validate_password_strength(password: str) -> str:
     """Parola karmaşıklık kuralını uygular: en az 8 karakter, en az 1 harf ve 1 rakam."""
     if not isinstance(password, str) or len(password) < 8:
@@ -65,6 +80,8 @@ def validate_password_strength(password: str) -> str:
     has_digit = any(ch.isdigit() for ch in password)
     if not (has_letter and has_digit):
         raise ValueError("Parola en az bir harf ve bir rakam içermelidir.")
+    if password.casefold() in _COMMON_PASSWORDS or len(set(password)) < 4:
+        raise ValueError("Bu parola çok bilinen parolalardan. Tahmin edilmesi daha zor bir parola seç.")
     return password
 
 
@@ -283,6 +300,22 @@ def revoke_token(
     revoked_token_cache.add(payload.jti, payload.expires_at)
 
 
+def was_rotated_long_ago(db: Session, jti: str, *, grace_seconds: int = 60) -> bool:
+    """Yenilenmiş eski anahtar sonradan yine kullanılıyorsa büyük ihtimalle kopyalanmıştır.
+
+    Aynı anda açılan iki sekme eski anahtarı saniyeler içinde yollayabilir; bu kısa süre sayılmaz.
+    """
+    row = db.execute(
+        select(RevokedToken.reason, RevokedToken.revoked_at).where(RevokedToken.jti == jti)
+    ).first()
+    if row is None or row[0] != "refresh_rotation":
+        return False
+    revoked_at: datetime = row[1]
+    if revoked_at.tzinfo is None:
+        revoked_at = revoked_at.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) - revoked_at > timedelta(seconds=grace_seconds)
+
+
 def is_token_revoked(db: Session, jti: str) -> bool:
     """Token'ın iptal edilip edilmediğini önce TTL önbelleğinde, sonra `revoked_tokens` tablosunda kontrol eder."""
     if revoked_token_cache.contains(jti):
@@ -309,7 +342,9 @@ class LoginRateLimiter:
         *,
         max_attempts: int = 5,
         window_seconds: int = 300,
+        prune_at: int = 5_000,
     ) -> None:
+        self.prune_at = prune_at
         self.max_attempts = max_attempts
         self.window_seconds = window_seconds
         self._lock = Lock()
@@ -336,6 +371,9 @@ class LoginRateLimiter:
         """Başarısız giriş denemesini kaydeder."""
         now = time.monotonic()
         with self._lock:
+            if len(self._attempts) >= self.prune_at:
+                cutoff = now - self.window_seconds
+                self._attempts = {k: b for k, b in self._attempts.items() if b and b[-1] > cutoff}
             bucket = self._prune_locked(key, now)
             bucket.append(now)
 
@@ -351,6 +389,8 @@ class LoginRateLimiter:
 
 
 login_rate_limiter = LoginRateLimiter(max_attempts=5, window_seconds=300)
+# Tek hesaba çok sayıda adresten deneme: bir adres tek başına bu sınıra ulaşamaz, yani başkasını kilitleyemez
+account_login_limiter = LoginRateLimiter(max_attempts=20, window_seconds=900)
 
 password_reset_limiter = LoginRateLimiter(max_attempts=3, window_seconds=900)
 contact_rate_limiter = LoginRateLimiter(max_attempts=5, window_seconds=900)

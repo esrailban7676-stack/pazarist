@@ -39,6 +39,11 @@
               <label class="form-label" for="login-password">Parola</label>
               <input id="login-password" class="input" type="password" autocomplete="current-password" required data-password />
             </div>
+            <div id="login-code-group" class="form-group" hidden>
+              <label class="form-label" for="login-code">Telefonundaki kod</label>
+              <input id="login-code" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="login-code-hint" />
+              <span id="login-code-hint" class="form-hint">Doğrulama uygulamasının gösterdiği 6 haneli kod.</span>
+            </div>
             <a class="auth-forgot" href="./parolami-unuttum.html">Parolamı unuttum</a>
             <button class="btn btn-block" type="submit">Giriş yap</button>
           </form>

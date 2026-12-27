@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,10 +11,11 @@ from PIL import Image
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from app.core import security, totp
 from app.core.config import PROJECT_ROOT, Settings, get_settings
-from app.core.middleware import CSP_POLICY, MAX_JSON_BODY_BYTES, EndpointRateLimiter, RateLimitRule
+from app.core.middleware import CSP_POLICY, MAX_JSON_BODY_BYTES, EndpointRateLimiter, RateLimitRule, endpoint_rate_limiter
 from app.db import demo
-from app.db.create_admin import create_admin
+from app.db.create_admin import create_admin, set_two_factor
 from app.main import create_app
 
 STRONG_KEY = "q7Zt0vXbN4mLr9KpWc2Hs8YgEd5Ju1TfAo6RiBx3QnMkUhVw"
@@ -104,10 +106,11 @@ def test_admin_account_needs_long_password(db_session: Session) -> None:
 
 
 def test_deploy_files_send_the_same_policy() -> None:
-    policy = CSP_POLICY.replace("; frame-ancestors", "; object-src 'none'; frame-ancestors")
     nginx = (PROJECT_ROOT / "deploy" / "guvenlik-basliklari.conf").read_text(encoding="utf-8")
     caddy = (PROJECT_ROOT / "deploy" / "Caddyfile.example").read_text(encoding="utf-8")
-    assert policy in nginx and policy in caddy
+    assert CSP_POLICY in nginx and CSP_POLICY in caddy
+    for name in ("Cross-Origin-Opener-Policy", "Cross-Origin-Resource-Policy"):
+        assert name in nginx and name in caddy
 
 
 def test_demo_accounts_never_use_the_known_password_live(
@@ -120,3 +123,92 @@ def test_demo_accounts_never_use_the_known_password_live(
     login = {"email": demo.DEMO_CUSTOMER, "password": demo.DEMO_PASSWORD}
     assert client.post("/api/v1/auth/login", json=login).status_code == 401
     assert client.post("/api/v1/auth/login", json={**login, "password": "rastgele-Uzun-7a"}).status_code == 200
+
+
+def test_totp_matches_the_published_examples() -> None:
+    """RFC 6238 ek B'deki örnek değerlerin son 6 hanesi."""
+    secret = b"12345678901234567890"
+    for moment, code in ((59, "287082"), (1111111109, "081804"), (1234567890, "005924"), (20000000000, "353130")):
+        assert totp.code_at(secret, moment // 30) == code
+
+
+def _phone_code(nonce: str, drift: int = 0) -> str:
+    return totp.code_at(totp._secret(nonce), int(time.time() // 30) + drift)
+
+
+def test_admin_login_asks_for_the_phone_code(client: TestClient, db_session: Session) -> None:
+    login = {"email": "yonetici@ornek.com", "password": "UzunBirParola2026"}
+    create_admin(db_session, **login)
+    nonce = totp.new_nonce()
+    with pytest.raises(ValueError):
+        set_two_factor(db_session, email=login["email"], nonce=nonce, code="abc")
+    assert client.post("/api/v1/auth/login", json=login).status_code == 200
+    set_two_factor(db_session, email=login["email"], nonce=nonce, code=_phone_code(nonce, -1))
+
+    first = client.post("/api/v1/auth/login", json=login)
+    assert (first.status_code, first.json().get("data")) == (428, None)
+    # Parola yanlışken kodun gerektiği belli edilmez
+    assert client.post("/api/v1/auth/login", json={**login, "password": "Yanlis12345678"}).status_code == 401
+    assert client.post("/api/v1/auth/login", json={**login, "code": _phone_code(nonce, 40)}).status_code == 401
+    good = {**login, "code": _phone_code(nonce)}
+    assert client.post("/api/v1/auth/login", json=good).status_code == 200
+    assert client.post("/api/v1/auth/login", json=good).status_code == 401, "aynı kod ikinci kez geçti"
+
+    set_two_factor(db_session, email=login["email"], nonce=None)
+    assert client.post("/api/v1/auth/login", json=login).status_code == 200
+
+
+def _register(client: TestClient, email: str) -> dict[str, str]:
+    login = {"email": email, "password": "GucluParola2026"}
+    person = {**login, "full_name": "Deneme Kişi", "role": "musteri", "terms_accepted": True}
+    assert client.post("/api/v1/auth/register", json=person).status_code == 201
+    return login
+
+
+def test_stolen_refresh_token_closes_every_session(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    login = _register(client, "calinan@ornek.com")
+    client.post("/api/v1/auth/login", json=login)
+    stolen = client.cookies.get(security.REFRESH_COOKIE_NAME)
+    access = client.post("/api/v1/auth/refresh", json={}).json()["data"]["access_token"]
+    me = {"Authorization": f"Bearer {access}"}
+
+    client.cookies.clear()
+    # Birkaç saniye içinde gelen eski anahtar (iki sekme) oturumu kapatmaz
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": stolen}).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=me).status_code == 200
+    monkeypatch.setattr(security.was_rotated_long_ago, "__kwdefaults__", {"grace_seconds": -1})
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": stolen}).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=me).status_code == 401
+
+
+def test_many_addresses_cannot_guess_one_account(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    login = _register(client, "hedef@ornek.com")
+    address = [""]
+    monkeypatch.setattr("app.routers.auth.resolve_client_ip", lambda _request: address[0])
+    endpoint_rate_limiter.set_override("auth_login", max_requests=1000, window_seconds=60)
+    codes = []
+    for i in range(21):
+        address[0] = f"10.0.0.{i}"
+        codes.append(client.post("/api/v1/auth/login", json={**login, "password": "Yanlis123"}).status_code)
+    assert codes == [401] * 20 + [429]
+
+
+def test_login_counters_do_not_fill_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = [0.0]
+    monkeypatch.setattr("app.core.security.time.monotonic", lambda: clock[0])
+    limiter = security.LoginRateLimiter(window_seconds=60, prune_at=10)
+    for i in range(10):
+        limiter.record_failure(f"kisi{i}")
+    clock[0] = 120.0
+    limiter.record_failure("yeni")
+    assert len(limiter._attempts) == 1
+
+
+@pytest.mark.parametrize("password", ["qwerty123", "Parola123", "GALATASARAY1905", "aaaaaaa1"])
+def test_well_known_passwords_are_refused(password: str) -> None:
+    with pytest.raises(ValueError):
+        security.validate_password_strength(password)
+
+
+def test_personal_answers_are_not_cached(client: TestClient) -> None:
+    assert client.get("/api/v1/auth/me").headers["Cache-Control"] == "no-store"

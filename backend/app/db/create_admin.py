@@ -2,7 +2,9 @@
 
 Kullanım:
     cd backend
-    python -m app.db.create_admin yonetici@alanadin.com
+    python -m app.db.create_admin yonetici@alanadin.com                    hesabı açar
+    python -m app.db.create_admin yonetici@alanadin.com --iki-asama        telefon kodunu kurar ya da yeniler
+    python -m app.db.create_admin yonetici@alanadin.com --iki-asama-kapat  telefon kaybolursa kapatır
 
 Parola komutta yazılmaz, ekranda gizli sorulur: komut geçmişinde iz kalmaz.
 """
@@ -13,9 +15,10 @@ from getpass import getpass
 import sys
 
 from email_validator import EmailNotValidError, validate_email
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from app.core import totp
 from app.core.security import hash_password
 from app.db.base import utc_now
 from app.db.session import get_session_factory
@@ -40,12 +43,47 @@ def create_admin(db: Session, *, email: str, password: str) -> User:
     return admin
 
 
+def set_two_factor(db: Session, *, email: str, nonce: str | None, code: str | None = None) -> None:
+    """Telefon kodunu açar (`nonce` doluysa) ya da kapatır. Kod tutmadan açılmaz: yönetici dışarıda kalmasın."""
+    step = None
+    if nonce is not None:
+        step = totp.matching_step(nonce, code or "", last_step=None)
+        if step is None:
+            raise ValueError("Kod tutmadı. Telefonunun saati otomatik ayarda mı? Komutu yeniden çalıştır.")
+    changed = db.execute(
+        update(User)
+        .where(User.email == email.strip().lower(), User.role == "admin")
+        .values(totp_nonce=nonce, totp_last_step=step, token_version=User.token_version + 1)
+    )
+    db.commit()
+    if changed.rowcount != 1:
+        raise ValueError("Bu e-posta ile bir yönetici hesabı yok.")
+
+
+def _two_factor_command(email: str, option: str) -> int:
+    nonce = None
+    code = None
+    if option == "--iki-asama":
+        nonce = totp.new_nonce()
+        print("Telefonundaki doğrulama uygulamasında (Google Authenticator gibi) 'Kurulum anahtarı gir'i seç.")
+        print(f"  Hesap adı : Pazarist\n  Anahtar   : {totp.setup_key(nonce)}\n  Tür       : Zamana dayalı")
+        print("Bu anahtarı kimseye gösterme, fotoğrafını çekme.")
+        code = input("Uygulamanın gösterdiği 6 haneli kod: ").strip().replace(" ", "")
+    with get_session_factory()() as db:
+        set_two_factor(db, email=email, nonce=nonce, code=code)
+    print("İki aşamalı giriş açıldı." if nonce else "İki aşamalı giriş kapandı.")
+    return 0
+
+
 def main() -> int:
-    if len(sys.argv) != 2:
+    options = ("--iki-asama", "--iki-asama-kapat")
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
         print(__doc__)
         return 1
     try:
         email = validate_email(sys.argv[1], check_deliverability=False).normalized
+        if len(sys.argv) == 3:
+            return _two_factor_command(email, sys.argv[2])
         password = getpass("Yeni yönetici parolası: ")
         if password != getpass("Parola (tekrar): "):
             raise ValueError("Parolalar aynı değil.")

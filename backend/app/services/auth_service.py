@@ -6,16 +6,19 @@ from datetime import timedelta
 import hashlib
 import hmac
 import secrets
+from typing import NoReturn
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, load_only
 
 from app.core.config import get_settings
+from app.core import totp
 from app.core.security import (
     InvalidTokenError,
     TokenExpiredError,
     TokenPayload,
+    account_login_limiter,
     create_access_token,
     create_refresh_token,
     decode_token,
@@ -27,6 +30,7 @@ from app.core.security import (
     password_reset_limiter,
     revoke_token,
     verify_password,
+    was_rotated_long_ago,
 )
 from app.db.base import utc_now
 from app.models.user import PasswordReset, User
@@ -47,6 +51,49 @@ RESET_CODE_MINUTES = 15
 RESET_MAX_ATTEMPTS = 5
 
 INVALID_CREDENTIALS_MSG = "E-posta adresi veya parola hatalı."
+
+
+def _reject_login(
+    db: Session, *, user_id: int | None, email: str, client_ip: str, reason: str, message: str
+) -> NoReturn:
+    """Başarısız denemeyi sayar, denetim kaydına yazar ve 401 verir."""
+    login_rate_limiter.record_failure(f"{client_ip}:{email}")
+    account_login_limiter.record_failure(email)
+    record_audit_log(
+        db,
+        actor_user_id=user_id,
+        action="auth.login_failed",
+        target_type="user",
+        target_id=user_id,
+        ip_address=client_ip,
+        metadata={"email": email, "reason": reason},
+    )
+    db.commit()
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=message)
+
+
+def _check_second_step(db: Session, user: User, *, code: str | None, email: str, client_ip: str) -> None:
+    """Parola doğruysa telefondaki kodu ister; aynı kod iki kez geçmez."""
+    if code is None:
+        raise HTTPException(
+            status_code=status.HTTP_428_PRECONDITION_REQUIRED,
+            detail="Telefonundaki doğrulama uygulamasının gösterdiği 6 haneli kodu yaz.",
+        )
+    step = totp.matching_step(user.totp_nonce, code, last_step=user.totp_last_step)
+    if step is not None:
+        # Koşullu güncelleme: aynı kodla aynı anda gelen iki girişten yalnızca biri geçer
+        claimed = db.execute(
+            update(User)
+            .where(User.id == user.id, or_(User.totp_last_step.is_(None), User.totp_last_step < step))
+            .values(totp_last_step=step)
+        )
+        db.commit()
+        if claimed.rowcount == 1:
+            return
+    _reject_login(
+        db, user_id=user.id, email=email, client_ip=client_ip, reason="invalid_code",
+        message="Kod hatalı ya da süresi geçmiş. Uygulamadaki yeni kodu yaz.",
+    )
 
 
 def _user_public_load_options():
@@ -70,6 +117,8 @@ def _user_auth_load_options():
         User.id,
         User.email,
         User.password_hash,
+        User.totp_nonce,
+        User.totp_last_step,
         User.full_name,
         User.phone,
         User.role,
@@ -145,7 +194,10 @@ def authenticate_user(
     normalized_email = payload.email.strip().lower()
     rate_key = f"{client_ip}:{normalized_email}"
 
-    retry_after = login_rate_limiter.get_retry_after(rate_key)
+    retry_after = max(
+        login_rate_limiter.get_retry_after(rate_key),
+        account_login_limiter.get_retry_after(normalized_email),
+    )
     if retry_after > 0:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -165,37 +217,15 @@ def authenticate_user(
     if user is None:
         # Zamanlama saldırısıyla hesap varlığını sızdırmamak için sahte Argon2id doğrulaması
         verify_password(payload.password, get_dummy_password_hash())
-        login_rate_limiter.record_failure(rate_key)
-        record_audit_log(
-            db,
-            actor_user_id=None,
-            action="auth.login_failed",
-            target_type="user",
-            target_id=None,
-            ip_address=client_ip,
-            metadata={"email": normalized_email, "reason": "invalid_credentials"},
-        )
-        db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=INVALID_CREDENTIALS_MSG,
+        _reject_login(
+            db, user_id=None, email=normalized_email, client_ip=client_ip,
+            reason="invalid_credentials", message=INVALID_CREDENTIALS_MSG,
         )
 
     if not verify_password(payload.password, user.password_hash):
-        login_rate_limiter.record_failure(rate_key)
-        record_audit_log(
-            db,
-            actor_user_id=user.id,
-            action="auth.login_failed",
-            target_type="user",
-            target_id=user.id,
-            ip_address=client_ip,
-            metadata={"email": normalized_email, "reason": "invalid_credentials"},
-        )
-        db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=INVALID_CREDENTIALS_MSG,
+        _reject_login(
+            db, user_id=user.id, email=normalized_email, client_ip=client_ip,
+            reason="invalid_credentials", message=INVALID_CREDENTIALS_MSG,
         )
 
     if not user.is_active:
@@ -209,11 +239,22 @@ def authenticate_user(
         db.commit()
         db.refresh(user)
 
+    if user.totp_nonce is not None:
+        _check_second_step(db, user, code=payload.code, email=normalized_email, client_ip=client_ip)
+
     login_rate_limiter.clear_failures(rate_key)
+    if user.role == "admin":
+        record_audit_log(
+            db, actor_user_id=user.id, action="auth.admin_login", target_type="user",
+            target_id=user.id, ip_address=client_ip,
+        )
+        db.commit()
     return _issue_token_response(user)
 
 
-def refresh_user_session(db: Session, refresh_token: str | None) -> TokenResponse:
+def refresh_user_session(
+    db: Session, refresh_token: str | None, *, client_ip: str | None = None
+) -> TokenResponse:
     """Geçerli Refresh Token ile token rotasyonu yaparak yeni oturum anahtarları üretir."""
     if not refresh_token:
         raise HTTPException(
@@ -238,6 +279,18 @@ def refresh_user_session(db: Session, refresh_token: str | None) -> TokenRespons
         ) from exc
 
     if is_token_revoked(db, payload.jti):
+        if was_rotated_long_ago(db, payload.jti):
+            # Kopyalanmış anahtar şüphesi: hesabın açık bütün oturumları kapanır
+            db.execute(
+                update(User)
+                .where(User.id == payload.user_id, User.token_version == payload.token_version)
+                .values(token_version=User.token_version + 1)
+            )
+            record_audit_log(
+                db, actor_user_id=payload.user_id, action="auth.refresh_reuse", target_type="user",
+                target_id=payload.user_id, ip_address=client_ip,
+            )
+            db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Bu oturum yenileme anahtarı daha önce kullanılmış veya iptal edilmiş. Yeniden giriş yap.",

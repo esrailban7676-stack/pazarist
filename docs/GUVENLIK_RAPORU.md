@@ -33,6 +33,13 @@ Nmap, OWASP ZAP, Lynis ve pip-audit henüz çalıştırılmadı: ilk üçü yay�
 | 12 | Düşük | Parola değiştirme ve sıfırlama uçlarında adres başına sınır yoktu. | Açık kalmış oturumdan parola tahmini. | Kapatıldı. |
 | 13 | Düşük | PyJWT 2.10.1 bilinmeyen `crit` başlığını reddetmiyor (CVE-2026-32597), cryptography 44.0.0 eski (CVE-2026-26007). | Etkisi düşük: proje HS256 kullanıyor, `crit` ve SECT eğrisi kullanmıyor. | Sunucuda yeni sürüm kurulacak. |
 | 14 | Düşük | Yerel denemede üretilen yönetici parolası 6 rakamdı. | Yalnızca aynı bilgisayardan erişilir. | Yeni kurulumda daha uzun. |
+| 15 | **Yüksek** | Yönetici hesabı yalnızca parolayla korunuyordu. | Parola ele geçerse bütün site yönetilebilirdi. | Kapatıldı: isteğe bağlı iki aşamalı giriş (telefon kodu, RFC 6238). Kod bir kez geçer, anahtarı veritabanında durmaz. |
+| 16 | Orta | Bir hesaba çok sayıda farklı adresten parola denenebiliyordu. | Sınır adres başınaydı, dağıtık deneme yakalanmıyordu. | Kapatıldı: hesap başına 15 dakikada 20 deneme. Tek adres bu sınıra ulaşamaz, yani başkasını kilitleyemez. |
+| 17 | Orta | Kopyalanmış yenileme anahtarı reddediliyordu ama öbür oturumlar açık kalıyordu. | Anahtarı çalan kişi oturumunu sürdürebilirdi. | Kapatıldı: eski anahtar yeniden kullanılırsa hesabın bütün oturumları kapanır. |
+| 18 | Orta | `qwerty123` gibi çok bilinen parolalar kabul ediliyordu. | İlk denemelerde tahmin edilirdi. | Kapatıldı: çok bilinenler reddediliyor. |
+| 19 | Düşük | Hatalı giriş sayaçları bellekten silinmiyordu (8 numaranın ikinci yeri). | Uzun sürede bellek dolardı. | Kapatıldı. |
+| 20 | Düşük | API yanıtlarında önbellek yasağı yoktu. | Ortak bilgisayarda sipariş bilgisi önbellekte kalabilirdi. | Kapatıldı: `Cache-Control: no-store`. |
+| 21 | Düşük | Sunucu kurulumunda SSH parolayla açık kalabiliyordu, yedek yoktu. | Sunucuya parola denemesi, veri kaybı. | Betiğe eklendi: anahtar varsa parola kapanır, her gece yedek alınır, servis daha dar yetkiyle çalışır. Sunucuda denenecek. |
 
 ## Denenip sağlam çıkanlar
 
@@ -40,6 +47,10 @@ Nmap, OWASP ZAP, Lynis ve pip-audit henüz çalıştırılmadı: ilk üçü yay�
 - 21 "başkasının kaydı" denemesinin hepsi 403 ile döndü.
 - SQL enjeksiyonu sonuç vermedi: sorgular parametreli.
 - İmzasız (`alg: none`) anahtar, dışarıdan yönetici kaydı ve rol yükseltme reddedildi.
+- Son ürün için aynı anda 8 sipariş: biri geçti, stok 0'da kaldı. Askıdaki son ürün için 4 istek: biri geçti.
+- Eksi, sıfır, kesirli ve çok büyük adet ile istekte fiyat gönderme reddedildi. Kupon ikinci kez kullanılamadı.
+- "Siparişi ver"e aynı anda 6 kez basılınca tek sipariş oluştu.
+- İsteğe yazılan HTML etiketi temizlendi, kapatılan hesabın açık oturumu hemen kesildi.
 - Klasör dışına çıkma denemeleri 404 döndü, `.env` depoda yok.
 - Aynı hesaba 5 yanlış paroladan sonra giriş 5 dakika kapanıyor.
 - Parolalar Argon2id ile saklanıyor, ekranda `innerHTML` kullanılmıyor, yabancı siteye CORS izni yok.
@@ -47,7 +58,7 @@ Nmap, OWASP ZAP, Lynis ve pip-audit henüz çalıştırılmadı: ilk üçü yay�
 ## Bilerek açık bırakılanlar
 
 - Kayıt sayfası "bu e-posta kayıtlı" der. Kullanım kolaylığı için; hız sınırı toplu denemeyi yavaşlatır.
-- E-posta adresi doğrulanmaz, iki aşamalı giriş yoktur. Gerçek kullanıcı alınacaksa yönetici için eklenmeli.
+- E-posta adresi doğrulanmaz. İki aşamalı giriş yalnızca yönetici içindir ve kurulumda açılması gerekir.
 - Hız sınırı bellekte tutulur; bu yüzden sunucuda tek işçi (`--workers 1`) çalışır.
 
 Kapatılan maddelerin testleri `backend/tests/test_guvenlik.py` dosyasındadır.

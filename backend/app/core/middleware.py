@@ -24,6 +24,7 @@ CSP_POLICY = (
     "img-src 'self' data: blob:; "
     "font-src 'self'; "
     "connect-src 'self'; "
+    "object-src 'none'; "
     "frame-ancestors 'none'; "
     "base-uri 'self'; "
     "form-action 'self'"
@@ -46,6 +47,11 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "Permissions-Policy",
             "geolocation=(), microphone=(), camera=()",
         )
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        response.headers.setdefault("Cross-Origin-Resource-Policy", "same-site")
+        # Sipariş, adres gibi kişisel yanıtlar tarayıcı ve vekil önbelleğinde kalmasın
+        if request.url.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
         # Swagger UI (/docs, /redoc) haricinde sıkı CSP uygula
         if not request.url.path.startswith(("/docs", "/redoc", "/openapi.json")):
             response.headers.setdefault("Content-Security-Policy", CSP_POLICY)
