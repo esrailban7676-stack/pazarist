@@ -1,105 +1,153 @@
-# Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu
+<div align="center">
 
-> **"Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci"**
->
-> **Canlı site:** https://pazarist.onrender.com (ücretsiz sunucu: bir süre girilmediyse ilk açılış yaklaşık 1 dakika sürer)
->
-> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`docs/KURULUM.md` (Kurulum & Test)](./docs/KURULUM.md) · [Canlıya alma](./docs/CANLI_YAYIN_REHBERI.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [Onay çizelgesi (A–F)](./docs/ONAY_CIZELGESI.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
+<a href="https://pazarist.onrender.com"><img src="./docs/gorseller/kapak.jpg" alt="Pazarist: Mahallenin tatlı dükkânları burada" width="100%"></a>
 
-| Proje Bilgisi | Açıklama |
+# Pazarist
+
+**Mahalle esnafına dijital vitrin, alışverişe akıllı süzgeç.**
+
+[![Canlı site](https://img.shields.io/badge/Canl%C4%B1_site-pazarist.onrender.com-4B24C9?style=for-the-badge)](https://pazarist.onrender.com)
+[![Testler](https://img.shields.io/badge/test-158_ge%C3%A7ti-1F9D6B?style=for-the-badge)](./backend/tests)
+[![Fazlar](https://img.shields.io/badge/faz-20_%2F_20-FFD23F?style=for-the-badge)](./TODO.md)
+
+[Makale](./PROJE_MAKALESI.md) · [Kurulum](./docs/KURULUM.md) · [Sunum senaryosu](./docs/DEMO_SENARYOSU.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [Onay çizelgesi](./docs/ONAY_CIZELGESI.md) · [Yol haritası](./docs/roadmap/README.md)
+
+</div>
+
+| | |
 | :--- | :--- |
-| **Proje Adı** | Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu |
-| **Canlı Adres** | https://pazarist.onrender.com |
-| **Platform Kapsamı** | Responsive Web/PWA Dijital Vitrin, Esnaf Yönetim & BI Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
-| **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
-| **Sabit Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
-| **Geliştirme Metodolojisi** | Token dostu, 20 bağımsız faza (`docs/roadmap/faz-1.md` – `faz-20.md`) bölünmüş, her fazın ayrı sohbet oturumunda yürütüldüğü test güdümlü geliştirme |
+| **Hazırlayan** | Esra İlban |
+| **Okul** | Bartın Üniversitesi |
+| **Danışman** | Öğr. Gör. Celal Demir |
+| **Canlı adres** | https://pazarist.onrender.com |
+
+> Site ücretsiz sunucuda çalışır. Bir süre kimse girmediyse ilk açılış yaklaşık 1 dakika sürer.
 
 ---
 
-## Ekran Görüntüleri
+## Neden Pazarist?
 
-| Ana sayfa | Keşfet | Mahalle sokağı |
-| :---: | :---: | :---: |
-| ![Ana sayfa](./docs/gorseller/ana-sayfa.jpg) | ![Ürün keşfi](./docs/gorseller/kesfet.jpg) | ![Dükkânların sıralandığı sokak](./docs/gorseller/sokak.jpg) |
-| **Siparişlerim** | **Esnaf paneli** | **Yönetim** |
-| ![Müşterinin siparişleri](./docs/gorseller/siparislerim.jpg) | ![Esnaf paneli](./docs/gorseller/esnaf-paneli.jpg) | ![Yönetici paneli](./docs/gorseller/yonetim.jpg) |
+Köşedeki bakırcının raflarında ne olduğunu mahalleli bile bilmiyor. Büyük alışveriş sitelerinde ise düşünmeden satın almak çok kolay. Pazarist bu iki soruna birlikte çözüm arar:
 
-Bilgisayarında açmak için `PAZARIST-BASLAT.bat` dosyasına çift tıkla.
+- **Esnafa** kendi tabelası, rafı ve hikâyesi olan bir dükkân verir.
+- **Müşteriye** "Buna gerçekten ihtiyacım var mı?" diye sorduran sakin bir alışveriş sunar.
 
----
+<img src="./docs/gorseller/telefon.jpg" alt="Telefonda ana sayfa, ürün, mahalle sokağı, akıllı süzgeç ve Askıda Mahalle ekranları" width="100%">
 
-## Proje Özeti
+## Pazarist'i farklı yapan altı şey
 
-**Pazarist**, yerel ekonominin temel yapı taşı olan mahalle, çarşı ve pasaj esnaflarını düşük teknik bariyerle dijital dünyaya taşıyan; aynı zamanda son kullanıcıları plansız ve dürtüsel alışverişe karşı koruyan **Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu**dur.
+| Özellik | Ne yapar? |
+| :--- | :--- |
+| **Akıllı Süzgeç** | Almadan önce beş soru sorar, 0 ile 100 arasında puan verir ve nedenini açıklar. |
+| **72 saat beklet** | Kararsız kaldığın ürünü bekletir. Vazgeçersen tutarı tasarruf kumbarana yazılır. |
+| **Mahalle sokağı** | Dükkânları sokakta yan yana gösterir. Saati kaydırınca kimin açık olduğunu görürsün. |
+| **Mahallede var mı?** | Aradığını yazarsın, elinde olan esnaf sana fiyat verir. |
+| **Önce ustaya sor** | Yenisini almadan önce yakındaki tamirciden randevu alırsın. |
+| **Askıda Mahalle** | Bir ürünü askıya bırakırsın, ihtiyacı olan komşun kodla teslim alır. |
 
-- **Esnaf Tarafında:** Her küçük işletmeye kendine özgü bir **dijital vitrin (`/magaza/[slug]`)**, fiziksel dükkânda arka raflarda/depoda kalan ürünleri sergileyebileceği **"Arka Raftan Vitrine"** kurgusu, QR kodlu mağaza afişi, gerçek zamanlı stok/sipariş takibi, fırsat paketleri/sadakat kuponları, müşteri soru-mesajlaşma kanalı ve **İş Zekâsı (BI) / CSV-PDF analitik paneli** sunar.
-- **Bilinçli Tüketici Tarafında:** İl, ilçe ve mahalle ölçeğinde doğrulanmış yerel esnafları keşfetme, çok kriterli hızlı ürün arama/filtreleme, şeffaf son 30 gün fiyat geçmişi, **Akıllı Ürün Süzgeci (0–100 Skor)**, **72 Saat Bekleme Listesi**, kişisel aylık bütçe limiti/tasarruf raporu ve Mağazadan Teslim Alma (Gel-Al) veya yerel teslimat seçenekleriyle güvenli alışveriş olanağı sağlar.
+<details>
+<summary><b>Akıllı Süzgeç puanı nasıl hesaplanır?</b></summary>
 
----
+<br>
 
-## 20 Fazlı Modüler Yol Haritası
+| Soru | En çok puan |
+| :--- | :---: |
+| Ne kadar ihtiyacın var? | 35 |
+| Bütçene uygun mu? | 25 |
+| Ne sıklıkla kullanırsın? | 20 |
+| Bunu önceden planlamış mıydın? | 12 |
+| Evde benzeri yok mu? | 8 |
 
-Her faz ayrı bir dosyada tutulur ve token verimliliği için **ayrı bir sohbet (chat) oturumunda** yürütülür. Ayrıntılar için [`TODO.md`](./TODO.md) ve [`docs/roadmap/README.md`](./docs/roadmap/README.md) dosyalarına bakın:
+**75 ve üstü:** alabilirsin. **45–74:** 72 saat beklet. **45'in altı:** vazgeçmeyi düşün. Kurallar sabittir, aynı cevaplar hep aynı puanı verir.
 
-| Bölüm | Fazlar | Özet Kapsam |
+</details>
+
+## Kim ne yapabilir?
+
+| Müşteri | Esnaf | Yönetici |
 | :--- | :--- | :--- |
-| **Çekirdek Platform (`v1.0`)** | [`faz-1.md`](./docs/roadmap/faz-1.md) – [`faz-10.md`](./docs/roadmap/faz-10.md) | İskelet & MySQL/MariaDB şeması, JWT + RBAC, esnaf vitrin & doğrulama, katalog/stok/görsel, konum bazlı keşif & arama, Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi, sepet & Gel-Al/yerel teslimat, soru-cevap/yorum/bildirim, responsive ön yüz ve E2E/edge-case testleri |
-| **İleri Değer & PWA (`v2.0`)** | [`faz-11.md`](./docs/roadmap/faz-11.md) – [`faz-16.md`](./docs/roadmap/faz-16.md) | QR kodlu fiziksel-dijital mağaza köprüsü & favori/stok takibi, arka raf fırsat paketleri & şeffaf 30 gün fiyat geçmişi, kişisel aylık bütçe & tasarruf raporu, esnaf BI analitiği & CSV/PDF raporlama, `audit_logs`/moderasyon/KVKK ve PWA + canlı yayın hazırlığı |
-| **Mahalle Kültürü & Sosyal Etki (`v3.0`)** | [`faz-17.md`](./docs/roadmap/faz-17.md) – [`faz-20.md`](./docs/roadmap/faz-20.md) | "Mahallede Var mı?" ters talep & teklif eşleştirme, "Önce Tamir Et" yerel usta rehberi & `CO₂`/yerel ekonomi etki kartı, "Askıda Mahalle" şeffaf sosyal dayanışma & topluluk koleksiyonları, "Ustanın Hikâyesi" zanaat kartları & Bilinçli Komşu profili |
+| Mahalleye, fiyata ve kategoriye göre arar | Dükkânını açar, vitrinini düzenler | Dükkân başvurularını inceler, onaylar |
+| Sipariş verir, dükkândan alır ya da teslimat ister | Ürün, stok ve fiyat yönetir | Kullanıcıları ve kategorileri yönetir |
+| Fiyat geçmişine bakar, indirimin gerçek olup olmadığını görür | Kupon ve fırsat paketi hazırlar | Şikâyetleri sonuçlandırır |
+| Aylık bütçe koyar, tasarrufunu izler | Satışını izler, siparişleri CSV olarak indirir | Mahalle seçkileri hazırlar |
+| Esnafa soru sorar, aldığını değerlendirir | QR afişini basıp vitrinine asar | İşlem kayıtlarını görür |
 
----
+## Ekranlar
 
-## Sistem Mimarisi
+| Keşfet | Mahalle sokağı |
+| :---: | :---: |
+| ![Ürün keşfi](./docs/gorseller/kesfet.jpg) | ![Dükkânların sıralandığı sokak](./docs/gorseller/sokak.jpg) |
+| **Esnaf paneli** | **Yönetim** |
+| ![Esnaf paneli](./docs/gorseller/esnaf-paneli.jpg) | ![Yönetici paneli](./docs/gorseller/yonetim.jpg) |
+
+## Çalıştır
+
+**Hemen dene:** https://pazarist.onrender.com adresini aç. Android'de Chrome menüsünden **Ana ekrana ekle** dersen telefonuna uygulama gibi kurulur.
+
+**Bilgisayarında aç (Windows):** Python 3.11, 3.12 ya da 3.13 kuruluyken `PAZARIST-BASLAT.bat` dosyasına çift tıkla. Paketler, veritabanı ve örnek dükkânlar kendiliğinden hazırlanır.
+
+**Testleri çalıştır:** `TESTLERI-CALISTIR.bat` dosyasına çift tıkla.
+
+MySQL/MariaDB ile kurulum [`KURULUM.md`](./docs/KURULUM.md), kendi sunucuna yayınlama [`CANLI_YAYIN_REHBERI.md`](./docs/CANLI_YAYIN_REHBERI.md), ücretsiz yayın [`UCRETSIZ_YAYIN.md`](./docs/UCRETSIZ_YAYIN.md) dosyasındadır.
+
+## Nasıl çalışıyor?
 
 ```mermaid
-flowchart TB
-    subgraph Frontend["Sunum Katmanı (HTML5 / CSS3 / JavaScript ES2023+ / PWA)"]
-        UI1["Müşteri Keşif, Konum Filtreleme ve Mağaza Vitrinleri"]
-        UI2["Akıllı Ürün Süzgeci, 72 Saat Bekleme ve Bütçe Raporu"]
-        UI3["Sepet, Sipariş Takibi, Mesajlaşma ve Bildirimler"]
-        UI4["Esnaf Yönetim, QR Köprüsü ve BI Analitik Paneli"]
-    end
-
-    subgraph Backend["Uygulama ve API Katmanı (Python 3.11+ / FastAPI 0.115.6 / Pydantic 2.10.3)"]
-        API1["Kimlik Doğrulama (JWT), RBAC ve Audit/KVKK Servisleri"]
-        API2["Mağaza Doğrulama, Dijital Vitrin, Katalog ve Kampanya API'leri"]
-        API3["Konum (İl/İlçe/Mahalle) Keşif ve Çok Kriterli Arama Motoru"]
-        API4["Akıllı Ürün Süzgeci, 72 Saat Bekleme ve Bütçe Koruma Motoru"]
-        API5["Sepet, Sipariş, Soru-Cevap, Değerlendirme ve Bildirim Servisleri"]
-    end
-
-    subgraph Data["Veri ve Depolama Katmanı (SQLAlchemy 2.0.36 / MySQL 8.0 - MariaDB 10.4.32)"]
-        DB[("İndekslenmiş İlişkisel Veritabanı\n(Kullanıcı, Mağaza, Ürün, Stok, Skor, Bekleme, Sipariş, Mesaj, Audit)")]
-        CACHE[("TTL Önbellek Katmanı\nve Güvenli WebP Medya Depolama")]
-    end
-
-    UI1 --> API2
-    UI1 --> API3
-    UI2 --> API4
-    UI3 --> API5
-    UI4 --> API1
-    UI4 --> API2
-    UI4 --> API5
-
-    API1 --> DB
-    API2 --> DB
-    API2 --> CACHE
-    API3 --> DB
-    API3 --> CACHE
-    API4 --> DB
-    API5 --> DB
+flowchart LR
+    K["Telefon ya da bilgisayar<br/>HTML, CSS, JavaScript (PWA)"] -->|HTTPS| G["Güvenlik katmanı<br/>başlıklar, hız sınırı, boyut sınırı"]
+    G --> R["API<br/>FastAPI, 152 uç"]
+    R --> Y["Yetki<br/>müşteri, esnaf, yönetici"]
+    Y --> S["İş kuralları<br/>sipariş, süzgeç, teklif, tamir, askı"]
+    S --> V[("Veritabanı<br/>45 tablo")]
+    S --> O["Önbellek ve<br/>temizlenmiş görseller"]
 ```
 
+| Katman | Teknoloji ve sürüm |
+| :--- | :--- |
+| Sunucu | Python 3.11+, FastAPI 0.115.6, Pydantic 2.10.3 |
+| Veri | SQLAlchemy 2.0.36, Alembic 1.14.0, MySQL 8.0 / MariaDB 10.4.32 (yerel deneme ve ücretsiz yayında SQLite) |
+| Ön yüz | HTML5, CSS3, JavaScript ES2023+, hazır arayüz kütüphanesi yok |
+| Oturum | Argon2id parola özeti, JWT, HttpOnly çerez, yöneticiye isteğe bağlı telefon kodu |
+| Test | pytest 8.3.4, httpx 0.28.1 |
+
+```text
+pazarist/
+├── backend/      API, iş kuralları, veritabanı geçişleri, testler
+├── frontend/     Sayfalar, bileşenler, tasarım renkleri
+├── deploy/       Nginx, Caddy ve servis ayarları
+├── docs/         Kurulum, güvenlik, sunum ve 20 fazın yol haritası
+├── scripts/      Sunucu kurulumu, yedek ve güvenlik taraması
+└── render.yaml   Ücretsiz yayın ayarı
+```
+
+## Dört temel ilke
+
+1. **Güvenlik:** Gizli bilgiler `.env` dosyasında kalır. Her istekte rol ve kayıt sahibi denetlenir. Bulunan 21 madde ve alınan önlemler [güvenlik raporunda](./docs/GUVENLIK_RAPORU.md) yazar.
+2. **Performans ve hız:** İndeksli sorgular, sayfalama, önbellek ve arama kutusunda 300 ms bekleme kullanılır.
+3. **Kullanıcı deneyimi:** Kısa Türkçe metinler, yükleniyor ve boş durum ekranları, geri alınamayan işlerde ikinci onay vardır.
+4. **Tasarım kalitesi:** Her dükkânın kendi rengi ve maskotu var. 360 piksel telefondan masaüstüne uyum ve okunur kontrast hedeflenir.
+
+## 20 fazda geliştirildi
+
+Her fazın kendi dosyası vardır ve fazlar yapay zekâ asistanıyla ayrı sohbetlerde yürütülmüştür. Tam liste [`TODO.md`](./TODO.md) dosyasındadır.
+
+| Fazlar | Kapsam |
+| :--- | :--- |
+| [1](./docs/roadmap/faz-1.md) – [10](./docs/roadmap/faz-10.md) | Veritabanı, giriş ve roller, dükkân, ürün, arama, süzgeç, sipariş, soru ve yorum, ön yüz, uçtan uca testler |
+| [11](./docs/roadmap/faz-11.md) – [16](./docs/roadmap/faz-16.md) | QR afiş, kupon ve fiyat geçmişi, bütçe, satış raporları, KVKK ve denetim kaydı, telefona kurulum |
+| [17](./docs/roadmap/faz-17.md) – [20](./docs/roadmap/faz-20.md) | Mahallede var mı?, tamir rehberi, Askıda Mahalle, ustaların hikâyeleri |
+
+## Bilinen sınırlar
+
+- Ücretsiz sunucuda kalıcı disk yok: servis uyuyunca yeni kayıtlar silinir, örnek dükkânlar geri gelir.
+- Canlı sitede e-posta gönderimi kapalı, bu yüzden parola yenileme kodu gitmez.
+- Online ödeme alınmaz. Ödeme teslimde nakit ya da kartla yapılır.
+- MySQL/MariaDB kurulumu hazırdır ama canlı sunucuda henüz denenmemiştir.
+
 ---
 
-## Zorunlu 4 Temel Yazılım Mühendisliği İlkesi
+<div align="center">
 
-1. **(i) Güvenlik:** `.env` gizliliği (`.gitignore` en üstünde `.env` ve `.env.*`), `Argon2id` + JWT oturum güvenliği, `Esnaf / Müşteri / Admin` RBAC ve sahiplik (IDOR) kontrolü, SQL Injection'a karşı parametreli `SQLAlchemy 2.0.36` sorguları, `Pydantic 2.10.3` sunucu tarafı doğrulama ve XSS koruması.
-2. **(ii) Performans ve Hız:** Sık sorgulanan alanlarda tekil/bileşik `INDEX`, `SELECT *` yasağı, N+1 önleme, tüm listelerde zorunlu sayfalama (`pagination`), TTL önbellekleme (`caching`) ve arama girdilerinde `300 ms` `debounce`.
-3. **(iii) Kullanıcı Deneyimi (UX):** Sade ve yönlendirici Türkçe hata mesajları, yükleniyor (`loading`/`skeleton`), başarılı (`toast`) ve boş durum (`empty state`) geri bildirimleri.
-4. **(iv) Front-End Tasarım Kalitesi:** Mobil (`360px+`), tablet ve masaüstü tam uyumlu (`responsive`) tasarım, `:root` tasarım token'ları, `WCAG 2.1 AA` (`>= 4.5:1`) erişilebilir kontrast ve modüler ES2023+ bileşen mimarisi.
+**Bu bir okul projesidir.** Dükkânlar, ürünler ve kişiler örnektir.
 
----
-
-> Ayrıntılı akademik problem tanımı, hedef kitle analizi ve kazanımlar için [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) dosyasını inceleyebilirsiniz.
+</div>
