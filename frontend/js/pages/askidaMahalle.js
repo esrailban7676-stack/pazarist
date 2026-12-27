@@ -7,6 +7,7 @@ import { searchProducts } from "../api/search.js";
 import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { createPlaceFilter } from "../components/placeFilter.js";
+import { createProductFigure } from "../components/productFigure.js";
 import { showToast } from "../components/toast.js";
 import { button, badge, field, input, meta, pagedList, row, run, select, simpleForm, statCard } from "../utils/ui.js";
 
@@ -42,6 +43,7 @@ function askidaCard(item) {
   return createEl("article", {
     className: "card stack",
     children: [
+      createEl("div", { className: "cart-figure", attrs: { "aria-hidden": "true" }, children: [createProductFigure(item.product.name)] }),
       row(badge(`${item.quantity_remaining} adet askıda`, "success"), createEl("span", { className: "meta-text", text: `${item.store.neighborhood}, ${item.store.district}` })),
       createEl("h3", { className: "card-heading", text: item.product.name }),
       createEl("p", {

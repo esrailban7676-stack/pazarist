@@ -4,14 +4,14 @@
 import { createEl, formatCurrency } from "../api/client.js";
 import { buildResponsiveImageProps } from "../api/catalog.js";
 import { themeForCategory } from "../utils/storeThemes.js";
-import { createFigureIcon } from "./shopFigure.js";
+import { createProductFigure } from "./productFigure.js";
 
-/** Ürün fotoğrafı; yoksa kategorisinin figürü. */
+/** Ürün fotoğrafı; yoksa adına uygun çizim. */
 export function createProductMedia(product, { eager = false } = {}) {
   const cover =
     product.cover_image || (product.images || []).find((i) => i.is_cover) || product.images?.[0];
   if (!cover || !(cover.card_url || cover.thumb_url)) {
-    return createFigureIcon(product.category?.slug || "");
+    return createProductFigure(product.name, product.category?.slug || "");
   }
   const { src, srcset, sizes, alt } = buildResponsiveImageProps(cover, product.name || "Ürün görseli");
   return createEl("img", {

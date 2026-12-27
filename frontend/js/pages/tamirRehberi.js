@@ -8,7 +8,7 @@ import { renderCustomerImpactCard } from "../components/impactCard.js";
 import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { createPlaceFilter } from "../components/placeFilter.js";
-import { createFigureIcon } from "../components/shopFigure.js";
+import { createProductFigure } from "../components/productFigure.js";
 import { showToast } from "../components/toast.js";
 import { debounce } from "../utils/debounce.js";
 import { themeForCategory } from "../utils/storeThemes.js";
@@ -66,7 +66,7 @@ function serviceCard(service) {
       createEl("div", {
         className: "demand-top",
         children: [
-          createFigureIcon(slug),
+          createProductFigure(service.title, slug),
           createEl("div", {
             children: [
               createEl("h3", { text: service.title }),

@@ -47,6 +47,9 @@ function face(x, y, k = 1, color = INK) {
   ]);
 }
 
+/** Ürün çizimleri (productFigure.js) aynı fırçaları kullanır. */
+export const brush = Object.freeze({ s, rect, circle, path, line, shine, face });
+
 /* Çatı figürleri: (0,0) taban ortası, yukarı doğru çizilir (yaklaşık 90 birim genişlik). */
 const FIGURES = {
   books: () => [
@@ -117,13 +120,17 @@ const FIGURES = {
   ],
 };
 
-/** Yalnızca kategori figürü (kategori düğmeleri ve fotoğrafsız ürünler için). */
-export function createFigureIcon(slug) {
-  const theme = themeForCategory(slug);
+/** Zeminde gölgesiyle tek bir çizim; ölçüsü kategori düğmesi ve ürün kartıyla aynıdır. */
+export function frameFigure(shapes, slug) {
   return s("svg", { viewBox: "0 0 140 116", "aria-hidden": "true", focusable: "false" }, [
-    s("ellipse", { cx: 70, cy: 105, rx: 46, ry: 6, fill: theme.dark, "fill-opacity": 0.18 }),
-    s("g", { transform: "translate(70 104)" }, FIGURES[theme.figure]()),
+    s("ellipse", { cx: 70, cy: 105, rx: 46, ry: 6, fill: themeForCategory(slug).dark, "fill-opacity": 0.18 }),
+    s("g", { transform: "translate(70 104)" }, shapes),
   ]);
+}
+
+/** Yalnızca kategori figürü (kategori düğmeleri ve çizimi olmayan ürünler için). */
+export function createFigureIcon(slug) {
+  return frameFigure(FIGURES[themeForCategory(slug).figure](), slug);
 }
 
 /** Tabela metnini en çok iki satıra böler, sığmayanı "…" ile kısaltır. */

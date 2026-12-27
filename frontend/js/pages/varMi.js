@@ -10,7 +10,8 @@ import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
 import { createPlacePicker } from "../components/placeFilter.js";
-import { createFigureIcon, createShopFigure } from "../components/shopFigure.js";
+import { createProductFigure } from "../components/productFigure.js";
+import { createShopFigure } from "../components/shopFigure.js";
 import { showToast } from "../components/toast.js";
 import { getSavedPlace, savePlace } from "../utils/place.js";
 import { themeForCategory } from "../utils/storeThemes.js";
@@ -87,7 +88,7 @@ function demandCard(demand) {
       createEl("div", {
         className: "demand-top",
         children: [
-          createFigureIcon(demand.category_slug || ""),
+          createProductFigure(demand.title, demand.category_slug || ""),
           createEl("div", {
             children: [
               createEl("h3", { text: demand.title }),
