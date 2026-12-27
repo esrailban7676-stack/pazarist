@@ -2,7 +2,7 @@
 
 > **"Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci"**
 >
-> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`docs/KURULUM.md` (Kurulum & Test)](./docs/KURULUM.md) · [Canlıya alma](./docs/CANLI_YAYIN_REHBERI.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
+> **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`docs/KURULUM.md` (Kurulum & Test)](./docs/KURULUM.md) · [Canlıya alma](./docs/CANLI_YAYIN_REHBERI.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [Onay çizelgesi (A–F)](./docs/ONAY_CIZELGESI.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
 
 | Proje Bilgisi | Açıklama |
 | :--- | :--- |
@@ -11,6 +11,18 @@
 | **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
 | **Sabit Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
 | **Geliştirme Metodolojisi** | Token dostu, 20 bağımsız faza (`docs/roadmap/faz-1.md` – `faz-20.md`) bölünmüş, her fazın ayrı sohbet oturumunda yürütüldüğü test güdümlü geliştirme |
+
+---
+
+## Ekran Görüntüleri
+
+| Ana sayfa | Keşfet | Mahalle sokağı |
+| :---: | :---: | :---: |
+| ![Ana sayfa](./docs/gorseller/ana-sayfa.jpg) | ![Ürün keşfi](./docs/gorseller/kesfet.jpg) | ![Dükkânların sıralandığı sokak](./docs/gorseller/sokak.jpg) |
+| **Siparişlerim** | **Esnaf paneli** | **Yönetim** |
+| ![Müşterinin siparişleri](./docs/gorseller/siparislerim.jpg) | ![Esnaf paneli](./docs/gorseller/esnaf-paneli.jpg) | ![Yönetici paneli](./docs/gorseller/yonetim.jpg) |
+
+Bilgisayarında açmak için `PAZARIST-BASLAT.bat` dosyasına çift tıkla.
 
 ---
 

@@ -54,6 +54,50 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 
 ## 3. Tüm Fazlarda Geçerli Çalışma Disiplini
 
-- **4 Temel İlke:** **(i) Güvenlik**, **(ii) Performans ve Hız**, **(iii) Kullanıcı Deneyimi (UX)** ve **(iv) Front-End Tasarım Kalitesi** her fazın kapanışında doğrulanır.
+- **4 Temel İlke:** Aşağıdaki 4. bölümde ayrıntılı yazılıdır; her faz dosyasının son bölümünde ayrıca işaretlenerek kapatılır.
 - **Sohbet İzolasyonu ve Token Tasarrufu:** Her faz yeni ve temiz bir sohbet oturumunda yürütülür; yalnızca aktif `docs/roadmap/faz-X.md` dosyası okunur.
 - **GitHub & Conventional Commits:** Her faz kapanışında `.env` ve `.env.*` dosyalarının `.gitignore` kapsamında kaldığı doğrulanır; tüm `[ ]` maddeleri `[x]` işaretlenerek GitHub'a (`origin main`) gönderilir.
+
+---
+
+## 4. Öncelikli 4 İlke: Ne İstenir, Nerede Yapıldı, Nasıl Denetlenir?
+
+Kuralların tam metni [`.cursor/rules/proje_kurallari.mdc`](../../.cursor/rules/proje_kurallari.mdc) dosyasındadır.
+
+### (i) Güvenlik
+
+| Kural | Fazlar | Kodda | Denetim |
+| :--- | :--- | :--- | :--- |
+| Sırlar yalnızca `.env` dosyasında; örnek değerle canlıda açılmaz | 1, 16 | `backend/app/core/config.py` | `test_guvenlik.py` |
+| Argon2id parola, kısa ömürlü JWT, HttpOnly yenileme çerezi | 2 | `core/security.py`, `routers/auth.py` | `test_faz2_auth.py` |
+| Rol denetimi ve kayıt sahipliği (IDOR) | 2 – 20 | `core/dependencies.py` | `test_faz10_edge_security.py` |
+| Parametreli sorgu, sunucuda girdi doğrulama, `innerHTML` yasağı | hepsi | `services/`, `schemas/`, `frontend/js` | `test_faz10_edge_security.py` |
+| Hız sınırı, işlem kaydı, KVKK | 15 | `core/middleware.py`, `services/privacy_service.py` | `test_faz15_security.py` |
+
+### (ii) Performans ve Hız
+
+| Kural | Fazlar | Kodda | Denetim |
+| :--- | :--- | :--- | :--- |
+| Sık süzülen alanlarda tekil ve bileşik indeks | 1, 5 | `models/`, `alembic/versions/` | `test_faz10_performance.py` |
+| Yalnızca gereken sütunlar, N+1 sorgu yok | hepsi | `load_only`, `selectinload` | `test_faz5_search.py` |
+| Bütün listelerde sayfalama (en çok 50) | hepsi | `schemas/common.py` | `test_faz10_performance.py` |
+| Süreli önbellek ve yazınca temizleme | 3, 5 | `core/cache.py` | `test_faz5_search.py` |
+| Aramada 300 ms bekleme, eski isteği iptal | 9 | `frontend/js/utils/debounce.js` | Tarayıcıda |
+
+### (iii) Kullanıcı Deneyimi (UX)
+
+| Kural | Fazlar | Kodda |
+| :--- | :--- | :--- |
+| Ne yapılacağını söyleyen sade Türkçe hata iletileri | hepsi | `core/exceptions.py`, `frontend/js/api/client.js` |
+| Yükleniyor, başarılı ve boş durum geri bildirimi | 9 | `components/skeleton.js`, `toast.js`, `emptyState.js` |
+| Geri alınamayan işte iki adımlı onay | 9 – 20 | `utils/ui.js` (`confirmButton`) |
+| Klavye, etiket ve 44 px dokunma alanı | 9, 16 | `frontend/css`, `test_faz16_pwa_a11y_deploy.py` |
+
+### (iv) Front-End Tasarım Kalitesi
+
+| Kural | Fazlar | Kodda |
+| :--- | :--- | :--- |
+| Tek renk, yazı ve boşluk sistemi | 9 | `frontend/css/tokens.css` |
+| Telefon, tablet ve bilgisayarda taşmasız düzen | 9, 16 | `layout.css`, `carsi.css`, `ekler.css` |
+| En az 4.5:1 kontrast ve görünür odak | 9, 16 | `tokens.css`, `components.css` |
+| Yeniden kullanılan küçük parçalar, projeye özgü çizimler | 9 – 20 | `frontend/js/components/` |

@@ -127,7 +127,7 @@ flowchart TB
 - **Kişisel Bütçe Limiti & Tasarruf Raporu (Faz 13):** Bilinçli tüketiciler aylık harcama sınırı koyar, sepet aşım uyarısı alır ve 72 Saat Bekleme Listesi'yle korudukları bütçeyi aylık raporlarla izler.
 - **Esnaf İş Zekâsı (BI) & CSV/PDF Raporlama (Faz 14):** Arka raf dönüşüm oranı, çok görüntülenip satılmayan ürün analizleri, stok devir hızı ve muhasebe uyumlu güvenli CSV/PDF raporlar üretilir.
 - **Denetim Kayıtları, Moderasyon ve KVKK (Faz 15):** Kritik güvenlik olayları değiştirilemez `audit_logs` tablosuna işlenir; şikâyet/moderasyon akışı ve KVKK uyumlu veri dışa aktarma/hesap anonimleştirme sunulur.
-- **PWA ve Canlı Yayın Hazırlığı (Faz 16):** Web Manifest ve Service Worker ile uygulama telefon ana ekranına kurulabilir hâle gelir; veritabanı yedekleme betikleri ve üretim yapılandırmasıyla platform canlıya hazır teslim edilir.
+- **PWA ve Canlı Yayın Hazırlığı (Faz 16):** Web Manifest ve Service Worker ile uygulama telefon ana ekranına kurulabilir hâle gelir; veritabanı yedekleme betikleri ve üretim yapılandırmasıyla platform canlıya hazır teslim edilir. Yayından önce yapılan güvenlik taramasının bulguları ve düzeltmeleri [`docs/GUVENLIK_RAPORU.md`](./docs/GUVENLIK_RAPORU.md) dosyasındadır.
 
 ### 2.9. Fark Yaratan Mahalle Kültürü, Sürdürülebilirlik ve Sosyal Etki Modülleri (Faz 17 – Faz 20)
 - **"Mahallede Var mı?" Ters Talep ve Teklif Eşleştirme (Faz 17):** Müşteri aradığı niş veya arka rafta saklı ürünü ihtiyaç panosuna yazar; mahalledeki doğrulanmış esnaflar depolarındaki uygun ürünlerle fiyat ve Gel-Al süresi teklifi gönderir.
