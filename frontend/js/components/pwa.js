@@ -34,7 +34,8 @@ export function initPwa() {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event;
-    renderInstallBanner();
+    // Bilgisayarda kutu dükkânların üstünü kapatıyordu; orada tarayıcının kendi düğmesi var
+    if (window.matchMedia("(max-width: 1023px)").matches) renderInstallBanner();
   });
 
   window.addEventListener("appinstalled", () => {

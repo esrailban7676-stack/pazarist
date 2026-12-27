@@ -1,7 +1,7 @@
 /**
  * Pazarist PWA Service Worker — Ağ Öncelikli (Network-First) & Çevrimdışı Destek
  */
-const CACHE_VERSION = "pazarist-pwa-v8";
+const CACHE_VERSION = "pazarist-pwa-v9";
 const CACHE_NAME = CACHE_VERSION;
 const STATIC_ASSETS = [
   "./",
