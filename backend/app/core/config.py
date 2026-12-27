@@ -16,6 +16,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
 
+_PLACEHOLDER_WORDS = ("degistirin", "girin", "yazin", "buraya", "uretim_icin", "example")
+
+
+def _looks_like_placeholder(value: str) -> bool:
+    """Örnek .env dosyalarından kopyalanıp değiştirilmemiş değeri tanır."""
+    lowered = value.lower()
+    return any(word in lowered for word in _PLACEHOLDER_WORDS)
+
+
 class Settings(BaseSettings):
     """Uygulama yapılandırma şeması."""
 
@@ -84,8 +93,11 @@ class Settings(BaseSettings):
         if self.app_env == "production":
             if not self.database_url and not self.db_password:
                 raise ValueError("Üretim ortamında DB_PASSWORD boş bırakılamaz.")
-            if "degistirin" in self.jwt_secret_key.lower():
-                raise ValueError("Üretim ortamında varsayılan JWT_SECRET_KEY kullanılamaz.")
+            # Örnek dosyalardaki değerler GitHub'da herkese açık: bilen kişi yönetici anahtarı üretebilir
+            if _looks_like_placeholder(self.jwt_secret_key) or len(set(self.jwt_secret_key)) < 16:
+                raise ValueError("Üretim ortamında örnek ya da tahmin edilebilir JWT_SECRET_KEY kullanılamaz.")
+            if not self.database_url and _looks_like_placeholder(self.db_password):
+                raise ValueError("Üretim ortamında örnek DB_PASSWORD kullanılamaz.")
             if "*" in self.cors_origins_list:
                 raise ValueError("Üretim ortamında CORS_ORIGINS için '*' kullanılamaz.")
         return self

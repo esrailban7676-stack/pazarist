@@ -4,15 +4,17 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+import os
+import re
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
-from app.core.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
+from app.core.middleware import BodySizeLimitMiddleware, RateLimitMiddleware, SecurityHeadersMiddleware
 from app.routers.admin_audit import router as admin_audit_router
 from app.routers.admin_categories import router as admin_categories_router
 from app.routers.admin_stores import router as admin_stores_router
@@ -80,10 +82,20 @@ from app.routers.stories import (
 )
 
 
+UPLOAD_PATH_RE = re.compile(r"(?:products|stories)/\d+/[0-9a-f]{32}_[a-z]+\.webp")
+
+
 class CachedStaticFiles(StaticFiles):
-    """Üretim ve PWA performansı için statik medya dosyalarına Cache-Control ekler."""
+    """Yüklenen görselleri sunar: yalnızca bizim ürettiğimiz .webp adları, tek parça hâlinde."""
+
+    async def __call__(self, scope, receive, send) -> None:  # type: ignore[override]
+        # Range başlığı görseller için gereksiz; eski Starlette'te işlemciyi kilitleyebiliyor (CVE-2025-62727)
+        headers = [(name, value) for name, value in scope["headers"] if name.lower() != b"range"]
+        await super().__call__({**scope, "headers": headers}, receive, send)
 
     async def get_response(self, path: str, scope):  # type: ignore[override]
+        if not UPLOAD_PATH_RE.fullmatch(path.replace("\\", "/") if os.sep == "\\" else path):
+            raise HTTPException(status_code=404)
         response = await super().get_response(path, scope)
         if response.status_code == 200:
             response.headers.setdefault("Cache-Control", "public, max-age=86400")
@@ -108,6 +120,8 @@ def create_app() -> FastAPI:
         ),
         version="0.1.0",
         lifespan=lifespan,
+        # API haritası canlıda herkese açık durmaz
+        **({"docs_url": None, "redoc_url": None, "openapi_url": None} if settings.app_env == "production" else {}),
     )
 
     app.add_middleware(
@@ -119,6 +133,7 @@ def create_app() -> FastAPI:
     )
     app.add_middleware(RateLimitMiddleware)
     app.add_middleware(GZipMiddleware, minimum_size=500)
+    app.add_middleware(BodySizeLimitMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
 
     register_exception_handlers(app)

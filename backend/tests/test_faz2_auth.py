@@ -58,7 +58,12 @@ def _login_and_get_tokens(
         json={"email": email, "password": password},
     )
     assert resp.status_code == 200, resp.text
-    return resp.json()["data"]
+    return _tokens(resp)
+
+
+def _tokens(resp) -> dict:
+    """Yanıt gövdesi ile HttpOnly çerezdeki yenileme anahtarını birleştirir."""
+    return {**resp.json()["data"], "refresh_token": resp.cookies[REFRESH_COOKIE_NAME]}
 
 
 # ---------------------------------------------------------------------------
@@ -213,7 +218,7 @@ def test_login_success_sets_httponly_cookie_and_prevents_account_enumeration(
     data = res_ok.json()["data"]
     assert data["token_type"] == "bearer"
     assert data["access_token"]
-    assert data["refresh_token"]
+    assert data["refresh_token"] is None  # yalnızca HttpOnly çerezle gider
     assert data["expires_in"] >= 300
     assert data["user"]["email"] == "komsu@example.com"
 
@@ -293,14 +298,14 @@ def test_refresh_rotation_and_logout_revokes_access_and_refresh_tokens(
         json={"refresh_token": tokens["refresh_token"]},
     )
     assert refreshed.status_code == 200
-    new_tokens = refreshed.json()["data"]
+    new_tokens = _tokens(refreshed)
     assert new_tokens["access_token"] != tokens["access_token"]
     assert new_tokens["refresh_token"] != tokens["refresh_token"]
 
     # HttpOnly çerez üzerinden gövdesiz yenileme de çalışmalıdır
     cookie_refreshed = client.post("/api/v1/auth/refresh")
     assert cookie_refreshed.status_code == 200
-    new_tokens = cookie_refreshed.json()["data"]
+    new_tokens = _tokens(cookie_refreshed)
     assert new_tokens["access_token"]
     assert new_tokens["refresh_token"]
 

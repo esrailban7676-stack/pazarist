@@ -1,8 +1,11 @@
-# Pazarist — Caddy v2 Üretim Ters Vekil Yapılandırma Örneği (Otomatik HTTPS)
+# Pazarist: Caddy ile yayın (Nginx yerine kullanılabilir, HTTPS sertifikasını kendisi alır)
 # Kurulum: /etc/caddy/Caddyfile
 
-pazarist.example.com, www.pazarist.example.com {
+pazarist.example.com {
     encode zstd gzip
+    request_body {
+        max_size 6MB
+    }
 
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -10,24 +13,21 @@ pazarist.example.com, www.pazarist.example.com {
         X-Frame-Options "DENY"
         Referrer-Policy "strict-origin-when-cross-origin"
         Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
     }
 
-    handle /api/* {
-        reverse_proxy 127.0.0.1:8000
-    }
-
-    handle /uploads/* {
+    @api path /api/* /uploads/*
+    handle @api {
         reverse_proxy 127.0.0.1:8000
     }
 
     handle {
-        root * /var/www/pazarist/frontend
+        @gizli path */.*
+        respond @gizli 404
+
+        header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        header Cache-Control "no-cache"
+        root * /srv/pazarist/frontend
         file_server
-
-        @sw path /sw.js
-        header @sw Cache-Control "no-cache, no-store, must-revalidate"
-
-        @static path *.css *.js *.png *.jpg *.jpeg *.webp *.svg *.ico
-        header @static Cache-Control "public, max-age=604800"
     }
 }

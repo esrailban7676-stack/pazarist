@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session, load_only
 
+from app.core.client_ip import client_ip
 from app.core.security import (
     InvalidTokenError,
     TokenExpiredError,
@@ -168,8 +169,5 @@ def verify_ownership(
 
 
 def resolve_client_ip(request: Request) -> str:
-    """İstemci IP adresini X-Forwarded-For veya bağlantı bilgisinden çözer."""
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    """İstemcinin adresi; X-Forwarded-For yalnızca güvenilen vekil arkasında dikkate alınır."""
+    return client_ip(request)

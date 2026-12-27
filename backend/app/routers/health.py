@@ -40,7 +40,7 @@ def health_check(
         data=HealthData(
             status="ok",
             app_name=settings.app_name,
-            environment=settings.app_env,
+            environment="ok" if settings.app_env == "production" else settings.app_env,
             database="connected",
             timestamp=datetime.now(timezone.utc),
         ),

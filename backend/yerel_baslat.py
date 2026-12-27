@@ -41,7 +41,7 @@ def load_local_settings() -> dict[str, str]:
     settings = {
         "jwt_secret_key": secrets.token_urlsafe(48),
         "admin_email": "yonetici@pazarist.com",
-        "admin_password": f"Pazar{secrets.randbelow(900000) + 100000}",
+        "admin_password": f"Pazar{secrets.token_hex(5)}7",
     }
     SETTINGS_FILE.write_text(json.dumps(settings, indent=2), encoding="utf-8")
     return settings
@@ -104,6 +104,20 @@ def prepare_database(local: dict[str, str]) -> None:
             seed_demo(db)
 
 
+API_ORIGINS = f"http://127.0.0.1:{API_PORT} http://localhost:{API_PORT}"
+# deploy/guvenlik-basliklari.conf ile aynı kurallar; tek fark API'nin burada ayrı portta olması
+PAGE_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        f"img-src 'self' data: blob: {API_ORIGINS}; font-src 'self'; connect-src 'self' {API_ORIGINS}; "
+        "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
 class SiteHandler(SimpleHTTPRequestHandler):
     """Ön yüz dosyalarını sunar; değişiklikler yenileyince hemen görünsün diye önbellek kapalıdır."""
 
@@ -133,6 +147,8 @@ class SiteHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self) -> None:
         self.send_header("Cache-Control", "no-store")
+        for name, value in PAGE_HEADERS.items():
+            self.send_header(name, value)
         super().end_headers()
 
     def log_message(self, *_args: object) -> None:
@@ -190,7 +206,7 @@ def main() -> int:
 
     import uvicorn
 
-    uvicorn.run("app.main:app", host="127.0.0.1", port=API_PORT, log_level="warning")
+    uvicorn.run("app.main:app", host="127.0.0.1", port=API_PORT, log_level="warning", proxy_headers=False)
     return 0
 
 

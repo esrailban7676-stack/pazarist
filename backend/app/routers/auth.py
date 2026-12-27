@@ -52,6 +52,11 @@ def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
     )
 
 
+def _without_refresh_token(token_data: TokenResponse) -> TokenResponse:
+    """Yenileme anahtarı yalnızca HttpOnly çerezle gider; sayfadaki betikler onu göremez."""
+    return token_data.model_copy(update={"refresh_token": None})
+
+
 def _clear_refresh_cookie(response: Response) -> None:
     """Refresh Token çerezini güvenli biçimde temizler."""
     settings = get_settings()
@@ -62,16 +67,6 @@ def _clear_refresh_cookie(response: Response) -> None:
         secure=(settings.app_env == "production"),
         samesite="lax",
     )
-
-
-def resolve_client_ip(request: Request) -> str:
-    # Bu başlığı isteyen herkes yazabilir; yalnızca güvenilen vekil arkasında dikkate alınır
-    if get_settings().trust_proxy_headers:
-        forwarded_for = request.headers.get("X-Forwarded-For")
-        if forwarded_for:
-            # Vekilin eklediği son adres güvenilirdir; öncekileri istemci uydurabilir
-            return forwarded_for.split(",")[-1].strip()
-    return request.client.host if request.client else "unknown"
 
 
 @router.post(
@@ -112,7 +107,7 @@ def login_endpoint(
     return ApiResponse[TokenResponse](
         success=True,
         message="Giriş başarılı. Pazarist'e hoş geldin.",
-        data=token_data,
+        data=_without_refresh_token(token_data),
     )
 
 
@@ -137,7 +132,7 @@ def refresh_endpoint(
     return ApiResponse[TokenResponse](
         success=True,
         message="Oturumun başarıyla yenilendi.",
-        data=token_data,
+        data=_without_refresh_token(token_data),
     )
 
 

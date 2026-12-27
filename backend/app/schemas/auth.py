@@ -198,7 +198,7 @@ class TokenResponse(BaseModel):
     """Giriş ve yenileme sonrası dönen JWT oturum yanıtı."""
 
     access_token: str
-    refresh_token: str
+    refresh_token: str | None = Field(default=None, description="Yanıtta boştur; anahtar HttpOnly çerezdedir")
     token_type: Literal["bearer"] = "bearer"
     expires_in: int = Field(..., ge=60, description="Access Token geçerlilik süresi (saniye)")
     user: UserPublicResponse

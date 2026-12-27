@@ -53,6 +53,9 @@ FORBIDDEN_EXTENSIONS: frozenset[str] = frozenset(
     }
 )
 
+# Pillow yalnızca bu çözücüleri dener; PSD, FPX gibi açığı çıkan biçimlere hiç girmez
+ALLOWED_PILLOW_FORMATS: tuple[str, ...] = ("JPEG", "PNG", "WEBP")
+
 PILLOW_FORMAT_TO_MIME: dict[str, str] = {
     "JPEG": "image/jpeg",
     "PNG": "image/png",
@@ -152,7 +155,7 @@ def _validate_declared_content_type(content_type: str | None) -> None:
 def _strip_metadata_and_normalize(raw_bytes: bytes, *, expected_mime: str) -> Image.Image:
     """Pillow 11.0.0 ile görseli doğrular, EXIF yönünü uygular ve tüm EXIF/GPS/cihaz verilerini siler."""
     try:
-        with Image.open(BytesIO(raw_bytes)) as probe_img:
+        with Image.open(BytesIO(raw_bytes), formats=ALLOWED_PILLOW_FORMATS) as probe_img:
             detected_format = (probe_img.format or "").upper()
             probe_img.verify()
     except Image.DecompressionBombError as exc:
@@ -180,7 +183,7 @@ def _strip_metadata_and_normalize(raw_bytes: bytes, *, expected_mime: str) -> Im
         )
 
     try:
-        with Image.open(BytesIO(raw_bytes)) as opened:
+        with Image.open(BytesIO(raw_bytes), formats=ALLOWED_PILLOW_FORMATS) as opened:
             opened.load()
             # EXIF oryantasyonunu piksel düzeyinde uygula (dikey telefon fotoğrafları dönmesin)
             transposed = ImageOps.exif_transpose(opened)

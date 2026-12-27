@@ -11,7 +11,10 @@ import time
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.client_ip import client_ip
+from app.core.config import get_settings
 from app.core.security import InvalidTokenError, TokenExpiredError, decode_token
 
 CSP_POLICY = (
@@ -58,6 +61,10 @@ class RateLimitRule:
     window_seconds: int
 
 
+LONGEST_WINDOW_SECONDS = 60
+PRUNE_AT_BUCKETS = 5_000
+
+
 class EndpointRateLimiter:
     """IP + kullanıcı bazlı kayan pencereli hız sınırlayıcı."""
 
@@ -77,6 +84,12 @@ class EndpointRateLimiter:
             self._buckets.clear()
             self._overrides.clear()
 
+    def _prune_locked(self, now: float) -> None:
+        """Süresi geçmiş sayaçları atar; yoksa her yeni adres belleği biraz daha doldurur."""
+        cutoff = now - LONGEST_WINDOW_SECONDS
+        for key in [k for k, bucket in self._buckets.items() if not bucket or bucket[-1] <= cutoff]:
+            del self._buckets[key]
+
     def check_and_consume(self, rule: RateLimitRule, key: str) -> int:
         """İsteği kaydeder; limit aşıldıysa Retry-After (saniye), aşılmadıysa 0 döndürür."""
         now = time.monotonic()
@@ -84,6 +97,8 @@ class EndpointRateLimiter:
             max_req, window_sec = self._overrides.get(
                 rule.name, (rule.max_requests, rule.window_seconds)
             )
+            if len(self._buckets) >= PRUNE_AT_BUCKETS:
+                self._prune_locked(now)
             bucket_key = f"{rule.name}:{key}"
             bucket = self._buckets.setdefault(bucket_key, deque())
             cutoff = now - window_sec
@@ -100,13 +115,30 @@ endpoint_rate_limiter = EndpointRateLimiter()
 
 _RULE_LOGIN = RateLimitRule("auth_login", max_requests=20, window_seconds=60)
 _RULE_REGISTER = RateLimitRule("auth_register", max_requests=10, window_seconds=60)
+_RULE_PASSWORD = RateLimitRule("auth_password", max_requests=20, window_seconds=60)
+_RULE_REFRESH = RateLimitRule("auth_refresh", max_requests=120, window_seconds=60)
 _RULE_QUESTION = RateLimitRule("product_question", max_requests=15, window_seconds=60)
 _RULE_REPORT = RateLimitRule("content_report", max_requests=10, window_seconds=60)
 _RULE_SEARCH = RateLimitRule("search_discover", max_requests=60, window_seconds=60)
 
 
+# Parola denenebilen bütün uçlar: açık kalmış bir oturumdan parola tahmini de sınırlanır
+_PASSWORD_PATHS = frozenset(
+    {
+        "/api/v1/auth/password",
+        "/api/v1/auth/forgot-password",
+        "/api/v1/auth/reset-password",
+        "/api/v1/privacy/me/delete-account",
+    }
+)
+
+
 def _match_rate_limit_rule(method: str, path: str) -> RateLimitRule | None:
+    if path in _PASSWORD_PATHS and method != "GET":
+        return _RULE_PASSWORD
     if method == "POST":
+        if path == "/api/v1/auth/refresh":
+            return _RULE_REFRESH
         if path == "/api/v1/auth/login":
             return _RULE_LOGIN
         if path == "/api/v1/auth/register":
@@ -122,11 +154,7 @@ def _match_rate_limit_rule(method: str, path: str) -> RateLimitRule | None:
 
 
 def _build_rate_limit_key(request: Request) -> str:
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
-        ip = forwarded_for.split(",")[0].strip()
-    else:
-        ip = request.client.host if request.client else "unknown"
+    ip = client_ip(request)
 
     auth_header = request.headers.get("Authorization", "")
     if auth_header.lower().startswith("bearer "):
@@ -167,3 +195,65 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     },
                 )
         return await call_next(request)
+
+
+class BodySizeLimitMiddleware:
+    """Gövdesi sınırı aşan isteği okumadan (ya da okurken) 413 ile keser; bellek ve disk şişirilemez."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        headers = dict(scope["headers"])
+        is_upload = headers.get(b"content-type", b"").startswith(b"multipart/form-data")
+        limit = (get_settings().max_upload_size_mb + 1) * 1024 * 1024 if is_upload else MAX_JSON_BODY_BYTES
+        declared = headers.get(b"content-length", b"")
+        if declared.isdigit() and int(declared) > limit:
+            await _too_large(scope, receive, send)
+            return
+
+        received = 0
+        started = False
+
+        async def counted_receive() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > limit:
+                    raise _BodyTooLarge
+            return message
+
+        async def tracked_send(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, counted_receive, tracked_send)
+        except _BodyTooLarge:
+            if not started:
+                await _too_large(scope, receive, send)
+
+
+MAX_JSON_BODY_BYTES = 256 * 1024
+
+
+class _BodyTooLarge(Exception):
+    """Boyunu bildirmeden (chunked) gönderilen gövde sınırı aştı."""
+
+
+async def _too_large(scope: Scope, receive: Receive, send: Send) -> None:
+    response = JSONResponse(
+        status_code=413,
+        content={
+            "success": False,
+            "error_code": "PAYLOAD_TOO_LARGE",
+            "message": "Gönderdiğin dosya ya da metin çok büyük.",
+            "details": [],
+        },
+    )
+    await response(scope, receive, send)

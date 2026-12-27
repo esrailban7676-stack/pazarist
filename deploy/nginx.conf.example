@@ -1,83 +1,92 @@
-# Pazarist — Nginx Üretim Ters Vekil (Reverse Proxy) ve PWA Yapılandırma Örneği
-# Kurulum: /etc/nginx/sites-available/pazarist.conf
+# Pazarist: Nginx yayın ayarı
+# Kurulum: /etc/nginx/sites-available/pazarist (pazarist.example.com yerine kendi alan adını yaz)
+# Başlıklar: deploy/guvenlik-basliklari.conf -> /etc/nginx/snippets/pazarist-basliklar.conf
+
+# Adres başına istek sınırı (uygulamadaki sınırın önünde ikinci kapı)
+limit_req_zone $binary_remote_addr zone=pazarist_api:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=pazarist_giris:10m rate=20r/m;
+limit_conn_zone $binary_remote_addr zone=pazarist_baglanti:10m;
 
 server {
     listen 80;
     listen [::]:80;
-    server_name pazarist.example.com www.pazarist.example.com;
-    return 301 https://$host$request_uri;
+    server_name pazarist.example.com;
+    server_tokens off;
+
+    # certbot bu bloğu https yönlendirmesiyle tamamlar
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
 
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name pazarist.example.com www.pazarist.example.com;
+    server_name pazarist.example.com;
+    server_tokens off;
 
-    # TLS Sertifikaları (Let's Encrypt / Certbot)
     ssl_certificate /etc/letsencrypt/live/pazarist.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/pazarist.example.com/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_prefer_server_ciphers on;
 
-    # Gzip Sıkıştırma
     gzip on;
     gzip_vary on;
     gzip_min_length 500;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml application/manifest+json;
+    gzip_types text/plain text/css application/json application/javascript text/javascript image/svg+xml application/manifest+json;
 
-    # Güvenlik Başlıkları
-    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-Frame-Options "DENY" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
-
+    # Yavaş ve büyük isteklerle sunucuyu meşgul etmeyi zorlaştırır
     client_max_body_size 6M;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+    limit_conn pazarist_baglanti 40;
 
-    # Ön Yüz Statik Dosyalar
-    root /var/www/pazarist/frontend;
+    root /srv/pazarist/frontend;
     index index.html;
+    error_page 404 /404.html;
+    include snippets/pazarist-basliklar.conf;
 
-    # Service Worker ve Manifest güncellemeleri anında alınmalı
+    # .env, .git gibi noktayla başlayan hiçbir dosya verilmez
+    location ~ /\. {
+        deny all;
+    }
+
     location = /sw.js {
-        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        include snippets/pazarist-basliklar.conf;
+        add_header Cache-Control "no-cache";
         try_files $uri =404;
     }
 
     location = /manifest.webmanifest {
-        types { application/manifest+json webmanifest; }
-        add_header Cache-Control "public, max-age=3600";
+        include snippets/pazarist-basliklar.conf;
+        default_type application/manifest+json;
         try_files $uri =404;
     }
 
-    # Statik Tasarım Sistemi Varlıkları (CSS, JS, İkonlar)
-    location ~* \.(css|js|png|jpg|jpeg|webp|svg|ico)$ {
-        expires 7d;
-        add_header Cache-Control "public, max-age=604800, immutable";
+    # Dosya adlarında sürüm yok: tarayıcı her seferinde değişti mi diye sorar
+    location ~* \.(css|js|png|webp|svg|ico|woff2)$ {
+        include snippets/pazarist-basliklar.conf;
+        add_header Cache-Control "no-cache";
         try_files $uri =404;
     }
 
-    # Yüklenen Görseller ve API İstekleri -> Uvicorn (FastAPI)
-    location /uploads/ {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        expires 1d;
-        add_header Cache-Control "public, max-age=86400";
+    # Her sayfa açılışı oturumu yeniler; sıkı sınır yalnızca parola denenebilen uçlarda
+    location ~ ^/api/v1/auth/(login|register|password|forgot-password|reset-password)$ {
+        limit_req zone=pazarist_giris burst=20 nodelay;
+        limit_req_status 429;
+        include snippets/pazarist-vekil.conf;
     }
 
     location /api/ {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 60s;
+        limit_req zone=pazarist_api burst=60 nodelay;
+        limit_req_status 429;
+        include snippets/pazarist-vekil.conf;
+    }
+
+    location ^~ /uploads/ {
+        include snippets/pazarist-vekil.conf;
     }
 
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ =404;
     }
 }

@@ -1,0 +1,30 @@
+# Pazarist API servisi. Kurulum: /etc/systemd/system/pazarist.service
+[Unit]
+Description=Pazarist API
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+User=pazarist
+Group=pazarist
+WorkingDirectory=/srv/pazarist/backend
+# Tek işçi: hız sınırı ve önbellekler bellekte tutulur, işçiler arasında paylaşılmaz
+ExecStart=/srv/pazarist/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-server-header --limit-concurrency 200
+Restart=always
+RestartSec=3
+
+# Uygulama ele geçirilse bile sunucunun geri kalanına dokunamasın
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+UMask=0027
+ReadWritePaths=/srv/pazarist/uploads
+
+[Install]
+WantedBy=multi-user.target
