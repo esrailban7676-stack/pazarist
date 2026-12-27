@@ -1,6 +1,7 @@
 /** Pazarist Ürün Formu: ekleme ve düzenleme penceresi (fotoğraf, fiyat, stok, silme). */
-import { createProduct, deleteMyProduct, updateMyProduct, uploadProductImage } from "../api/catalog.js";
-import { createEl } from "../api/client.js";
+import { createProduct, deleteMyProduct, deleteProductImage, setProductCoverImage, updateMyProduct, uploadProductImage } from "../api/catalog.js";
+import { createEl, resolveMediaUrl } from "../api/client.js";
+import { button, confirmButton, run } from "../utils/ui.js";
 import { openModal } from "./modal.js";
 import { createProductMedia } from "./productCard.js";
 import { showToast } from "./toast.js";
@@ -22,6 +23,43 @@ function select(options, value) {
   });
   el.value = String(value);
   return el;
+}
+
+/** Kayıtlı fotoğraflar: kapağı seçme ve silme. */
+function createGallery(product, onChanged) {
+  const box = createEl("ul", { className: "photo-list", attrs: { "aria-label": "Ürünün fotoğrafları" } });
+  const draw = (images) => {
+    box.hidden = images.length === 0;
+    box.replaceChildren(
+      ...images.map((image, i) =>
+        createEl("li", {
+          children: [
+            createEl("img", { attrs: { src: resolveMediaUrl(image.thumb_url), alt: image.alt_text || product.name } }),
+            image.is_cover
+              ? createEl("span", { className: "badge badge-success", text: "Kapak" })
+              : button("Kapak yap", "btn-outline btn-sm", async (el) => {
+                  if (await run(el, () => setProductCoverImage(product.id, image.id), "Kapak değişti.")) {
+                    update(images.map((other) => ({ ...other, is_cover: other.id === image.id })));
+                  }
+                }, `${i + 1}. fotoğrafı kapak yap`),
+            confirmButton("Sil", "Evet, sil", async (el) => {
+              if (await run(el, () => deleteProductImage(product.id, image.id), "Fotoğraf silindi.")) {
+                const rest = images.filter((other) => other.id !== image.id);
+                if (image.is_cover && rest.length) rest[0] = { ...rest[0], is_cover: true };
+                update(rest);
+              }
+            }, `${i + 1}. fotoğrafı sil`),
+          ],
+        })
+      )
+    );
+  };
+  const update = (images) => {
+    draw(images);
+    onChanged();
+  };
+  draw(product.images || []);
+  return box;
 }
 
 /**
@@ -70,7 +108,8 @@ export function openProductForm({ product = null, categories, defaultCategoryId,
     className: "stack",
     attrs: { novalidate: true },
     children: [
-      createEl("div", { className: "product-form-top", children: [photo, group("pf-file", "Fotoğraf (en fazla 5 MB)", file)] }),
+      createEl("div", { className: "product-form-top", children: [photo, group("pf-file", product ? "Yeni fotoğraf ekle (en fazla 5 MB)" : "Fotoğraf (en fazla 5 MB)", file)] }),
+      product ? createGallery(product, onSaved) : null,
       group("pf-name", "Ürün adı", name),
       createEl("div", { className: "grid-2", children: [group("pf-price", "Fiyat (TL)", price), group("pf-stock", "Stok adedi", stock)] }),
       createEl("div", { className: "grid-2", children: [group("pf-category", "Kategori", category), group("pf-place", "Nerede dursun?", place)] }),

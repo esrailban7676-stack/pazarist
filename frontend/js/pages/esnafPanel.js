@@ -441,7 +441,7 @@ async function loadSales() {
     const report = createEl("div", { className: "stack" });
     renderSales(chart, await getMyStoreSales());
     sectionSales.replaceChildren(chart, report);
-    showReport(report);
+    showReport(report, { storeName: currentStore?.name });
   } catch (err) {
     renderEmptyState(sectionSales, {
       title: "Satışlar yüklenemedi",

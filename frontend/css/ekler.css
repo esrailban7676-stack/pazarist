@@ -331,3 +331,55 @@
     font-size: var(--text-lg);
   }
 }
+
+.toolbar .form-group[hidden] {
+  display: none;
+}
+
+/* Ürün formunda kayıtlı fotoğraflar */
+.photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-list[hidden] {
+  display: none;
+}
+
+.photo-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-0-5);
+  width: 112px;
+}
+
+.photo-list img {
+  width: 112px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+/* Dönem raporu: yazdırınca (ya da PDF kaydedince) yalnızca rapor çıkar */
+@media print {
+  body:has(.print-report) > :not(main),
+  body:has(.print-report) .pagination,
+  :has(.print-report) > :not(head, body, main, .print-report, .print-report *, :has(.print-report)) {
+    display: none;
+  }
+
+  .print-report {
+    padding: 14mm;
+  }
+
+  .print-report .row-card,
+  .print-report .stat-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

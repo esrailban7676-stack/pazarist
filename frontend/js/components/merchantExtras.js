@@ -302,9 +302,30 @@ export function showStories(box) {
 }
 
 /* ---------- Ayrıntılı rapor (Satışlar sekmesinin altı) ---------- */
-export async function showReport(box) {
+const isoDay = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const RANGES = [["7", "Son 7 gün"], ["30", "Son 30 gün"], ["ay", "Bu ay"], ["ozel", "Tarih seç"]];
+
+function rangeOf(kind) {
+  const today = new Date();
+  const start = kind === "ay" ? new Date(today.getFullYear(), today.getMonth(), 1) : new Date(today.getTime() - (Number(kind) - 1) * 864e5);
+  return { start_date: isoDay(start), end_date: isoDay(today) };
+}
+
+export function showReport(box, { storeName = "" } = {}) {
+  const kind = select(RANGES, "30");
+  const from = input({ type: "date" });
+  const to = input({ type: "date" });
+  let range = rangeOf("30");
+  const custom = [field("rg-from", "İlk gün", from), field("rg-to", "Son gün", to)];
+  custom.forEach((el) => {
+    el.hidden = true;
+  });
+
+  const title = createEl("h2", { className: "section-title sub-title" });
+  const stats = createEl("div", { className: "grid-4", attrs: { "aria-live": "polite" } });
+  const impact = createEl("div");
   const insights = pagedList(
-    (page) => getMerchantProductInsights({ page, limit: 5 }),
+    (page) => getMerchantProductInsights({ page, limit: 10, ...range }),
     (p) =>
       infoRow(
         p.name,
@@ -319,19 +340,17 @@ export async function showReport(box) {
       infoRow(p.name, [`Fiyat ${formatDay(p.price_updated_at)} gününden beri aynı`], createEl("strong", { text: formatCurrency(p.price) }), button("Fiyat hâlâ geçerli", "btn-outline", async (el) => (await run(el, () => confirmProductPrice(p.id), "Fiyatın güncel görünüyor.")) && reload(), `${p.name}: fiyat hâlâ geçerli`)),
     { title: "Fiyatların güncel", description: "Uzun süredir dokunmadığın bir fiyat yok." }
   );
-  const stats = createEl("div", { className: "grid-4" });
-  const impact = createEl("div");
-  const csv = (type, text) => button(text, "btn-outline", (el) => run(el, () => downloadMerchantCsvReport({ type }), "Dosya indirildi."));
-  box.replaceChildren(
-    block("Son 30 gün", row(csv("orders", "Siparişleri indir (CSV)"), csv("inventory", "Stoğu indir (CSV)")), stats),
-    block("Ürünlerin nasıl gidiyor?", null, ...insights.nodes),
-    block("Fiyatını gözden geçir", null, ...stale.nodes),
-    impact
-  );
-  insights.load();
-  stale.load();
-  const [overview, shelf, green] = await Promise.allSettled([getMerchantAnalyticsOverview(), getMerchantBackShelfImpact(), getMerchantImpact()]);
-  if (overview.status === "fulfilled" && shelf.status === "fulfilled") {
+
+  async function load() {
+    title.textContent = `${storeName ? `${storeName}: ` : ""}${formatDay(range.start_date)} ile ${formatDay(range.end_date)} arası`;
+    const wanted = range;
+    insights.reset();
+    const [overview, shelf] = await Promise.allSettled([getMerchantAnalyticsOverview(range), getMerchantBackShelfImpact(range)]);
+    if (wanted !== range) return;
+    if (overview.status === "rejected" || shelf.status === "rejected") {
+      stats.replaceChildren(meta(errorText(overview.reason || shelf.reason)));
+      return;
+    }
     const o = overview.value;
     const s = shelf.value;
     stats.replaceChildren(
@@ -340,8 +359,52 @@ export async function showReport(box) {
       statCard("Arka raftan gelen", formatCurrency(s.back_shelf_revenue), `${s.units_sold} ürün satıldı`),
       statCard("QR ile gelen", o.qr_scan_count, "Afişini okutan kişi")
     );
-  } else {
-    stats.replaceChildren(meta("Özet şu anda yüklenemedi."));
   }
-  if (green.status === "fulfilled") renderMerchantImpactCard(impact, green.value);
+
+  kind.addEventListener("change", () => {
+    const isCustom = kind.value === "ozel";
+    custom.forEach((el) => {
+      el.hidden = !isCustom;
+    });
+    if (isCustom) {
+      from.value = range.start_date;
+      to.value = range.end_date;
+      return;
+    }
+    range = rangeOf(kind.value);
+    load();
+  });
+  const applyCustom = () => {
+    if (!from.value || !to.value) return;
+    if (from.value > to.value) {
+      showToast("İlk gün son günden sonra olamaz.", { type: "warning" });
+      return;
+    }
+    range = { start_date: from.value, end_date: to.value };
+    load();
+  };
+  from.addEventListener("change", applyCustom);
+  to.addEventListener("change", applyCustom);
+
+  const csv = (type, text) =>
+    button(text, "btn-outline", (el) => run(el, () => downloadMerchantCsvReport(type === "orders" ? { type, ...range } : { type }), "Dosya indirildi."));
+  const pdf = button("Yazdır ya da PDF kaydet", "", () => window.print());
+
+  const printable = createEl("div", {
+    className: "stack print-report",
+    children: [title, stats, block("Ürünlerin nasıl gidiyor?", null, ...insights.nodes)],
+  });
+  box.replaceChildren(
+    createEl("div", { className: "toolbar", children: [field("rg-kind", "Hangi dönem?", kind), ...custom] }),
+    row(pdf, csv("orders", "Siparişleri indir (CSV)"), csv("inventory", "Stoğu indir (CSV)")),
+    meta("PDF için açılan pencerede yazıcı yerine PDF olarak kaydet seçeneğini seç."),
+    printable,
+    block("Fiyatını gözden geçir", null, ...stale.nodes),
+    impact
+  );
+  load();
+  stale.load();
+  getMerchantImpact()
+    .then((data) => renderMerchantImpactCard(impact, data))
+    .catch(() => {});
 }

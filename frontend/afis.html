@@ -25,9 +25,20 @@
     <main id="main-content" class="container page-main stack">
       <div class="poster-tools">
         <p id="poster-note"></p>
+        <a class="btn btn-ghost" href="./esnaf-panel.html">Dükkânıma dön</a>
+      </div>
+      <div id="poster-actions" class="poster-tools" hidden>
+        <div class="form-group">
+          <label class="form-label" for="poster-target">Afiş nereye götürsün?</label>
+          <select id="poster-target" class="select">
+            <option value="vitrin">Dükkânın vitrinine</option>
+            <option value="arka_raf">Arka rafa</option>
+          </select>
+        </div>
         <div class="cluster">
-          <button id="poster-print" class="btn" type="button">Yazdır</button>
-          <a class="btn btn-outline" href="./esnaf-panel.html">Dükkânıma dön</a>
+          <button id="poster-print" class="btn" type="button">Afişi yazdır</button>
+          <button id="qr-png" class="btn btn-outline" type="button">QR kodu indir (PNG)</button>
+          <button id="qr-svg" class="btn btn-outline" type="button">QR kodu indir (SVG)</button>
         </div>
       </div>
       <article id="poster" class="poster" aria-label="QR afişi"></article>
