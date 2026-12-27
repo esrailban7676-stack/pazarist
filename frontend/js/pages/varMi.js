@@ -9,6 +9,7 @@ import { renderEmptyState } from "../components/emptyState.js";
 import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
+import { createPlacePicker } from "../components/placeFilter.js";
 import { createFigureIcon, createShopFigure } from "../components/shopFigure.js";
 import { showToast } from "../components/toast.js";
 import { getSavedPlace, savePlace } from "../utils/place.js";
@@ -219,6 +220,9 @@ async function refresh() {
   }
 }
 
+const placePicker = createPlacePicker("dm", { value: getSavedPlace() || {} });
+byId("dm-place").replaceChildren(...placePicker.nodes);
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentUser) {
@@ -226,7 +230,7 @@ form.addEventListener("submit", async (e) => {
     return;
   }
   const text = (id) => byId(id).value.trim();
-  const place = { city: text("dm-city"), district: text("dm-district"), neighborhood: text("dm-neighborhood") };
+  const place = placePicker.place();
   const budget = text("dm-budget");
   const problem =
     text("dm-title").length < 5
@@ -234,7 +238,7 @@ form.addEventListener("submit", async (e) => {
       : budget && !(Number(budget) > 0)
         ? "Bütçe 0'dan büyük olmalı."
         : Object.values(place).some((v) => v.length < 2)
-          ? "İl, ilçe ve mahalleni yaz ki yakındaki esnaf görsün."
+          ? "İlini ve ilçeni seç, mahalleni yaz ki yakındaki esnaf görsün."
           : "";
   errorBox.textContent = problem;
   errorBox.hidden = !problem;
@@ -269,12 +273,6 @@ form.addEventListener("submit", async (e) => {
 initNavbar({ activePage: "demands" }).then(async (user) => {
   currentUser = user;
   formSection.hidden = Boolean(user) && user.role !== "musteri";
-  const saved = getSavedPlace();
-  if (saved) {
-    byId("dm-city").value = saved.city;
-    byId("dm-district").value = saved.district;
-    byId("dm-neighborhood").value = saved.neighborhood;
-  }
   if (user?.role === "esnaf") myStore = await getMyStore().catch(() => null);
   refresh();
   try {

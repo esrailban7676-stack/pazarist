@@ -16,6 +16,7 @@ import {
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
+import { placeLabel } from "../components/placeFilter.js";
 import { createProductCard } from "../components/productCard.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
 import { createShopCard } from "../components/shopCard.js";
@@ -82,7 +83,7 @@ const productSearcher = createLiveProductSearcher({
     renderEmptyState(resultsGrid, {
       title: "Arama sırasında bir sorun oluştu",
       description: err.message || "Filtrelerini kontrol edip tekrar dene.",
-      actionLabel: "Tekrar Dene",
+      actionLabel: "Tekrar dene",
       onAction: triggerSearch,
     });
   },
@@ -102,9 +103,9 @@ const storeDiscoverer = createLiveStoreDiscoverer({
     if (activeTab !== "stores") return;
     showToast(err.message || "Mağazalar listelenemedi.", { type: "danger" });
     renderEmptyState(resultsGrid, {
-      title: "Mağazalar yüklenemedi",
+      title: "Dükkânlar yüklenemedi",
       description: err.message || "Bağlantını kontrol edip tekrar dene.",
-      actionLabel: "Tekrar Dene",
+      actionLabel: "Tekrar dene",
       onAction: triggerSearch,
     });
   },
@@ -124,10 +125,10 @@ function renderProductResults(res) {
   if (items.length === 0) {
     clearElement(paginationEl);
     renderEmptyState(resultsGrid, {
-      title: "Kriterlere uygun ürün bulunamadı",
+      title: "Bu aramaya uyan ürün yok",
       description:
         "Başka bir kelime dene ya da filtreleri azalt.",
-      actionLabel: "Filtreleri Temizle",
+      actionLabel: "Filtreleri temizle",
       onAction: resetFilters,
     });
     return;
@@ -158,10 +159,12 @@ function renderStoreResults(res) {
   if (items.length === 0) {
     clearElement(paginationEl);
     renderEmptyState(resultsGrid, {
-      title: "Bu konumda mağaza bulunamadı",
-      description: "İl, ilçe ya da teslimat filtresini değiştir.",
-      actionLabel: "Filtreleri Temizle",
-      onAction: resetFilters,
+      title: state.city ? `${state.district || state.city} için henüz dükkân yok` : "Aradığın dükkân bulunamadı",
+      description: state.city
+        ? "Buradaki ilk dükkân seninki olabilir. Esnafsan ücretsiz aç."
+        : "Başka bir kelime dene ya da filtreleri azalt.",
+      actionLabel: state.city ? "Dükkân aç" : "Filtreleri temizle",
+      onAction: state.city ? () => window.location.assign("./dukkan-ac.html") : resetFilters,
     });
     return;
   }
@@ -298,8 +301,8 @@ function resetFilters() {
     page: 1,
     limit: 12,
   };
-  populateSelect(districtSelect, [], "Tüm İlçeler");
-  populateSelect(neighborhoodSelect, [], "Tüm Mahalleler");
+  populateSelect(districtSelect, [], "Bütün ilçeler");
+  populateSelect(neighborhoodSelect, [], "Bütün mahalleler");
   syncInputsFromState();
   triggerSearch();
 }
@@ -313,6 +316,11 @@ function populateSelect(selectEl, items, defaultLabel, getVal = (x) => x, getLab
       createEl("option", { text: String(getLabel(item)), attrs: { value: String(getVal(item)) } })
     );
   }
+}
+
+/** İl/ilçe/mahalle listesi; dükkân olan yerlerin yanında sayısı yazar. */
+function fillPlace(selectEl, items, key, defaultLabel) {
+  populateSelect(selectEl, items || [], defaultLabel, (x) => x[key], (x) => placeLabel(x, key));
 }
 
 function setTab(nextTab) {
@@ -332,14 +340,22 @@ async function initReferences() {
       listCities(),
       listCategories({ view: "flat" }),
     ]);
-    populateSelect(citySelect, (cities || []).map((c) => c.city), "Tüm İller");
+    fillPlace(citySelect, cities, "city", "Bütün iller");
     populateSelect(
       categorySelect,
       categories || [],
-      "Tüm Kategoriler",
+      "Bütün kategoriler",
       (c) => c.id,
       (c) => c.name
     );
+    // Bağlantıyla gelen il ve ilçe (kesif.html?city=...) listelerde seçili görünsün
+    if (state.city) {
+      fillPlace(districtSelect, await listDistricts(state.city), "district", "Bütün ilçeler");
+      if (state.district) {
+        const items = await listNeighborhoods(state.city, state.district);
+        fillPlace(neighborhoodSelect, items, "neighborhood", "Bütün mahalleler");
+      }
+    }
     syncInputsFromState();
   } catch {
     // Sessiz geç — kullanıcı yine arama yapabilir
@@ -351,15 +367,15 @@ citySelect?.addEventListener("change", async () => {
   state.district = "";
   state.neighborhood = "";
   state.page = 1;
-  populateSelect(districtSelect, [], "Tüm İlçeler");
-  populateSelect(neighborhoodSelect, [], "Tüm Mahalleler");
+  populateSelect(districtSelect, [], "Bütün ilçeler");
+  populateSelect(neighborhoodSelect, [], "Bütün mahalleler");
   districtSelect.disabled = !state.city;
   neighborhoodSelect.disabled = true;
 
   if (state.city) {
     try {
       const districts = await listDistricts(state.city);
-      populateSelect(districtSelect, (districts || []).map((d) => d.district), "Tüm İlçeler");
+      fillPlace(districtSelect, districts, "district", "Bütün ilçeler");
     } catch {
       // ignore
     }
@@ -371,13 +387,13 @@ districtSelect?.addEventListener("change", async () => {
   state.district = districtSelect.value;
   state.neighborhood = "";
   state.page = 1;
-  populateSelect(neighborhoodSelect, [], "Tüm Mahalleler");
+  populateSelect(neighborhoodSelect, [], "Bütün mahalleler");
   neighborhoodSelect.disabled = !state.district;
 
   if (state.city && state.district) {
     try {
       const neighborhoods = await listNeighborhoods(state.city, state.district);
-      populateSelect(neighborhoodSelect, (neighborhoods || []).map((n) => n.neighborhood), "Tüm Mahalleler");
+      fillPlace(neighborhoodSelect, neighborhoods, "neighborhood", "Bütün mahalleler");
     } catch {
       // ignore
     }

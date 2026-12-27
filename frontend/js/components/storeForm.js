@@ -5,6 +5,7 @@ import { clearElement, createEl } from "../api/client.js";
 import { formatHours } from "../utils/storeHours.js";
 import { getSavedPlace } from "../utils/place.js";
 import { themeForCategory } from "../utils/storeThemes.js";
+import { createPlacePicker } from "./placeFilter.js";
 import { createFigureIcon, createShopFigure } from "./shopFigure.js";
 import { showToast } from "./toast.js";
 
@@ -156,11 +157,14 @@ export function renderStoreForm(container, { categories, store = null, onSubmit,
   const stepTwo = [
     createEl("div", {
       className: "grid-3",
-      children: [
-        field("sf-city", "İl", bind(input({ maxlength: 60 }), "city")),
-        field("sf-district", "İlçe", bind(input({ maxlength: 60 }), "district")),
-        field("sf-neighborhood", "Mahalle", bind(input({ maxlength: 60 }), "neighborhood")),
-      ],
+      children: createPlacePicker("sf", {
+        value: values,
+        onChange: (where) => {
+          Object.assign(values, where);
+          if (isNew) writeDraft(values);
+          drawPreview();
+        },
+      }).nodes,
     }),
     field("sf-address", "Açık adres", bind(input({ maxlength: 300, autocomplete: "street-address" }), "address")),
     days,
@@ -201,8 +205,8 @@ export function renderStoreForm(container, { categories, store = null, onSubmit,
       if (tags.length > 8) return ["En fazla 8 öne çıkan yazabilirsin.", "sf-highlights"];
       if (tags.some((t) => t.length < 2 || t.length > 30)) return ["Her öne çıkan 2 ile 30 harf arasında olmalı.", "sf-highlights"];
     } else if (at === 1) {
-      for (const [key, label] of [["city", "İli"], ["district", "İlçeyi"], ["neighborhood", "Mahalleyi"]]) {
-        if (short(key, 2)) return [`${label} yaz.`, `sf-${key}`];
+      for (const [key, label] of [["city", "İlini seç."], ["district", "İlçeni seç."], ["neighborhood", "Mahalleni yaz."]]) {
+        if (short(key, 2)) return [label, `sf-${key}`];
       }
       if (short("address", 5)) return ["Açık adresi yaz (en az 5 harf).", "sf-address"];
       if (!values.open_days.includes("1")) return ["En az bir açık gün seç.", null];
@@ -237,7 +241,7 @@ export function renderStoreForm(container, { categories, store = null, onSubmit,
     backBtn.hidden = step === 0 && !onCancel;
     nextBtn.textContent = step < 2 ? "Devam" : isNew ? "Dükkânımı aç" : "Değişiklikleri kaydet";
     showProblem(null);
-    if (focus) panels[step].querySelector("input, textarea")?.focus();
+    if (focus) panels[step].querySelector("input, select, textarea")?.focus();
   }
 
   backBtn.addEventListener("click", () => {

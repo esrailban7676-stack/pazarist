@@ -49,11 +49,7 @@
               <input id="dm-budget" class="input" type="number" min="1" step="0.01" inputmode="decimal" />
             </div>
           </div>
-          <div class="grid-3">
-            <div class="form-group"><label class="form-label" for="dm-city">İl</label><input id="dm-city" class="input" type="text" maxlength="60" /></div>
-            <div class="form-group"><label class="form-label" for="dm-district">İlçe</label><input id="dm-district" class="input" type="text" maxlength="60" /></div>
-            <div class="form-group"><label class="form-label" for="dm-neighborhood">Mahalle</label><input id="dm-neighborhood" class="input" type="text" maxlength="60" /></div>
-          </div>
+          <div id="dm-place" class="grid-3"></div>
           <label class="checkbox-row"><input id="dm-urgent" type="checkbox" /> Bugün lazım</label>
           <p id="dm-error" class="form-error" role="alert" hidden></p>
           <div><button id="dm-submit" class="btn" type="submit">Mahalleye sor</button></div>

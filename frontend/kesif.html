@@ -57,7 +57,7 @@
               id="filter-q"
               class="input"
               type="search"
-              placeholder="Ürün veya mağaza adı..."
+              placeholder="Ürün ya da dükkân adı"
             />
           </div>
 
@@ -68,21 +68,21 @@
           <div class="form-group">
             <label class="form-label" for="filter-city">İl</label>
             <select id="filter-city" class="select">
-              <option value="">Tüm İller</option>
+              <option value="">Bütün iller</option>
             </select>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="filter-district">İlçe</label>
             <select id="filter-district" class="select" disabled>
-              <option value="">Tüm İlçeler</option>
+              <option value="">Bütün ilçeler</option>
             </select>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="filter-neighborhood">Mahalle</label>
             <select id="filter-neighborhood" class="select" disabled>
-              <option value="">Tüm Mahalleler</option>
+              <option value="">Bütün mahalleler</option>
             </select>
           </div>
 
@@ -90,7 +90,7 @@
             <div class="form-group">
               <label class="form-label" for="filter-category">Kategori</label>
               <select id="filter-category" class="select">
-                <option value="">Tüm Kategoriler</option>
+                <option value="">Bütün kategoriler</option>
               </select>
             </div>
 
@@ -105,11 +105,11 @@
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label" for="filter-min-price">Min (TL)</label>
+                <label class="form-label" for="filter-min-price">En az (TL)</label>
                 <input id="filter-min-price" class="input" type="number" min="0" placeholder="0" />
               </div>
               <div class="form-group">
-                <label class="form-label" for="filter-max-price">Maks (TL)</label>
+                <label class="form-label" for="filter-max-price">En çok (TL)</label>
                 <input id="filter-max-price" class="input" type="number" min="0" placeholder="5000" />
               </div>
             </div>
@@ -117,10 +117,10 @@
             <div class="form-group">
               <label class="form-label" for="filter-sort">Sıralama</label>
               <select id="filter-sort" class="select">
-                <option value="newest">En Yeniler</option>
-                <option value="price_asc">Fiyat: Artan</option>
-                <option value="price_desc">Fiyat: Azalan</option>
-                <option value="rating_desc">Mağaza Puanı Yüksek</option>
+                <option value="newest">En yeniler</option>
+                <option value="price_asc">Fiyat: artan</option>
+                <option value="price_desc">Fiyat: azalan</option>
+                <option value="rating_desc">Puanı yüksek dükkânlar</option>
               </select>
             </div>
 
@@ -131,7 +131,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="filter-delivery">Teslimat Seçeneği</label>
+            <label class="form-label" for="filter-delivery">Nasıl teslim alacaksın?</label>
             <select id="filter-delivery" class="select">
               <option value="">Tümü</option>
               <option value="gel_al">Mağazadan Gel-Al</option>
@@ -140,7 +140,7 @@
           </div>
 
           <button id="filter-reset-btn" class="btn btn-outline btn-block" type="button">
-            Filtreleri Temizle
+            Filtreleri temizle
           </button>
         </aside>
 
