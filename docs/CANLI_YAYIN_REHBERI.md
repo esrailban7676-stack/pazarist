@@ -4,32 +4,136 @@ Bu rehber, **Pazarist (v2.0)** platformunun üretim ortamına alınması, sağl�
 
 ---
 
-## 1. Üretim Ortamı Kurulumu ve Başlatma
+## 1. Sunucuya kurulum, adım adım
 
-1. **Ortam Değişkenlerini Hazırlayın:**
-   ```bash
-   cp .env.production.example .env
-   ```
-   - `APP_ENV=production` ve `APP_DEBUG=false` değerlerini koruyun.
-   - `JWT_SECRET_KEY` için en az 48 karakterlik rastgele bir anahtar üretin (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
-   - `CORS_ORIGINS` alanına yalnızca canlı HTTPS alan adınızı yazın (asla `*` kullanmayın).
+Gerekenler: Ubuntu 24.04 kurulu bir sanal sunucu (en az 1 GB bellek) ve ona yönlendirilmiş bir alan adı.
+Aşağıda `alanadin.com` yazan her yere kendi alan adını yaz.
 
-2. **Veritabanı Migrasyonlarını Uygulayın (`Alembic 1.14.0`):**
-   ```bash
-   cd backend
-   alembic upgrade head
-   ```
+### 1.1 Sunucuyu hazırla
 
-3. **Çok İşçili `Uvicorn 0.32.1` Sunucusunu Başlatın:**
-   ```bash
-   cd backend
-   uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 4 --proxy-headers --forwarded-allow-ips="127.0.0.1"
-   ```
+```bash
+ssh root@SUNUCU_ADRESI
+apt update && apt upgrade -y
+apt install -y git python3-venv mariadb-server nginx certbot python3-certbot-nginx ufw fail2ban unattended-upgrades
 
-4. **Ters Vekil (Nginx veya Caddy) Yapılandırması:**
-   - Nginx için [`deploy/nginx.conf.example`](../deploy/nginx.conf.example)
-   - Caddy için [`deploy/Caddyfile.example`](../deploy/Caddyfile.example)
-   - HTTPS, Gzip/Brotli sıkıştırma, `sw.js` için `no-cache` ve statik varlıklar için `Cache-Control` başlıkları bu dosyalarda hazırdır.
+# Kendine yetkili bir kullanıcı aç, root ile çalışmayı bırak
+adduser esra && usermod -aG sudo esra
+rsync --archive --chown=esra:esra ~/.ssh /home/esra
+
+# Güvenlik duvarı: yalnızca SSH ve web açık kalır
+ufw allow OpenSSH && ufw allow 'Nginx Full' && ufw enable
+```
+
+Yeni bir pencerede `ssh esra@SUNUCU_ADRESI` ile girebildiğini **gördükten sonra** root ve parolayla girişi kapat
+(anahtarla giriş yapmıyorsan bu adımı atla, yoksa dışarıda kalırsın):
+
+```bash
+printf 'PermitRootLogin no\nPasswordAuthentication no\n' | sudo tee /etc/ssh/sshd_config.d/01-pazarist.conf
+sudo sshd -t && sudo systemctl restart ssh
+```
+
+### 1.2 Projeyi indir
+
+```bash
+sudo git clone https://github.com/esrailban7676-stack/pazarist.git /srv/pazarist
+sudo adduser --system --group --no-create-home --home /srv/pazarist --shell /usr/sbin/nologin pazarist
+cd /srv/pazarist/backend
+sudo python3 -m venv .venv
+sudo .venv/bin/pip install -r requirements-canli.txt
+```
+
+`requirements-canli.txt` güvenlik düzeltmeli yeni sürümleri kurar. Devam etmeden önce testleri çalıştır:
+
+```bash
+sudo .venv/bin/python -m pytest -q
+```
+
+Hata çıkarsa sorunu çözmeden siteyi açma.
+
+### 1.3 Veritabanı
+
+```bash
+sudo mariadb-secure-installation
+python3 -c "import secrets; print(secrets.token_urlsafe(24))"   # veritabanı parolası
+sudo mariadb
+```
+
+```sql
+CREATE DATABASE pazarist_prod CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'pazarist_app'@'127.0.0.1' IDENTIFIED BY 'BURAYA_URETTIGIN_PAROLA';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES ON pazarist_prod.* TO 'pazarist_app'@'127.0.0.1';
+EXIT;
+```
+
+### 1.4 Ayarlar
+
+```bash
+cd /srv/pazarist
+sudo cp .env.production.example .env
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # JWT_SECRET_KEY
+sudo nano .env      # DB_PASSWORD, JWT_SECRET_KEY, CORS_ORIGINS=https://alanadin.com ve SMTP bilgileri
+sudo mkdir -p uploads
+sudo chown -R pazarist:pazarist uploads
+sudo chown root:pazarist .env && sudo chmod 640 .env
+```
+
+Örnek değerleri değiştirmezsen uygulama açılmaz; bu bilerek böyle.
+
+```bash
+cd backend
+sudo -u pazarist .venv/bin/alembic upgrade head
+sudo -u pazarist .venv/bin/python -m app.db.seed                       # kategoriler ve 81 il
+sudo -u pazarist .venv/bin/python -m app.db.create_admin sen@alanadin.com
+```
+
+### 1.5 Servisi ve siteyi aç
+
+```bash
+cd /srv/pazarist
+sudo cp deploy/pazarist.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now pazarist
+curl -s http://127.0.0.1:8000/api/v1/health
+
+# HTTPS sertifikası (alan adı bu sunucuyu gösteriyor olmalı)
+sudo certbot certonly --standalone -d alanadin.com \
+  --pre-hook "systemctl stop nginx" --post-hook "systemctl start nginx"
+sudo cp deploy/guvenlik-basliklari.conf /etc/nginx/snippets/pazarist-basliklar.conf
+sudo cp deploy/nginx-vekil.conf /etc/nginx/snippets/pazarist-vekil.conf
+sudo sed 's/pazarist.example.com/alanadin.com/g' deploy/nginx.conf.example | sudo tee /etc/nginx/sites-available/pazarist >/dev/null
+sudo ln -s /etc/nginx/sites-available/pazarist /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl restart nginx
+```
+
+Sertifika üç ayda bir kendiliğinden yenilenir. Yenilemenin çalıştığını bir kez dene:
+
+```bash
+sudo certbot renew --dry-run
+```
+
+### 1.6 Sunucuda güvenlik taraması
+
+Yalnızca kendi sunucunu tara.
+
+| Araç | Neye bakar? | Komut |
+| :--- | :--- | :--- |
+| Hepsi bir arada | Kod, kütüphane, kapılar, başlıklar, ZAP | `sudo apt install -y nmap docker.io` sonra `sudo ./scripts/guvenlik_tara.sh https://alanadin.com` |
+| Lynis | Sunucunun ayarları (SSH, güncelleme, izinler) | `sudo apt install -y lynis && sudo lynis audit system` |
+| Nmap | Dışarıya açık kapılar | Kendi bilgisayarından: `nmap -Pn alanadin.com` (yalnızca 22, 80, 443 görünmeli) |
+| OWASP ZAP | Web açıkları | Betiğin 7. adımı, rapor `7-zap.html` |
+| SSL Labs | HTTPS ayarı | Tarayıcıda ssllabs.com/ssltest |
+
+Raporlar `~/pazarist-tarama` klasörüne yazılır. Kritik ve yüksek bulguları önce kapat, sonra yeniden tara.
+Bulguları `docs/GUVENLIK_RAPORU.md` dosyasına ekle.
+
+### 1.7 Güncelleme
+
+```bash
+cd /srv/pazarist && sudo git pull
+cd backend && sudo .venv/bin/pip install -r requirements-canli.txt
+sudo -u pazarist .venv/bin/alembic upgrade head
+sudo systemctl restart pazarist
+```
 
 ---
 
@@ -37,6 +141,8 @@ Bu rehber, **Pazarist (v2.0)** platformunun üretim ortamına alınması, sağl�
 
 - [ ] `GET /api/v1/health` uç noktası `200 OK` ve `{"success": true}` döndürüyor.
 - [ ] HTTPS sertifikası geçerli ve HTTP istekleri otomatik olarak HTTPS'e yönlendiriliyor.
+- [ ] `/docs` ve `/.env` adresleri 404 ya da 403 dönüyor.
+- [ ] `scripts/guvenlik_tara.sh` çalıştırıldı, kritik ve yüksek bulgu kalmadı.
 - [ ] Yanıt başlıklarında `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` ve `Content-Security-Policy` mevcut.
 - [ ] `manifest.webmanifest` ve `sw.js` erişilebilir; tarayıcıda **Ana Ekrana Ekle** (PWA) kurulumu çalışıyor ve ağ kesildiğinde `offline.html` görüntüleniyor.
 - [ ] `.env` ve `backups/` klasörleri `.gitignore` koruması altında; repoda hiçbir gizli anahtar bulunmuyor.

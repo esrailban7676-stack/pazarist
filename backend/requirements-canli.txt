@@ -1,0 +1,25 @@
+# Pazarist: internete açık sunucu için kütüphaneler (güvenlik düzeltmesi içeren sürümler)
+#
+# requirements.txt ders projesinin sabit sürümleridir ve yalnızca yerel çalıştırmada kullanılır.
+# Aşağıdaki alt sınırlar docs/GUVENLIK_RAPORU.md içindeki açıkların kapandığı sürümlerdir.
+# Kurduktan sonra önce testler çalıştırılır:  python -m pytest -q
+fastapi>=0.139,<1
+starlette>=1.3.1,<2
+uvicorn[standard]>=0.32.1,<1
+sqlalchemy==2.0.36
+alembic==1.14.0
+pydantic>=2.10.3,<3
+pydantic-settings>=2.6.1,<3
+pymysql>=1.1.1,<2
+cryptography>=46.0.5
+PyJWT>=2.13,<3
+argon2-cffi>=23.1.0
+Pillow>=12.3
+python-multipart>=0.0.30
+email-validator>=2.2,<3
+
+# Sunucuda test ve tarama
+pytest>=8.3.4
+httpx==0.28.1
+pip-audit
+bandit
