@@ -31,7 +31,7 @@ def health_check(
     except SQLAlchemyError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Veritabanı bağlantısı kurulamadı. Lütfen MySQL/MariaDB servisinin çalıştığını kontrol edin.",
+            detail="Veritabanı bağlantısı kurulamadı. MySQL/MariaDB servisinin çalıştığını kontrol et.",
         ) from exc
 
     return ApiResponse[HealthData](

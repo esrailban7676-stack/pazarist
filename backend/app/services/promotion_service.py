@@ -32,6 +32,7 @@ from app.schemas.promotions import (
     PriceHistoryPointResponse,
     ProductPriceHistoryResponse,
 )
+from app.utils.money import format_tl
 
 PUBLISHED_PRODUCT_STATUSES: tuple[str, ...] = ("vitrin", "arka_raf")
 
@@ -60,7 +61,7 @@ def _get_merchant_store_or_404(db: Session, *, current_user: User) -> Store:
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Kampanya veya fırsat paketi yönetmek için önce mağaza profilinizi oluşturmalısınız.",
+            detail="Kampanya veya fırsat paketi yönetmek için önce mağaza profilini oluşturmalısın.",
         )
     return store
 
@@ -158,18 +159,18 @@ def _evaluate_price_history(
             "discount_percent": max(1, min(100, pct)),
             "fake_discount_detected": False,
             "transparency_note": (
-                f"Gerçek indirim doğrulandı: Güncel fiyat ({curr} TL), "
-                f"son 30 günün önceki en düşük fiyatından ({reference_lowest} TL) daha düşük."
+                f"Gerçek indirim doğrulandı: Güncel fiyat ({format_tl(curr)}), "
+                f"son 30 günün önceki en düşük fiyatından ({format_tl(reference_lowest)}) daha düşük."
             ),
         }
 
     # Önceki fiyata göre düşüş var gibi görünse de son 30 günün en düşük fiyatının altına inmemişse sahte indirim
     fake_discount = previous_price is not None and curr < previous_price and curr >= reference_lowest
     note = (
-        f"Sahte indirim koruması: Güncel fiyat ({curr} TL), son 30 günün en düşük fiyatı olan "
-        f"{reference_lowest} TL'nin altında olmadığı için 'İndirimde' rozeti verilmedi."
+        f"Sahte indirim koruması: Güncel fiyat ({format_tl(curr)}), son 30 günün en düşük fiyatı olan "
+        f"{format_tl(reference_lowest)}'nin altında olmadığı için 'İndirimde' rozeti verilmedi."
         if fake_discount
-        else f"Son 30 günün en düşük fiyatı {lowest_30d} TL olarak kaydedildi."
+        else f"Son 30 günün en düşük fiyatı {format_tl(lowest_30d)} olarak kaydedildi."
     )
     return {
         "lowest_30d_price": lowest_30d,
@@ -350,7 +351,7 @@ def create_coupon_for_merchant(
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"'{payload.code}' kupon kodu mağazanızda zaten tanımlı.",
+            detail=f"'{payload.code}' kupon kodu mağazanda zaten tanımlı.",
         )
 
     coupon = Coupon(
@@ -508,7 +509,7 @@ def validate_and_calculate_coupon(
     if not matching_coupons:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"'{normalized_code}' kupon kodu bulunamadı. Kodu kontrol edip tekrar deneyin.",
+            detail=f"'{normalized_code}' kupon kodu bulunamadı. Kodu kontrol edip tekrar dene.",
         )
 
     coupon = next((c for c in matching_coupons if c.store_id == store_id), None)
@@ -554,7 +555,7 @@ def validate_and_calculate_coupon(
     if user_usage_count >= coupon.per_user_limit:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=f"Bu kuponu en fazla {coupon.per_user_limit} kez kullanabilirsiniz.",
+            detail=f"Bu kuponu en fazla {coupon.per_user_limit} kez kullanabilirsin.",
         )
 
     subtotal = Decimal(subtotal_amount).quantize(Decimal("0.01"))
@@ -564,8 +565,8 @@ def validate_and_calculate_coupon(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                f"Bu kupon en az {min_amount} TL tutarındaki sepetlerde geçerlidir. "
-                f"Kuponu kullanabilmek için sepetinize {missing} TL daha ürün ekleyin."
+                f"Bu kupon en az {format_tl(min_amount)} tutarındaki sepetlerde geçerlidir. "
+                f"Kuponu kullanabilmek için sepetine {format_tl(missing)} daha ürün ekle."
             ),
         )
 
@@ -593,7 +594,7 @@ def apply_coupon_to_cart(
     if cart is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Kupon uygulamak için önce sepetinize ürün eklemelisiniz.",
+            detail="Kupon uygulamak için önce sepetine ürün eklemelisin.",
         )
 
     cart_rows = db.execute(
@@ -611,7 +612,7 @@ def apply_coupon_to_cart(
     if not cart_rows:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Sepetiniz boş. Kupon uygulamak için önce sepete ürün ekleyin.",
+            detail="Sepetin boş. Kupon uygulamak için önce sepete ürün ekle.",
         )
 
     distinct_store_ids = sorted({row[2].id for row in cart_rows})
@@ -619,14 +620,14 @@ def apply_coupon_to_cart(
         if payload.store_id not in distinct_store_ids:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Seçilen mağazaya ait ürün sepetinizde bulunamadı.",
+                detail="Seçilen mağazaya ait ürün sepetinde bulunamadı.",
             )
         target_store_id = payload.store_id
     else:
         if len(distinct_store_ids) > 1:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Sepetinizde birden fazla mağaza var. Lütfen kuponun uygulanacağı mağazayı seçin.",
+                detail="Sepetinde birden fazla mağaza var. Kuponun uygulanacağı mağazayı seç.",
             )
         target_store_id = distinct_store_ids[0]
 
@@ -658,7 +659,7 @@ def apply_coupon_to_cart(
         subtotal_amount=subtotal,
         discount_amount=discount_amount,
         final_amount=final_amount,
-        message=f"'{coupon.code}' kuponu uygulandı: {discount_amount} TL indirim kazandınız.",
+        message=f"'{coupon.code}' kuponu uygulandı: {format_tl(discount_amount)} indirim kazandın.",
     )
 
 
@@ -797,7 +798,7 @@ def create_bundle_for_merchant(
         if prod.store_id != store.id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Fırsat paketine yalnızca kendi mağazanıza ait ürünleri ekleyebilirsiniz.",
+                detail="Fırsat paketine yalnızca kendi mağazana ait ürünleri ekleyebilirsin.",
             )
         if prod.visibility_status not in PUBLISHED_PRODUCT_STATUSES:
             raise HTTPException(
@@ -816,8 +817,8 @@ def create_bundle_for_merchant(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                f"Fırsat paketi fiyatı ({payload.bundle_price} TL), ürünlerin tekil toplamından "
-                f"({normal_total} TL) düşük olmalıdır."
+                f"Fırsat paketi fiyatı ({format_tl(payload.bundle_price)}), ürünlerin tekil toplamından "
+                f"({format_tl(normal_total)}) düşük olmalıdır."
             ),
         )
 

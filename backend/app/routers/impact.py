@@ -35,7 +35,7 @@ def get_my_impact_endpoint(
     data = get_customer_impact(db, current_user=current_user)
     return ApiResponse[CustomerImpactResponse](
         success=True,
-        message="Sürdürülebilirlik ve Yerel Ekonomi Etki Kartınız hazırlandı.",
+        message="Sürdürülebilirlik ve Yerel Ekonomi Etki Kartın hazırlandı.",
         data=data,
     )
 
@@ -52,6 +52,6 @@ def get_merchant_impact_endpoint(
     data = get_merchant_impact(db, current_user=current_user)
     return ApiResponse[MerchantImpactResponse](
         success=True,
-        message="Mağazanızın Sürdürülebilirlik ve Yerel Ekonomi Etki Kartı hazırlandı.",
+        message="Mağazanın Sürdürülebilirlik ve Yerel Ekonomi Etki Kartı hazırlandı.",
         data=data,
     )

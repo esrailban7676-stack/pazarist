@@ -87,7 +87,7 @@ def register_endpoint(
     user = register_user(db, payload)
     return ApiResponse[UserPublicResponse](
         success=True,
-        message="Hesabınız başarıyla oluşturuldu. Şimdi giriş yapabilirsiniz.",
+        message="Hesabın başarıyla oluşturuldu. Şimdi giriş yapabilirsin.",
         data=user,
     )
 
@@ -111,7 +111,7 @@ def login_endpoint(
     _set_refresh_cookie(response, token_data.refresh_token)
     return ApiResponse[TokenResponse](
         success=True,
-        message="Giriş başarılı. Pazarist'e hoş geldiniz.",
+        message="Giriş başarılı. Pazarist'e hoş geldin.",
         data=token_data,
     )
 
@@ -136,7 +136,7 @@ def refresh_endpoint(
     _set_refresh_cookie(response, token_data.refresh_token)
     return ApiResponse[TokenResponse](
         success=True,
-        message="Oturumunuz başarıyla yenilendi.",
+        message="Oturumun başarıyla yenilendi.",
         data=token_data,
     )
 
@@ -167,7 +167,7 @@ def logout_endpoint(
     _clear_refresh_cookie(response)
     return ApiResponse[None](
         success=True,
-        message="Oturumunuz güvenli bir şekilde sonlandırıldı.",
+        message="Oturumun güvenli bir şekilde sonlandırıldı.",
         data=None,
     )
 
@@ -211,8 +211,8 @@ def change_password_endpoint(
     return ApiResponse[None](
         success=True,
         message=(
-            "Parolanız başarıyla güncellendi. Güvenliğiniz için mevcut oturumlarınız "
-            "sonlandırıldı; lütfen yeni parolanızla tekrar giriş yapın."
+            "Parolan başarıyla güncellendi. Güvenliğin için mevcut oturumların "
+            "sonlandırıldı; yeni parolanla tekrar giriş yap."
         ),
         data=None,
     )

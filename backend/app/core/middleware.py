@@ -160,8 +160,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                         "success": False,
                         "error_code": "RATE_LIMIT_EXCEEDED",
                         "message": (
-                            f"Çok fazla istek gönderdiniz. "
-                            f"Lütfen {retry_after} saniye sonra tekrar deneyin."
+                            f"Çok fazla istek gönderdin. "
+                            f"Lütfen {retry_after} saniye sonra tekrar dene."
                         ),
                         "details": [],
                     },

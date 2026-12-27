@@ -15,17 +15,17 @@ from app.schemas.common import ErrorDetail, ErrorResponse
 logger = logging.getLogger("pazarist.exceptions")
 
 HTTP_STATUS_MESSAGES_TR: dict[int, str] = {
-    400: "İstek parametreleri geçersiz. Lütfen bilgilerinizi kontrol edip tekrar deneyin.",
-    401: "Bu işlem için oturum açmanız gerekiyor.",
-    403: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
-    404: "Aradığınız kayıt veya sayfa bulunamadı.",
+    400: "İstek parametreleri geçersiz. Bilgilerini kontrol edip tekrar dene.",
+    401: "Bu işlem için oturum açman gerekiyor.",
+    403: "Bu işlemi gerçekleştirmek için yetkin bulunmuyor.",
+    404: "Aradığın kayıt veya sayfa bulunamadı.",
     405: "Bu uç nokta için kullanılan HTTP yöntemi desteklenmiyor.",
-    409: "İşlem mevcut kayıtla çakışıyor. Lütfen bilgilerinizi kontrol edin.",
+    409: "İşlem mevcut kayıtla çakışıyor. Bilgilerini kontrol et.",
     413: "Yüklenen dosya izin verilen boyut sınırını aşıyor.",
-    422: "Gönderilen bilgilerde doğrulama hatası var. Lütfen alanları kontrol edin.",
-    429: "Çok fazla istek gönderdiniz. Lütfen kısa bir süre sonra tekrar deneyin.",
-    500: "Beklenmeyen bir sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.",
-    503: "Servis şu anda geçici olarak kullanılamıyor. Lütfen birazdan tekrar deneyin.",
+    422: "Gönderilen bilgilerde doğrulama hatası var. Alanları kontrol et.",
+    429: "Çok fazla istek gönderdin. Kısa bir süre sonra tekrar dene.",
+    500: "Beklenmeyen bir sunucu hatası oluştu. Daha sonra tekrar dene.",
+    503: "Servis şu anda geçici olarak kullanılamıyor. Birazdan tekrar dene.",
 }
 
 
@@ -72,7 +72,7 @@ def _translate_validation_error(err: dict[str, Any]) -> ErrorDetail:
                 raw_msg
                 if any(ch in raw_msg for ch in ("ğ", "ü", "ş", "ı", "ö", "ç", "İ", "Ğ", "Ş"))
                 or "e-posta" in raw_msg.lower()
-                else "Lütfen geçerli bir e-posta adresi girin."
+                else "Geçerli bir e-posta adresi gir."
             )
         else:
             msg = raw_msg or f"'{field_name}' alanı geçersiz değer içeriyor."
@@ -92,7 +92,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         details = [_translate_validation_error(err) for err in exc.errors()]
         payload = ErrorResponse(
             error_code="VALIDATION_ERROR",
-            message="Gönderilen bilgilerde eksiklik veya format hatası var. Lütfen işaretli alanları kontrol edin.",
+            message="Gönderilen bilgilerde eksiklik veya format hatası var. İşaretli alanları kontrol et.",
             details=details,
         )
         return JSONResponse(
@@ -106,7 +106,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     ) -> JSONResponse:
         default_msg = HTTP_STATUS_MESSAGES_TR.get(
             exc.status_code,
-            "İşlem tamamlanamadı. Lütfen bilgilerinizi kontrol edip tekrar deneyin.",
+            "İşlem tamamlanamadı. Bilgilerini kontrol edip tekrar dene.",
         )
         raw_detail = exc.detail
         if isinstance(raw_detail, str) and raw_detail.strip():

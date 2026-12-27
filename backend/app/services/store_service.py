@@ -175,7 +175,7 @@ def _validate_active_primary_category(db: Session, category_id: int) -> StorePri
     if cat is None or not cat.is_active:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Seçilen dükkân kategorisi bulunamadı veya pasif durumdadır. Lütfen aktif bir kategori seçin.",
+            detail="Seçilen dükkân kategorisi bulunamadı veya pasif durumdadır. Aktif bir kategori seç.",
         )
     return StorePrimaryCategoryItem(id=cat.id, name=cat.name, slug=cat.slug)
 
@@ -270,8 +270,8 @@ def _get_owned_store_or_404(db: Session, *, current_user: User) -> Store:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Henüz oluşturulmuş bir mağazanız bulunmuyor. "
-                "Önce mağaza bilgilerinizi ekleyerek dijital vitrininizi açabilirsiniz."
+                "Henüz oluşturulmuş bir mağazan bulunmuyor. "
+                "Önce mağaza bilgilerini ekleyerek dijital vitrinini açabilirsin."
             ),
         )
     verify_ownership(
@@ -318,8 +318,8 @@ def create_store_for_merchant(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                "Hesabınıza bağlı bir mağaza zaten kayıtlı. "
-                "Yeni mağaza açmak yerine mevcut mağaza bilgilerinizi güncelleyebilirsiniz."
+                "Hesabına bağlı bir mağaza zaten kayıtlı. "
+                "Yeni mağaza açmak yerine mevcut mağaza bilgilerini güncelleyebilirsin."
             ),
         )
 
@@ -367,7 +367,7 @@ def create_store_for_merchant(
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Mağaza bağlantısı oluşturulurken çakışma yaşandı. Lütfen tekrar deneyin.",
+            detail="Mağaza bağlantısı oluşturulurken çakışma yaşandı. Tekrar dene.",
         )
 
     verification_entry = StoreVerification(
@@ -524,8 +524,8 @@ def _apply_visibility_update(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
-                    "Mağazanız henüz yönetici doğrulamasından geçmediği için vitrine açılamaz. "
-                    "Onay tamamlandığında vitrininiz yayınlanabilir."
+                    "Mağazan henüz yönetici doğrulamasından geçmediği için vitrine açılamaz. "
+                    "Onay tamamlandığında vitrinin yayınlanabilir."
                 ),
             )
         if store.verification_status == "reddedildi":
@@ -537,8 +537,8 @@ def _apply_visibility_update(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
-                    "Mağaza doğrulama başvurunuz reddedildiği için vitrine açılamaz. "
-                    f"Lütfen bilgilerinizi güncelleyip yeniden onaya gönderin.{reason_suffix}"
+                    "Mağaza doğrulama başvurun reddedildiği için vitrine açılamaz. "
+                    f"Bilgilerini güncelleyip yeniden onaya gönder.{reason_suffix}"
                 ),
             )
 
@@ -753,8 +753,8 @@ def get_public_store_by_slug(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Aradığınız mağaza vitrini bulunamadı veya şu anda yayında değil. "
-                "Mağaza adresini kontrol edip tekrar deneyebilirsiniz."
+                "Aradığın mağaza vitrini bulunamadı veya şu anda yayında değil. "
+                "Mağaza adresini kontrol edip tekrar deneyebilirsin."
             ),
         )
 

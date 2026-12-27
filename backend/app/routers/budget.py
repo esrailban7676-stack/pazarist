@@ -20,6 +20,7 @@ from app.services.budget_service import (
     get_savings_report,
     upsert_user_budget,
 )
+from app.utils.money import format_tl
 
 router = APIRouter(prefix="/api/v1/budget", tags=["Kişisel Bütçe ve Tasarruf"])
 
@@ -38,7 +39,7 @@ def upsert_my_budget_endpoint(
     return ApiResponse[BudgetUpsertResponse](
         success=True,
         message=(
-            f"{saved.year_month} ayı için {saved.monthly_limit:.2f} TL bütçe hedefiniz kaydedildi."
+            f"{saved.year_month} ayı için {format_tl(saved.monthly_limit)} bütçe hedefin kaydedildi."
         ),
         data=saved,
     )

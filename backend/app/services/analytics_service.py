@@ -59,8 +59,8 @@ def _get_owned_store(db: Session, *, current_user: User) -> Store:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Henüz bir mağaza profiliniz bulunmuyor. "
-                "Analitik verilerini görebilmek için önce mağaza profilinizi oluşturun."
+                "Henüz bir mağaza profilin bulunmuyor. "
+                "Analitik verilerini görebilmek için önce mağaza profilini oluştur."
             ),
         )
     return store
@@ -420,11 +420,11 @@ def get_product_insights(
 
         if period_views >= 5 and units_sold == 0:
             tags.append("fiyat_gozden_gecir")
-            recommendations.append("Yüksek görüntülenmeye rağmen satış yok; fiyat veya açıklamayı gözden geçirin.")
+            recommendations.append("Yüksek görüntülenmeye rağmen satış yok; fiyat veya açıklamayı gözden geçir.")
 
         if (days_to_stockout is not None and days_to_stockout <= 7.0) or int(stock_qty) <= int(threshold):
             tags.append("kritik_stok_hizi")
-            recommendations.append("Stok devir hızı yüksek veya kritik eşikte; stok yenilemesi planlayın.")
+            recommendations.append("Stok devir hızı yüksek veya kritik eşikte; stok yenilemesi planla.")
 
         if insight_type == "top_selling" and units_sold == 0:
             continue

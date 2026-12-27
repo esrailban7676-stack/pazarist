@@ -55,7 +55,7 @@ def create_my_story_endpoint(
     story = create_craft_story(db, current_user=current_user, payload=payload)
     return ApiResponse[CraftStoryResponse](
         success=True,
-        message="Zanaat hikâyeniz başarıyla eklendi.",
+        message="Zanaat hikâyen başarıyla eklendi.",
         data=story,
     )
 
@@ -74,9 +74,9 @@ def list_my_stories_endpoint(
         db, current_user=current_user, pagination=pagination
     )
     message = (
-        "Mağazanıza ait zanaat hikâyeleri listelendi."
+        "Mağazana ait zanaat hikâyeleri listelendi."
         if items
-        else "Henüz bir zanaat hikâyesi eklemediniz."
+        else "Henüz bir zanaat hikâyesi eklemedin."
     )
     return CraftStoryListResponse(
         success=True,
@@ -102,7 +102,7 @@ def update_my_story_endpoint(
     )
     return ApiResponse[CraftStoryResponse](
         success=True,
-        message="Zanaat hikâyeniz güncellendi.",
+        message="Zanaat hikâyen güncellendi.",
         data=story,
     )
 

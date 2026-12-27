@@ -342,4 +342,4 @@ def test_stock_alert_and_restock_plus_price_drop_notifications(
         )
     ).all()
     assert len(price_notifs_after) == 1
-    assert "170.00 TL" in price_notifs_after[0].message
+    assert "170,00 TL" in price_notifs_after[0].message

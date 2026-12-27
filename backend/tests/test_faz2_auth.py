@@ -345,7 +345,7 @@ def test_invalid_missing_and_expired_tokens_return_turkish_401(
 
     res_missing = client.get("/api/v1/auth/me")
     assert res_missing.status_code == 401
-    assert "oturum açmanız" in res_missing.json()["message"].lower()
+    assert "oturum açman" in res_missing.json()["message"].lower()
 
     res_invalid = client.get(
         "/api/v1/auth/me",
@@ -383,7 +383,7 @@ def test_change_password_invalidates_existing_sessions(
         json={"current_password": "HataliParola1", "new_password": "YeniParola2026"},
     )
     assert bad_current.status_code == 400
-    assert "mevcut parolanız hatalı" in bad_current.json()["message"].lower()
+    assert "mevcut parolan hatalı" in bad_current.json()["message"].lower()
 
     # Aynı parola -> 422
     same_pw = client.patch(
@@ -484,7 +484,7 @@ def test_rbac_require_roles_and_ownership_idor_protection(db_session: Session) -
         assert local_client.get("/api/v1/_test/esnaf-only", headers={"Authorization": f"Bearer {tok_e1}"}).status_code == 200
         res_403 = local_client.get("/api/v1/_test/esnaf-only", headers={"Authorization": f"Bearer {tok_m}"})
         assert res_403.status_code == 403
-        assert "yetkiniz bulunmuyor" in res_403.json()["message"].lower()
+        assert "yetkin bulunmuyor" in res_403.json()["message"].lower()
 
         # Musteri-only
         assert local_client.get("/api/v1/_test/musteri-only", headers={"Authorization": f"Bearer {tok_m}"}).status_code == 200
@@ -516,7 +516,7 @@ def test_rbac_require_roles_and_ownership_idor_protection(db_session: Session) -
         )
         assert idor_res.status_code == 403
         assert "mağaza" in idor_res.json()["message"].lower()
-        assert "kendi kayıtlarınıza" in idor_res.json()["message"].lower()
+        assert "kendi kayıtlarına" in idor_res.json()["message"].lower()
 
 
 def test_admin_users_list_pagination_and_status_toggle(

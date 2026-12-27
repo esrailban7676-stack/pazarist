@@ -25,7 +25,7 @@ class SmartFilterEvaluateRequest(StrictSchema):
     budget_fit: int = Field(ge=1, le=5, description="Bütçeye uygunluk düzeyi (1–5)")
     usage_frequency: int = Field(ge=1, le=5, description="Beklenen kullanım sıklığı (1–5)")
     already_own_similar: bool = Field(
-        description="Halihazırda benzer bir ürüne sahip misiniz?"
+        description="Halihazırda benzer bir ürüne sahip misin?"
     )
     planned_purchase: bool = Field(
         description="Bu alışveriş önceden planlanmış mıydı?"

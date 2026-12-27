@@ -26,6 +26,7 @@ from app.schemas.budget import (
     SmartFilterBudgetContext,
     validate_year_month_str,
 )
+from app.utils.money import format_tl
 
 TURKISH_MONTH_NAMES: dict[int, str] = {
     1: "Ocak",
@@ -245,8 +246,8 @@ def get_budget_status(
             is_warning_reached=False,
             is_over_budget=False,
             status_message=(
-                f"{_format_month_label(target_month)} için henüz bir alışveriş bütçesi belirlemediniz. "
-                "Hedef bütçenizi tanımlayarak harcamalarınızı takip edebilirsiniz."
+                f"{_format_month_label(target_month)} için henüz bir alışveriş bütçesi belirlemedin. "
+                "Hedef bütçeni tanımlayarak harcamalarını takip edebilirsin."
             ),
             category_breakdown=category_breakdown,
         )
@@ -261,20 +262,20 @@ def get_budget_status(
         over_amount = (total_spent - monthly_limit).quantize(Decimal("0.01"))
         status_token = "danger"
         status_message = (
-            f"Bu ay bütçenizi {over_amount:.2f} TL aştınız. "
-            "Yeni alımlarda 72 Saat Bekleme Listesi'ni kullanarak harcamalarınızı dengeleyebilirsiniz."
+            f"Bu ay bütçeni {format_tl(over_amount)} aştın. "
+            "Yeni alımlarda 72 Saat Bekleme Listesi'ni kullanarak harcamalarını dengeleyebilirsin."
         )
     elif is_warning_reached:
         status_token = "warning"
         status_message = (
-            f"Aylık bütçenizin %{usage_pct:.1f}'ini kullandınız (uyarı eşiği: %{budget.warning_threshold_pct}). "
-            f"Kalan bütçeniz: {remaining_budget:.2f} TL."
+            f"Aylık bütçenin yüzde {usage_pct:.0f} kadarını kullandın (uyarı sınırın: yüzde {budget.warning_threshold_pct}). "
+            f"Kalan bütçen: {format_tl(remaining_budget)}."
         )
     else:
         status_token = "success"
         status_message = (
-            f"Bütçeniz dengede! Aylık limitinizin %{usage_pct:.1f}'ini kullandınız; "
-            f"kalan bütçeniz {remaining_budget:.2f} TL."
+            f"Bütçen dengede! Aylık limitinin yüzde {usage_pct:.0f} kadarını kullandın; "
+            f"kalan bütçen {format_tl(remaining_budget)}."
         )
 
     return BudgetStatusResponse(
@@ -378,13 +379,13 @@ def get_savings_report(
 
     if total_abandoned > 0:
         supportive_message = (
-            f"Son {months} ayda 72 Saat Bekleme Listesi'nden vazgeçtiğiniz {total_abandoned} ürünle "
-            f"{total_savings:.2f} TL tutarında dürtüsel harcamayı önlediniz."
+            f"Son {months} ayda 72 Saat Bekleme Listesi'nden vazgeçtiğin {total_abandoned} ürünle "
+            f"{format_tl(total_savings)} tutarında dürtüsel harcamayı önledin."
         )
     else:
         supportive_message = (
             f"Son {months} ayda henüz bekleme listesinden vazgeçilen bir ürün bulunmuyor. "
-            "Kararsız kaldığınız ürünleri 72 Saat Bekleme Listesi'ne alarak tasarrufunuzu burada izleyebilirsiniz."
+            "Kararsız kaldığın ürünleri 72 Saat Bekleme Listesi'ne alarak tasarrufunu burada izleyebilirsin."
         )
 
     return SavingsReportResponse(
@@ -446,8 +447,8 @@ def evaluate_cart_budget_warning(
             usage_pct_after_cart=usage_pct_after,
             badge_token="danger",
             message=(
-                f"Bu sipariş aylık bütçenizi {exceeded_amount:.2f} TL aşıyor; "
-                "dilerseniz 72 Saat Bekleme Listesi'ne alabilirsiniz."
+                f"Bu sipariş aylık bütçeni {format_tl(exceeded_amount)} aşıyor; "
+                "istersen 72 saat beklet."
             ),
         )
 
@@ -465,8 +466,8 @@ def evaluate_cart_budget_warning(
         usage_pct_after_cart=usage_pct_after,
         badge_token="warning",
         message=(
-            f"Bu siparişle aylık bütçenizin %{usage_pct_after:.1f}'ine ulaşıyorsunuz "
-            f"(uyarı eşiği: %{budget.warning_threshold_pct}). Dilerseniz 72 Saat Bekleme Listesi'ne alabilirsiniz."
+            f"Bu siparişle aylık bütçenin yüzde {usage_pct_after:.0f} kadarına ulaşıyorsun "
+            f"(uyarı sınırın: yüzde {budget.warning_threshold_pct}). İstersen 72 saat beklet."
         ),
     )
 
@@ -485,8 +486,8 @@ def get_smart_filter_budget_context(
             has_budget=False,
             year_month=ym,
             advisory_message=(
-                "Henüz aylık alışveriş bütçesi belirlemediniz. Bütçem sayfasından limit tanımlayarak "
-                "bütçe uyumunuzu otomatik ölçebilirsiniz."
+                "Henüz aylık alışveriş bütçesi belirlemedin. Bütçem sayfasından limit tanımlayarak "
+                "bütçe uyumunu otomatik ölçebilirsin."
             ),
         )
 
@@ -508,18 +509,18 @@ def get_smart_filter_budget_context(
 
     if remaining_budget <= 0:
         advisory = (
-            f"Bu ayki {monthly_limit:.2f} TL bütçeniz dolmuş görünüyor; bu ürün bütçenizi zorlayabilir."
+            f"Bu ayki {format_tl(monthly_limit)} bütçen doldu, bu ürün onu aşar."
         )
     elif not fits:
         over = (product_price - remaining_budget).quantize(Decimal("0.01"))
         advisory = (
-            f"Kalan aylık bütçeniz {remaining_budget:.2f} TL (%{remaining_ratio_pct:.1f}); "
-            f"bu ürün kalan bütçenizi {over:.2f} TL aşıyor."
+            f"Kalan aylık bütçen {format_tl(remaining_budget)} (yüzde {remaining_ratio_pct:.0f}); "
+            f"bu ürün kalan bütçeni {format_tl(over)} aşıyor."
         )
     else:
         advisory = (
-            f"Kalan aylık bütçeniz {remaining_budget:.2f} TL (%{remaining_ratio_pct:.1f}); "
-            f"bu ürün kalan bütçenizin %{product_share:.1f}'ini oluşturuyor."
+            f"Kalan aylık bütçen {format_tl(remaining_budget)} (yüzde {remaining_ratio_pct:.0f}); "
+            f"bu ürün kalan bütçenin yüzde {product_share:.0f} kadarını oluşturuyor."
         )
 
     return SmartFilterBudgetContext(

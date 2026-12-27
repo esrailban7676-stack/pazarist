@@ -20,9 +20,9 @@ from app.schemas.neighbor import (
 )
 
 NEIGHBOR_MANIFESTO = (
-    "Pazarist'te daha çok harcadığınız için değil; ihtiyacınızı 72 saat düşünüp "
-    "dürtüsel alımdan vazgeçtiğinizde, mahalle esnafınızdan Gel-Al ile alışveriş "
-    "yaptığınızda, onarımı ve dayanışmayı seçtiğinizde takdir edilirsiniz."
+    "Pazarist'te daha çok harcadığın için değil; ihtiyacını 72 saat düşünüp "
+    "dürtüsel alımdan vazgeçtiğinde, mahalle esnafından Gel-Al ile alışveriş "
+    "yaptığında, onarımı ve dayanışmayı seçtiğinde takdir edilirsin."
 )
 
 

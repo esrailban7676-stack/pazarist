@@ -54,7 +54,7 @@ def create_order_review_endpoint(
     )
     return ApiResponse[ReviewResponse](
         success=True,
-        message="Değerlendirmeniz yayınlandı ve mağaza puanı güncellendi.",
+        message="Değerlendirmen yayınlandı ve mağaza puanı güncellendi.",
         data=review,
     )
 

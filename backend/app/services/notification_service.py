@@ -16,6 +16,7 @@ from app.models.smart_filter import WaitlistItem
 from app.models.user import User
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.engagement import NotificationResponse
+from app.utils.money import format_tl
 
 # Bildirim tipi -> (kategori, ikon) eşlemesi
 NOTIFICATION_META: dict[str, tuple[str, str]] = {
@@ -132,10 +133,10 @@ def notify_new_order(
         db,
         user_id=merchant_user_id,
         notification_type="order_created",
-        title="Yeni siparişiniz var!",
+        title="Yeni siparişin var",
         message=(
             f"{order_number} numaralı yeni {delivery_text} siparişi alındı. "
-            f"Toplam tutar: {total_amount} TL."
+            f"Toplam tutar: {format_tl(total_amount)}."
         ),
         target_url=f"/esnaf/siparisler/{order_id}",
     )
@@ -153,8 +154,8 @@ def notify_order_cancelled_by_customer(
         db,
         user_id=merchant_user_id,
         notification_type="order_cancelled",
-        title="Bir sipariş müşteri tarafından iptal edildi",
-        message=f"{order_number} numaralı sipariş müşteri tarafından iptal edildi.",
+        title="Bir sipariş iptal edildi",
+        message=f"Müşteri {order_number} numaralı siparişi iptal etti.",
         target_url=f"/esnaf/siparisler/{order_id}",
     )
 
@@ -172,10 +173,9 @@ def notify_order_status_updated(
         db,
         user_id=customer_user_id,
         notification_type="order_status_updated",
-        title=f"Siparişiniz güncellendi: {status_label}",
+        title=f"Siparişinden haber var: {status_label}",
         message=(
-            f"{order_number} numaralı siparişinizin durumu "
-            f"'{status_label}' olarak güncellendi."
+            f"{order_number} numaralı siparişinin yeni durumu: {status_label}."
         ),
         target_url=f"/siparislerim/{order_id}",
     )
@@ -192,16 +192,16 @@ def notify_low_stock(
 ) -> Notification:
     """Ürün kritik stok eşiğine düştüğünde esnafa bildirim üretir."""
     if stock_quantity <= 0:
-        title = "Ürün stoğu tükendi!"
+        title = "Ürünün stoğu tükendi"
         message = (
-            f"'{product_name}' ürününüzün stoğu tükendi (0 adet). "
-            "Vitrin güncelliği için stok yenilemesi yapmanız önerilir."
+            f"'{product_name}' ürününün stoğu tükendi (0 adet). "
+            "Yenisi gelince stoğunu güncelle."
         )
     else:
-        title = "Kritik stok uyarısı"
+        title = "Stoğun azaldı"
         message = (
-            f"'{product_name}' ürününüzün stoğu {stock_quantity} adede düştü "
-            f"(kritik eşik: {low_stock_threshold} adet)."
+            f"'{product_name}' ürününden {stock_quantity} adet kaldı "
+            f"(uyarı sınırın: {low_stock_threshold} adet)."
         )
     return create_notification(
         db,
@@ -225,8 +225,8 @@ def notify_question_created(
         db,
         user_id=merchant_user_id,
         notification_type="question_created",
-        title="Ürününüz için yeni soru var",
-        message=f"'{product_name}' ürünü hakkında bir müşteri yeni soru sordu.",
+        title="Ürününe soru geldi",
+        message=f"Bir müşteri '{product_name}' hakkında soru sordu.",
         target_url=f"/esnaf/sorular?highlight={question_id}",
     )
 
@@ -244,8 +244,8 @@ def notify_question_answered(
         db,
         user_id=customer_user_id,
         notification_type="question_answered",
-        title="Sorunuz yanıtlandı!",
-        message=f"'{product_name}' ürünü hakkındaki sorunuz esnaf tarafından yanıtlandı.",
+        title="Soruna yanıt geldi",
+        message=f"Esnaf '{product_name}' hakkındaki sorunu yanıtladı.",
         target_url=f"/urun/{product_slug}?product_id={product_id}",
     )
 
@@ -264,10 +264,10 @@ def notify_nearby_demand(
         db,
         user_id=merchant_user_id,
         notification_type="demand_nearby",
-        title="Mahallenizde yeni ürün talebi!",
+        title="Mahallende biri bir şey arıyor",
         message=(
-            f"{neighborhood} ({district}) bölgesinden '{demand_title}' talebi açıldı. "
-            "Arka rafınızdaki ürünle hemen teklif verebilirsiniz."
+            f"{neighborhood}, {district}: '{demand_title}' aranıyor. "
+            "Rafında varsa fiyatını ver."
         ),
         target_url="./var-mi.html",
     )
@@ -287,8 +287,8 @@ def notify_demand_offer_created(
         db,
         user_id=customer_user_id,
         notification_type="demand_offer_created",
-        title="Talebinize yeni esnaf teklifi geldi!",
-        message=f"{store_name}, '{demand_title}' talebiniz için {offered_price} TL teklif sundu.",
+        title="Aradığın şey için teklif geldi",
+        message=f"{store_name}, '{demand_title}' için {format_tl(offered_price)} istedi.",
         target_url="./var-mi.html",
     )
 
@@ -306,9 +306,9 @@ def notify_demand_offer_accepted(
         db,
         user_id=merchant_user_id,
         notification_type="demand_offer_accepted",
-        title="Teklifiniz müşteri tarafından onaylandı!",
+        title="Teklifin seçildi",
         message=(
-            f"'{demand_title}' talebi için sunduğunuz {offered_price} TL tutarındaki teklif kabul edildi."
+            f"'{demand_title}' için verdiğin {format_tl(offered_price)} teklifi müşteri kabul etti."
         ),
         target_url="./var-mi.html",
     )
@@ -329,10 +329,10 @@ def notify_store_verification(
             db,
             user_id=merchant_user_id,
             notification_type="store_verified",
-            title="Mağazanız doğrulandı!",
+            title="Dükkânın onaylandı",
             message=(
-                f"'{store_name}' mağazanız yönetici tarafından onaylandı. "
-                "'Doğrulanmış Esnaf' rozetiniz aktif edildi ve dijital vitrininiz yayına alındı."
+                f"'{store_name}' artık yayında. "
+                "Doğrulanmış Esnaf rozetini de aldın."
             ),
             target_url=f"/magaza/{store_slug}",
         )
@@ -340,10 +340,10 @@ def notify_store_verification(
         db,
         user_id=merchant_user_id,
         notification_type="store_verification_rejected",
-        title="Mağaza doğrulama başvurunuz güncellenmeli",
+        title="Dükkân başvurunu düzeltmen gerekiyor",
         message=(
-            f"'{store_name}' mağazanızın doğrulama başvurusu reddedildi. "
-            f"Açıklama: {rejection_reason or 'Belirtilmedi'}"
+            f"'{store_name}' başvurusu onaylanmadı. "
+            f"Nedeni: {rejection_reason or 'Belirtilmedi'}"
         ),
         target_url=f"/magaza/{store_slug}",
     )
@@ -361,10 +361,10 @@ def notify_waitlist_unlocked(
         db,
         user_id=customer_user_id,
         notification_type="waitlist_unlocked",
-        title="72 Saat Bekleme süreniz doldu!",
+        title="72 saat doldu, karar senin",
         message=(
-            f"'{product_name}' ürünü için 72 saatlik düşünme süreniz tamamlandı. "
-            "Şimdi sakin bir değerlendirmeyle karar verebilirsiniz."
+            f"'{product_name}' hâlâ aklında mı? "
+            "İstersen al, istersen vazgeç."
         ),
         target_url=f"/bekleme-listesi/{waitlist_item_id}",
     )
@@ -633,10 +633,10 @@ def notify_product_price_drop(
             db,
             user_id=uid,
             notification_type="price_drop",
-            title="Fiyat Düşüşü Fırsatı",
+            title="Favorinin fiyatı düştü",
             message=(
-                f"Favorinizdeki '{product_name}' ({store_name}) ürününün fiyatı "
-                f"%{discount_pct} düşerek {new_price:.2f} TL oldu."
+                f"{store_name}: '{product_name}' "
+                f"yüzde {discount_pct} ucuzladı, şimdi {format_tl(new_price)}."
             ),
             target_url=f"/magaza/{store_slug}?urun={product_id}",
         )
@@ -653,8 +653,8 @@ def notify_repair_appointment_created(
         db,
         user_id=merchant_user_id,
         notification_type="repair_appointment_created",
-        title="Yeni tamir randevusu talebi",
-        message=f"'{service_title}' hizmetiniz için {preferred_date_str} tarihli yeni bir tamir randevusu talebi var.",
+        title="Yeni tamir randevusu isteği",
+        message=f"'{service_title}' için {preferred_date_str} tarihine randevu isteniyor.",
         target_url="./esnaf-panel.html?sekme=tamir",
     )
 
@@ -678,7 +678,7 @@ def notify_repair_appointment_updated(
         db,
         user_id=customer_user_id,
         notification_type="repair_appointment_updated",
-        title=f"Tamir randevunuz {status_tr}",
-        message=f"{store_name} mağazasındaki '{service_title}' tamir randevunuz '{status_tr}' olarak güncellendi.",
+        title=f"Tamir randevun {status_tr}",
+        message=f"{store_name}: '{service_title}' randevun {status_tr}.",
         target_url="./tamir-rehberi.html",
     )

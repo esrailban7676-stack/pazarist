@@ -390,7 +390,7 @@ async function loadQuestions() {
         const publicChk = createEl("input", { attrs: { type: "checkbox", checked: true } });
         const sendBtn = createEl("button", {
           className: "btn btn-sm",
-          text: "Yanıtı Gönder",
+          text: "Yanıtla",
           attrs: { type: "button" },
         });
         sendBtn.addEventListener("click", async () => {
@@ -504,7 +504,7 @@ requireRoleGuard(["esnaf"]).then(async (user) => {
     formHeading.textContent = "Dükkânın yüklenemedi";
     renderEmptyState(formBox, {
       title: "Bağlantı kurulamadı",
-      description: err.message || "Lütfen tekrar dene.",
+      description: err.message || "Tekrar dene.",
       actionLabel: "Tekrar dene",
       onAction: () => window.location.reload(),
     });

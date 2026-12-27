@@ -60,7 +60,7 @@ def create_repair_service_endpoint(
     service = create_repair_service(db, current_user=current_user, payload=payload)
     return ApiResponse[RepairServiceResponse](
         success=True,
-        message="Tamir / bakım hizmetiniz yerel usta rehberine eklendi.",
+        message="Tamir / bakım hizmetin yerel usta rehberine eklendi.",
         data=service,
     )
 
@@ -80,9 +80,9 @@ def list_merchant_repair_services_endpoint(
         db, current_user=current_user, page=page, limit=limit
     )
     message = (
-        "Tamir hizmetleriniz listelendi."
+        "Tamir hizmetlerin listelendi."
         if items
-        else "Henüz tanımlanmış bir tamir / bakım hizmetiniz bulunmuyor."
+        else "Henüz tanımlanmış bir tamir / bakım hizmetin bulunmuyor."
     )
     return PaginatedResponse[RepairServiceResponse](
         success=True,
@@ -108,7 +108,7 @@ def update_repair_service_endpoint(
     )
     return ApiResponse[RepairServiceResponse](
         success=True,
-        message="Tamir hizmetiniz güncellendi.",
+        message="Tamir hizmetin güncellendi.",
         data=service,
     )
 
@@ -153,9 +153,9 @@ def list_merchant_repair_appointments_endpoint(
         limit=limit,
     )
     message = (
-        "Gelen tamir randevularınız listelendi."
+        "Gelen tamir randevuların listelendi."
         if items
-        else "Mağazanıza gelen tamir randevusu henüz bulunmuyor."
+        else "Mağazana gelen tamir randevusu henüz bulunmuyor."
     )
     return PaginatedResponse[RepairAppointmentResponse](
         success=True,
@@ -215,7 +215,7 @@ def list_public_repair_services_endpoint(
         limit=limit,
     )
     message = (
-        "Mahallenizdeki tamir ve bakım ustaları listelendi."
+        "Mahallendeki tamir ve bakım ustaları listelendi."
         if items
         else "Seçili filtrelerle eşleşen aktif bir tamir ustası bulunamadı."
     )
@@ -247,7 +247,7 @@ def create_repair_appointment_endpoint(
     )
     return ApiResponse[RepairAppointmentResponse](
         success=True,
-        message="Tamir randevu talebiniz ustaya iletildi. Onaylandığında bildirim alacaksınız.",
+        message="Tamir randevu talebin ustaya iletildi. Onaylandığında bildirim alacaksın.",
         data=appointment,
     )
 
@@ -267,9 +267,9 @@ def list_my_repair_appointments_endpoint(
         db, current_user=current_user, page=page, limit=limit
     )
     message = (
-        "Tamir randevularınız listelendi."
+        "Tamir randevuların listelendi."
         if items
-        else "Henüz oluşturduğunuz bir tamir randevusu bulunmuyor."
+        else "Henüz oluşturduğun bir tamir randevusu bulunmuyor."
     )
     return PaginatedResponse[RepairAppointmentResponse](
         success=True,

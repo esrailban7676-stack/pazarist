@@ -44,7 +44,7 @@ def list_favorite_store_cards_endpoint(
 ) -> PaginatedResponse[StoreDiscoverItem]:
     items, meta = list_favorite_store_cards(db, user_id=current_user.id, pagination=pagination)
     return PaginatedResponse[StoreDiscoverItem](
-        message="Favori dükkânlarınız listelendi.", items=items, pagination=meta
+        message="Favori dükkânların listelendi.", items=items, pagination=meta
     )
 
 
@@ -62,7 +62,7 @@ def add_favorite_store_endpoint(
     result = add_favorite_store(db, current_user=current_user, store_id=store_id)
     return ApiResponse[FavoriteStoreActionResponse](
         success=True,
-        message="Mağaza favorilerinize eklendi.",
+        message="Mağaza favorilerine eklendi.",
         data=result,
     )
 
@@ -80,7 +80,7 @@ def remove_favorite_store_endpoint(
     result = remove_favorite_store(db, current_user=current_user, store_id=store_id)
     return ApiResponse[FavoriteStoreActionResponse](
         success=True,
-        message="Mağaza favorilerinizden çıkarıldı.",
+        message="Mağaza favorilerinden çıkarıldı.",
         data=result,
     )
 
@@ -97,9 +97,9 @@ def list_favorite_stores_endpoint(
 ) -> PaginatedResponse[FavoriteStoreItemResponse]:
     items, meta = list_favorite_stores(db, current_user=current_user, pagination=pagination)
     message = (
-        "Favori mağazalarınız başarıyla listelendi."
+        "Favori mağazaların başarıyla listelendi."
         if items
-        else "Henüz favori mağazanız bulunmuyor. Yerel mağazaları keşfederek favorilerinize ekleyebilirsiniz."
+        else "Henüz favori mağazan bulunmuyor. Yerel mağazaları keşfederek favorilerine ekleyebilirsin."
     )
     return PaginatedResponse[FavoriteStoreItemResponse](
         success=True,
@@ -123,7 +123,7 @@ def add_favorite_product_endpoint(
     result = add_favorite_product(db, current_user=current_user, product_id=product_id)
     return ApiResponse[FavoriteProductActionResponse](
         success=True,
-        message="Ürün favorilerinize eklendi. Fiyat düşüşü ve stok yenilemelerinde bilgilendirileceksiniz.",
+        message="Ürün favorilerine eklendi. Fiyat düşüşü ve stok yenilemelerinde bilgilendirileceksin.",
         data=result,
     )
 
@@ -141,7 +141,7 @@ def remove_favorite_product_endpoint(
     result = remove_favorite_product(db, current_user=current_user, product_id=product_id)
     return ApiResponse[FavoriteProductActionResponse](
         success=True,
-        message="Ürün favorilerinizden çıkarıldı.",
+        message="Ürün favorilerinden çıkarıldı.",
         data=result,
     )
 
@@ -158,9 +158,9 @@ def list_favorite_products_endpoint(
 ) -> PaginatedResponse[FavoriteProductItemResponse]:
     items, meta = list_favorite_products(db, current_user=current_user, pagination=pagination)
     message = (
-        "Favori ürünleriniz başarıyla listelendi."
+        "Favori ürünlerin başarıyla listelendi."
         if items
-        else "Henüz favori ürününüz bulunmuyor. Beğendiğiniz ürünleri kalp simgesiyle takibe alabilirsiniz."
+        else "Henüz favori ürünün bulunmuyor. Beğendiğin ürünleri kalp simgesiyle takibe alabilirsin."
     )
     return PaginatedResponse[FavoriteProductItemResponse](
         success=True,
@@ -184,6 +184,6 @@ def create_stock_alert_endpoint(
     result = create_stock_alert(db, current_user=current_user, product_id=product_id)
     return ApiResponse[StockAlertResponse](
         success=True,
-        message="Tekrar stokta bildirimi talebiniz alındı. Ürün stoka girdiğinde size bildirim göndereceğiz.",
+        message="Tekrar stokta bildirimi talebin alındı. Ürün stoka girdiğinde sana bildirim göndereceğiz.",
         data=result,
     )

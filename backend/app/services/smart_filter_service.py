@@ -34,6 +34,7 @@ from app.schemas.smart_filter import (
     WaitlistStatus,
 )
 from app.services.budget_service import get_smart_filter_budget_context
+from app.utils.money import format_tl
 
 COOLING_OFF_HOURS = 72
 ACTIVE_WAITLIST_STATUSES: tuple[str, ...] = ("beklemede", "sure_doldu")
@@ -53,18 +54,18 @@ def classify_score(score: int) -> ScoreClassification:
     if score >= 75:
         return ScoreClassification(
             code="bilincli_ihtiyac",
-            label="Bilinçli İhtiyaç — Güvenle Alınabilir",
+            label="Gerçekten lazım, alabilirsin",
             badge_token="success",
         )
     if score >= 45:
         return ScoreClassification(
             code="dusunmeye_deger",
-            label="Düşünmeye Değer — 72 Saat Bekleme Önerilir",
+            label="Biraz düşün, 72 saat beklet",
             badge_token="warning",
         )
     return ScoreClassification(
         code="yuksek_risk",
-        label="Yüksek Dürtüsel Harcama Riski — Bekleme Listesine Al",
+        label="Şimdilik alma, beklemeye al",
         badge_token="danger",
     )
 
@@ -79,7 +80,7 @@ def _ensure_utc(dt: datetime) -> datetime:
 def _format_remaining_turkish(remaining_seconds: int) -> str:
     """Kalan süreyi sade ve destekleyici Türkçe metne çevirir."""
     if remaining_seconds <= 0:
-        return "72 saatlik bekleme süresi doldu; artık kararınızı verebilirsiniz."
+        return "72 saatlik bekleme süresi doldu; artık kararını verebilirsin."
     hours = remaining_seconds // 3600
     minutes = (remaining_seconds % 3600) // 60
     if hours > 0:
@@ -112,78 +113,76 @@ def calculate_conscious_score(
     reasons: list[str] = []
     if need_level >= 4:
         reasons.append(
-            f"İhtiyaç düzeyiniz yüksek ({need_level}/5): günlük yaşamınızda gerçek bir karşılığı bulunuyor."
+            "Buna gerçekten ihtiyacın var."
         )
     elif need_level == 3:
         reasons.append(
-            f"İhtiyaç düzeyiniz orta seviyede ({need_level}/5): aciliyetini kısa bir süre tartmak faydalı olabilir."
+            "Biraz ihtiyacın var ama acelesi olmayabilir."
         )
     else:
         reasons.append(
-            f"İhtiyaç düzeyiniz düşük ({need_level}/5): bu ürün şu an temel bir gereksinim olmayabilir."
+            "Şu an buna pek ihtiyacın yok."
         )
 
     if budget_fit >= 4:
         reasons.append(
-            f"Bütçe uyumunuz güçlü ({budget_fit}/5): harcama planınızı zorlamadan karşılanabilir."
+            "Bütçeni zorlamaz."
         )
     elif budget_fit == 3:
         reasons.append(
-            f"Bütçe uyumunuz dengeli ({budget_fit}/5): diğer önceliklerle birlikte değerlendirilebilir."
+            "Bütçen idare eder, başka önceliğin varsa onu düşün."
         )
     else:
         reasons.append(
-            f"Bütçe uyumunuz düşük ({budget_fit}/5): bu tutar mevcut bütçe dengenizi zorlayabilir."
+            "Bu tutar bütçeni zorlar."
         )
 
     if usage_frequency >= 4:
         reasons.append(
-            f"Kullanım sıklığınız yüksek ({usage_frequency}/5): üründen uzun vadeli fayda sağlama olasılığınız yüksek."
+            "Sık kullanacaksın, parasını çıkarır."
         )
     elif usage_frequency <= 2:
         reasons.append(
-            f"Kullanım sıklığınız düşük ({usage_frequency}/5): nadiren kullanılacak ürünler zamanla atıl kalabilir."
+            "Nadiren kullanacaksın, dolapta kalabilir."
         )
     else:
         reasons.append(
-            f"Kullanım sıklığınız orta düzeyde ({usage_frequency}/5): düzenli kullanım senaryosunu netleştirmeniz önerilir."
+            "Ara sıra kullanacaksın."
         )
 
     if planned_purchase:
         reasons.append(
-            "Bu alışveriş önceden planlanmıştı; anlık vitrin etkisinden ziyade bilinçli bir karar görünüyor."
+            "Bunu önceden planlamıştın."
         )
     else:
         reasons.append(
-            "Bu ürün alışveriş planınızda yoktu; anlık istek etkisini ölçmek için kısa bir mola yararlıdır."
+            "Planında yoktu, anlık bir istek olabilir."
         )
 
     if already_own_similar:
         reasons.append(
-            "Halihazırda benzer bir ürüne sahipsiniz; mevcut ürününüzün ihtiyacınızı karşılayıp karşılamadığını kontrol edebilirsiniz."
+            "Evde benzeri var, önce ona bir bak."
         )
     else:
         reasons.append(
-            "Benzer bir ürüne sahip değilsiniz; mükerrer harcama riski düşük görünüyor."
+            "Evde benzeri yok."
         )
 
     price_float = float(product_price)
     if score >= 75:
         estimated_savings = 0.0
         savings_suggestion = (
-            "Değerlendirmeniz planlı ve dengeli görünüyor; yerel esnaftan güvenle temin edebilirsiniz."
+            "İçin rahat olsun, mahalle esnafından alabilirsin."
         )
     elif score >= 45:
         estimated_savings = round(price_float, 2)
         savings_suggestion = (
-            f"Ürünü 72 Saat Bekleme Listesi'ne alarak {price_float:.2f} TL tutarındaki harcama için "
-            "kendinize sakin bir düşünme alanı tanıyabilirsiniz."
+            f"{format_tl(price_float)} harcamadan önce 72 saat bekle, hâlâ istiyorsan alırsın."
         )
     else:
         estimated_savings = round(price_float, 2)
         savings_suggestion = (
-            f"Bu ürünü erteleyerek veya vazgeçerek {price_float:.2f} TL bütçenizi koruyabilirsiniz; "
-            "72 saat sonra fikriniz değişmezse yeniden değerlendirebilirsiniz."
+            f"Vazgeçersen {format_tl(price_float)} kumbarana yazılır."
         )
 
     return score, classification, reasons, savings_suggestion, estimated_savings
@@ -214,7 +213,7 @@ def _get_accessible_product(db: Session, product_id: int) -> tuple[Product, str,
     if row is None or not row.store_is_published or row.visibility_status in ("taslak", "pasif"):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Değerlendirmek istediğiniz ürün bulunamadı veya şu anda erişime açık değil.",
+            detail="Değerlendirmek istediğin ürün bulunamadı veya şu anda erişime açık değil.",
         )
 
     product = Product(
@@ -318,7 +317,7 @@ def evaluate_product(
         product_price=product.price,
     )
     if budget_context.has_budget:
-        reasons.append(f"Aktif aylık bütçe göstergesi: {budget_context.advisory_message}")
+        reasons.append(budget_context.advisory_message)
 
     repair_alternatives = _find_repair_alternatives(
         db,
@@ -330,8 +329,8 @@ def evaluate_product(
     repair_hint_message: str | None = None
     if repair_alternatives:
         repair_hint_message = (
-            "Yenisini almadan önce mahallenizdeki doğrulanmış ustalara tamir veya bakım "
-            "yaptırarak bütçenizi ve doğayı koruyabilirsiniz."
+            "Yenisini almadan önce mahallendeki doğrulanmış ustalara tamir veya bakım "
+            "yaptırarak bütçeni ve doğayı koruyabilirsin."
         )
 
     record = SmartFilterScore(
@@ -354,12 +353,12 @@ def evaluate_product(
     suggest_waitlist = score < 75
     if suggest_waitlist:
         waitlist_action_hint = (
-            "Tek tıkla 72 Saat Bekleme Listesi'ne ekleyerek kararınızı 3 gün sonraya erteleyebilirsiniz."
+            "Bekletirsen 72 saat sonra sana hatırlatırız."
         )
         waitlist_endpoint = "/api/v1/waitlist"
     else:
         waitlist_action_hint = (
-            "Bilinçli ihtiyaç eşiğini geçti; isterseniz yine de takip amaçlı bekleme listesine ekleyebilirsiniz."
+            "Yine de emin değilsen 72 saat bekletebilirsin."
         )
         waitlist_endpoint = None
 
@@ -498,9 +497,9 @@ def _build_waitlist_item_response(
 
     if effective_status in ("vazgecildi", "satin_alindi"):
         countdown_label = (
-            "Bu ürün için kararınız kaydedildi."
+            "Bu ürün için kararın kaydedildi."
             if effective_status == "satin_alindi"
-            else "Bu üründen vazgeçerek bütçenizi korudunuz."
+            else "Bu üründen vazgeçerek bütçeni korudun."
         )
         remaining_seconds = 0
         is_unlocked = True
@@ -571,7 +570,7 @@ def add_to_waitlist(
     if existing_active is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu ürün zaten aktif 72 Saat Bekleme Listenizde bulunuyor.",
+            detail="Bu ürün zaten aktif 72 Saat Bekleme Listende bulunuyor.",
         )
 
     now = utc_now()
@@ -780,9 +779,9 @@ def decide_waitlist_item(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
-                f"72 saatlik bekleme süreniz henüz dolmadı ({remaining_text}) "
-                "Dürtüsel harcamayı önlemek için sürenin dolmasını beklemeniz önerilir; "
-                "yine de satın almak istiyorsanız açık onay (override_confirmed=true) göndermelisiniz."
+                f"72 saatlik bekleme süren henüz dolmadı ({remaining_text}) "
+                "Dürtüsel harcamayı önlemek için sürenin dolmasını beklemen önerilir; "
+                "yine de satın almak istiyorsan açık onay (override_confirmed=true) göndermelisin."
             ),
         )
 
@@ -795,18 +794,18 @@ def decide_waitlist_item(
         saved_amount = round(float(item.initial_price), 2)
         feedback_message = (
             f"Harika bir öz-kontrol adımı! '{product.name}' ürününden vazgeçerek "
-            f"{saved_amount:.2f} TL tutarındaki bütçenizi korudunuz."
+            f"{format_tl(saved_amount)} tutarındaki bütçeni korudun."
         )
     else:
         saved_amount = 0.0
         if remaining_seconds > 0:
             feedback_message = (
-                f"Açık onayınızla '{product.name}' için satın alma kararı kaydedildi. "
+                f"Açık onayınla '{product.name}' için satın alma kararı kaydedildi. "
                 "Bilinçli kullanım dileriz."
             )
         else:
             feedback_message = (
-                f"72 saatlik düşünme süresinin ardından '{product.name}' için bilinçli satın alma kararınız kaydedildi."
+                f"72 saatlik düşünme süresinin ardından '{product.name}' için bilinçli satın alma kararın kaydedildi."
             )
 
     item_response = _build_waitlist_item_response(
@@ -897,17 +896,17 @@ def get_conscious_summary(
     if abandoned_count > 0:
         supportive_message = (
             f"72 saat kuralıyla {abandoned_count} üründen vazgeçerek toplam "
-            f"{protected_budget_tl:.2f} TL bütçenizi korudunuz. Harika bir bilinçli tüketim alışkanlığı!"
+            f"{format_tl(protected_budget_tl)} bütçeni korudun. Harika bir bilinçli tüketim alışkanlığı!"
         )
     elif total_evaluated > 0 or active_count > 0:
         supportive_message = (
-            "Alışveriş kararlarınızı Akıllı Ürün Süzgeci ile tartmanız dürtüsel harcamaları "
+            "Alışveriş kararlarını Akıllı Ürün Süzgeci ile tartman dürtüsel harcamaları "
             "önlemenin en etkili yoludur."
         )
     else:
         supportive_message = (
-            "Henüz bir ürün değerlendirmesi yapmadınız. Beğendiğiniz bir ürünü Akıllı Ürün Süzgeci "
-            "ile değerlendirerek bilinçli alışveriş yolculuğunuza başlayabilirsiniz."
+            "Henüz bir ürün değerlendirmesi yapmadın. Beğendiğin bir ürünü Akıllı Ürün Süzgeci "
+            "ile değerlendirerek bilinçli alışveriş yolculuğuna başlayabilirsin."
         )
 
     return SmartFilterSummaryResponse(

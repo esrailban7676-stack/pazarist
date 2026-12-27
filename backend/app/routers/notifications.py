@@ -42,12 +42,12 @@ def list_notifications_endpoint(
         unread_only=unread_only,
     )
     message = (
-        "Bildirimleriniz başarıyla listelendi."
+        "Bildirimlerin başarıyla listelendi."
         if items
         else (
-            "Okunmamış bildiriminiz bulunmuyor."
+            "Okunmamış bildirimin bulunmuyor."
             if unread_only
-            else "Henüz bildiriminiz bulunmuyor."
+            else "Henüz bildirimin bulunmuyor."
         )
     )
     return PaginatedResponse[NotificationResponse](
@@ -88,7 +88,7 @@ def read_all_notifications_endpoint(
     message = (
         f"{updated} adet bildirim okundu olarak işaretlendi."
         if updated > 0
-        else "Okunmamış bildiriminiz bulunmuyordu."
+        else "Okunmamış bildirimin bulunmuyordu."
     )
     return ApiResponse[NotificationsReadAllResponse](
         success=True,

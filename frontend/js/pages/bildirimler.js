@@ -74,7 +74,7 @@ async function loadNotifications() {
       const readBtn = !notif.is_read
         ? createEl("button", {
             className: "btn btn-outline btn-sm",
-            text: "Okundu İşaretle",
+            text: "Okundu işaretle",
             attrs: { type: "button" },
           })
         : null;

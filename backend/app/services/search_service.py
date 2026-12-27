@@ -421,11 +421,11 @@ def _build_discover_empty_suggestion(query: StoreDiscoverQuery) -> str:
         hints.append("daha kısa veya farklı bir mağaza anahtar kelimesi deneyebilir")
     if not hints:
         return (
-            "Seçtiğiniz kriterlere uygun yerel esnaf henüz bulunamadı. "
-            "Farklı bir il/ilçe seçerek veya filtreleri sıfırlayarak yeniden arayabilirsiniz."
+            "Seçtiğin kriterlere uygun yerel esnaf henüz bulunamadı. "
+            "Farklı bir il/ilçe seçerek veya filtreleri sıfırlayarak yeniden arayabilirsin."
         )
     joined = ", ".join(hints)
-    return f"Aradığınız kriterlerde mağaza bulunamadı. Sonuçları genişletmek için {joined}siniz."
+    return f"Aradığın kriterlerde mağaza bulunamadı. Sonuçları genişletmek için {joined}sin."
 
 
 def _build_discover_items(
@@ -832,12 +832,12 @@ def _build_product_empty_suggestion(query: ProductSearchQuery) -> str:
 
     if not suggestions:
         return (
-            "Seçtiğiniz kriterlere uygun ürün bulunamadı. "
-            "Filtreleri temizleyerek veya farklı bir kategori seçerek yerel esnaf vitrinlerini keşfedebilirsiniz."
+            "Seçtiğin kriterlere uygun ürün bulunamadı. "
+            "Filtreleri temizleyerek veya farklı bir kategori seçerek yerel esnaf vitrinlerini keşfedebilirsin."
         )
 
     joined = ", ".join(suggestions[:3])
-    return f"Aramanıza uygun ürün bulunamadı. Daha fazla sonuç görmek için {joined} deneyebilirsiniz."
+    return f"Aramana uygun ürün bulunamadı. Daha fazla sonuç görmek için {joined} deneyebilirsin."
 
 
 def search_products(db: Session, *, query: ProductSearchQuery) -> ProductSearchResponse:

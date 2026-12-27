@@ -32,16 +32,16 @@ def _resolve_customer_badge(
     if total_actions >= 6:
         return (
             "Mahalle Eko-Kahramanı",
-            "Gel-Al tercihleriniz, tamir kültürünüz ve bilinçli bekleme kararlarınızla mahalle ekonomisine güçlü katkı sağlıyorsunuz.",
+            "Gel-Al tercihlerin, tamir kültürün ve bilinçli bekleme kararlarınla mahalle ekonomisine güçlü katkı sağlıyorsun.",
         )
     if total_actions >= 2:
         return (
             "Bilinçli Mahalle Dostu",
-            "Yerel esnafı destekleyip gereksiz kargo ve tüketimi azaltarak sürdürülebilir bir iz bırakıyorsunuz.",
+            "Yerel esnafı destekleyip gereksiz kargo ve tüketimi azaltarak sürdürülebilir bir iz bırakıyorsun.",
         )
     return (
         "Yeşil Adım Başlangıcı",
-        "İlk Gel-Al siparişiniz, tamir randevunuz veya 72 saatlik bekleme kararınızla etkinizi büyütmeye başlayabilirsiniz.",
+        "İlk Gel-Al siparişin, tamir randevun veya 72 saatlik bekleme kararınla etkini büyütmeye başlayabilirsin.",
     )
 
 
@@ -142,7 +142,7 @@ def get_merchant_impact(db: Session, *, current_user: User) -> MerchantImpactRes
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Etki kartı görüntülemek için önce mağazanızı oluşturmalısınız.",
+            detail="Etki kartı görüntülemek için önce mağazanı oluşturmalısın.",
         )
 
     cache_key = f"impact:store:{store.id}"
@@ -220,7 +220,7 @@ def get_merchant_impact(db: Session, *, current_user: User) -> MerchantImpactRes
         pickup_ratio=pickup_ratio_percent,
     )
     summary_message = (
-        f"Mağazanız {rescued_back_shelf_units} adet arka raf ürününü ekonomiye kazandırdı, "
+        f"Mağazan {rescued_back_shelf_units} adet arka raf ürününü ekonomiye kazandırdı, "
         f"{completed_repairs_count} tamir işlemi tamamladı ve %{pickup_ratio_percent:.0f} Gel-Al oranıyla "
         f"yaklaşık {prevented_cargo_co2_kg:.2f} kg CO₂ salımını önledi."
     )

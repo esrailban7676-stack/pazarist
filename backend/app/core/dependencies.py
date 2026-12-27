@@ -50,7 +50,7 @@ def get_current_token_payload(
 
     if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
         raise _unauthorized(
-            "Bu işlem için oturum açmanız gerekiyor. Lütfen geçerli bir Bearer erişim anahtarı gönderin."
+            "Bu işlem için oturum açman gerekiyor. Geçerli bir Bearer erişim anahtarı gönder."
         )
 
     try:
@@ -61,7 +61,7 @@ def get_current_token_payload(
         raise _unauthorized(str(exc)) from exc
 
     if is_token_revoked(db, payload.jti):
-        raise _unauthorized("Bu oturum sonlandırılmış. Lütfen yeniden giriş yapın.")
+        raise _unauthorized("Bu oturum sonlandırılmış. Yeniden giriş yap.")
 
     request.state.auth_token_payload = payload
     return payload
@@ -91,17 +91,17 @@ def get_current_user(
     )
     user = db.scalars(stmt).first()
     if user is None:
-        raise _unauthorized("Oturumunuzla ilişkili kullanıcı bulunamadı. Lütfen yeniden giriş yapın.")
+        raise _unauthorized("Oturumunla ilişkili kullanıcı bulunamadı. Yeniden giriş yap.")
 
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Hesabınız pasif durumdadır. Bu işlem için erişiminiz kapatılmıştır.",
+            detail="Hesabın pasif durumdadır. Bu işlem için erişimin kapatılmıştır.",
         )
 
     if token_payload.token_version != user.token_version:
         raise _unauthorized(
-            "Oturumunuz güvenlik nedeniyle geçersiz kılınmış. Lütfen yeniden giriş yapın."
+            "Oturumun güvenlik nedeniyle geçersiz kılınmış. Yeniden giriş yap."
         )
 
     return user
@@ -132,7 +132,7 @@ def require_roles(*allowed_roles: str) -> Callable[..., User]:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=(
-                    f"Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor. "
+                    f"Bu işlemi gerçekleştirmek için yetkin bulunmuyor. "
                     f"Gerekli yetki: {readable_roles}."
                 ),
             )
@@ -161,8 +161,8 @@ def verify_ownership(
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
         detail=(
-            f"Bu {resource_label} üzerinde işlem yapma yetkiniz bulunmuyor. "
-            "Yalnızca kendi kayıtlarınıza erişebilirsiniz."
+            f"Bu {resource_label} üzerinde işlem yapma yetkin bulunmuyor. "
+            "Yalnızca kendi kayıtlarına erişebilirsin."
         ),
     )
 

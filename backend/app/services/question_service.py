@@ -155,7 +155,7 @@ def create_product_question(
     ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Soru sormak istediğiniz ürün bulunamadı veya şu anda satışa açık değil.",
+            detail="Soru sormak istediğin ürün bulunamadı veya şu anda satışa açık değil.",
         )
 
     question = Question(
@@ -222,7 +222,7 @@ def _get_owned_store_id(db: Session, *, current_user: User) -> int:
     if store_id is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Henüz bir mağaza profiliniz bulunmuyor.",
+            detail="Henüz bir mağaza profilin bulunmuyor.",
         )
     return int(store_id)
 
@@ -271,13 +271,13 @@ def answer_merchant_question(
     if question is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Yanıtlamak istediğiniz soru kaydı bulunamadı.",
+            detail="Yanıtlamak istediğin soru kaydı bulunamadı.",
         )
 
     if question.store_id != store_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Başka bir mağazaya ait soruyu yanıtlama yetkiniz bulunmuyor.",
+            detail="Başka bir mağazaya ait soruyu yanıtlama yetkin bulunmuyor.",
         )
 
     product_info = db.execute(

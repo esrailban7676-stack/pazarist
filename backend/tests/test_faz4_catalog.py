@@ -428,7 +428,7 @@ def test_idor_protection_blocks_editing_other_merchant_product(
         headers=_auth_headers(token_b),
     )
     assert patch_res.status_code == 403
-    assert "yetkiniz" in patch_res.json()["message"].lower()
+    assert "yetkin" in patch_res.json()["message"].lower()
 
     assert (
         client.patch(

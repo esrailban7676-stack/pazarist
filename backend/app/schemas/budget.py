@@ -24,7 +24,7 @@ def validate_year_month_str(value: Any) -> str | None:
     if not cleaned:
         return None
     if not YEAR_MONTH_REGEX.match(cleaned):
-        raise ValueError("Geçersiz ay formatı. Lütfen 'YYYY-MM' biçimini kullanın (ör. 2026-12).")
+        raise ValueError("Geçersiz ay formatı. Lütfen 'YYYY-MM' biçimini kullan (ör. 2026-12).")
     return cleaned
 
 

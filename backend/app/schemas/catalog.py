@@ -74,7 +74,7 @@ class CategoryCreateRequest(StrictSchema):
 
     name: str = Field(..., min_length=2, max_length=100, description="Kategori adı")
     parent_id: int | None = Field(
-        default=None, ge=1, description="Üst kategori kimliği (kök kategori için boş bırakın)"
+        default=None, ge=1, description="Üst kategori kimliği (kök kategori için boş bırak)"
     )
     description: str | None = Field(default=None, max_length=255, description="Kategori açıklaması")
     display_order: int = Field(default=0, ge=0, le=10000, description="Görüntüleme sırası")
@@ -120,7 +120,7 @@ class CategoryUpdateRequest(StrictSchema):
     def ensure_has_updates(self) -> "CategoryUpdateRequest":
         editable = self.model_fields_set - {"regenerate_slug"}
         if not editable:
-            raise ValueError("Güncellemek için en az bir kategori alanı göndermelisiniz.")
+            raise ValueError("Güncellemek için en az bir kategori alanı göndermelisin.")
         return self
 
 
@@ -269,7 +269,7 @@ class ProductUpdateRequest(StrictSchema):
     def ensure_has_updates(self) -> "ProductUpdateRequest":
         editable = self.model_fields_set - {"regenerate_slug"}
         if not editable:
-            raise ValueError("Güncellemek için en az bir ürün bilgisi göndermelisiniz.")
+            raise ValueError("Güncellemek için en az bir ürün bilgisi göndermelisin.")
         return self
 
 
@@ -326,7 +326,7 @@ class ProductStockUpdateRequest(StrictSchema):
         if self.stock_quantity is not None and self.delta is not None:
             raise ValueError(
                 "'stock_quantity' ve 'delta' alanları aynı anda gönderilemez. "
-                "Doğrudan stok atamak için 'stock_quantity', artırma/azaltma için 'delta' kullanın."
+                "Doğrudan stok atamak için 'stock_quantity', artırma/azaltma için 'delta' kullan."
             )
         if (
             self.stock_quantity is None
@@ -335,7 +335,7 @@ class ProductStockUpdateRequest(StrictSchema):
         ):
             raise ValueError(
                 "Stok güncellemek için 'stock_quantity', 'delta' veya 'low_stock_threshold' "
-                "alanlarından en az birini göndermelisiniz."
+                "alanlarından en az birini göndermelisin."
             )
         return self
 

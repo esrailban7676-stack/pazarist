@@ -224,7 +224,7 @@ def test_store_me_management_and_idor_403_protection(
     # Mağaza yokken GET /stores/me yönlendirici Türkçe 404 döner
     empty_me = client.get("/api/v1/stores/me", headers=_auth_headers(esnaf_a_token))
     assert empty_me.status_code == 404
-    assert "mağazanız bulunmuyor" in empty_me.json()["message"].lower()
+    assert "mağazan bulunmuyor" in empty_me.json()["message"].lower()
 
     create_a = client.post(
         "/api/v1/stores",
@@ -269,7 +269,7 @@ def test_store_me_management_and_idor_403_protection(
         headers=_auth_headers(esnaf_b_token),
     )
     assert idor_patch.status_code == 403
-    assert "yetkiniz bulunmuyor" in idor_patch.json()["message"].lower()
+    assert "yetkin bulunmuyor" in idor_patch.json()["message"].lower()
 
     idor_vis = client.patch(
         f"/api/v1/stores/{store_a_id}/visibility",
@@ -277,7 +277,7 @@ def test_store_me_management_and_idor_403_protection(
         headers=_auth_headers(esnaf_b_token),
     )
     assert idor_vis.status_code == 403
-    assert "yetkiniz bulunmuyor" in idor_vis.json()["message"].lower()
+    assert "yetkin bulunmuyor" in idor_vis.json()["message"].lower()
 
 
 def test_admin_store_verification_reject_resubmit_and_approve_flow(

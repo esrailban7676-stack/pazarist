@@ -57,7 +57,7 @@ def create_product_question_endpoint(
     )
     return ApiResponse[QuestionResponse](
         success=True,
-        message="Sorunuz esnafa iletildi. Yanıtlandığında bildirim alacaksınız.",
+        message="Sorun esnafa iletildi. Yanıtlandığında bildirim alacaksın.",
         data=question,
     )
 
@@ -112,7 +112,7 @@ def list_merchant_questions_endpoint(
         status_filter=status_filter,
     )
     message = (
-        "Mağazanıza gelen sorular listelendi."
+        "Mağazana gelen sorular listelendi."
         if items
         else "Seçilen kritere uygun ürün sorusu bulunmuyor."
     )
@@ -143,7 +143,7 @@ def answer_merchant_question_endpoint(
     )
     return ApiResponse[QuestionResponse](
         success=True,
-        message="Soruya yanıtınız kaydedildi ve müşteriye bildirim gönderildi.",
+        message="Soruya yanıtın kaydedildi ve müşteriye bildirim gönderildi.",
         data=question,
     )
 
@@ -164,9 +164,9 @@ def list_customer_questions_endpoint(
         pagination=pagination,
     )
     message = (
-        "Sorduğunuz sorular başarıyla listelendi."
+        "Sorduğun sorular başarıyla listelendi."
         if items
-        else "Henüz hiçbir ürün hakkında soru sormadınız."
+        else "Henüz hiçbir ürün hakkında soru sormadın."
     )
     return PaginatedResponse[QuestionResponse](
         success=True,

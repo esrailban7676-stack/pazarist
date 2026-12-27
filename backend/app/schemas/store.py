@@ -71,14 +71,14 @@ def _validate_optional_phone(value: Any) -> Any:
 def _validate_hours_pair(opens_at: str | None, closes_at: str | None) -> None:
     """Açılış ve kapanış birlikte verilir; kapanış açılıştan küçükse gece yarısını aşar."""
     if (opens_at is None) != (closes_at is None):
-        raise ValueError("Açılış ve kapanış saatini birlikte girmelisiniz.")
+        raise ValueError("Açılış ve kapanış saatini birlikte girmelisin.")
     if opens_at is not None and opens_at == closes_at:
         raise ValueError("Açılış ve kapanış saati aynı olamaz.")
 
 
 def _validate_open_days(value: str | None) -> str | None:
     if value is not None and "1" not in value:
-        raise ValueError("En az bir açık gün seçmelisiniz.")
+        raise ValueError("En az bir açık gün seçmelisin.")
     return value
 
 
@@ -119,7 +119,7 @@ def _clean_sale_highlights(value: Any) -> Any:
             cleaned_list.append(cleaned)
 
     if len(cleaned_list) > 8:
-        raise ValueError("En fazla 8 satış etiketi ekleyebilirsiniz.")
+        raise ValueError("En fazla 8 satış etiketi ekleyebilirsin.")
     return cleaned_list
 
 
@@ -383,7 +383,7 @@ class StoreUpdateRequest(StrictSchema):
     def validate_patch_payload(self) -> "StoreUpdateRequest":
         editable_fields = self.model_fields_set - {"regenerate_slug"}
         if not editable_fields:
-            raise ValueError("Güncellemek için en az bir mağaza bilgisi göndermelisiniz.")
+            raise ValueError("Güncellemek için en az bir mağaza bilgisi göndermelisin.")
         if {"opens_at", "closes_at"} & self.model_fields_set:
             _validate_hours_pair(self.opens_at, self.closes_at)
 

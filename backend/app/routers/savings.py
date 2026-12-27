@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api/v1/savings", tags=["Tasarruf Kumbarası"])
 def get_savings_endpoint(
     user: User = Depends(require_roles("musteri")), db: Session = Depends(get_db)
 ) -> ApiResponse[SavingsResponse]:
-    return ApiResponse[SavingsResponse](message="Kumbaranız getirildi.", data=service.get_savings(db, user=user))
+    return ApiResponse[SavingsResponse](message="Kumbaran getirildi.", data=service.get_savings(db, user=user))
 
 
 @router.put("/goal", response_model=ApiResponse[SavingsResponse], summary="Tasarruf hedefi belirler")
@@ -29,5 +29,5 @@ def set_goal_endpoint(
     db: Session = Depends(get_db),
 ) -> ApiResponse[SavingsResponse]:
     return ApiResponse[SavingsResponse](
-        message="Hedefiniz kaydedildi.", data=service.set_savings_goal(db, user=user, payload=payload)
+        message="Hedefin kaydedildi.", data=service.set_savings_goal(db, user=user, payload=payload)
     )

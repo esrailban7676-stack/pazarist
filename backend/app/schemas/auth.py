@@ -80,7 +80,7 @@ class RegisterRequest(StrictSchema):
             normalized = value.strip().lower()
             if normalized == "admin":
                 raise ValueError(
-                    "Yönetici (admin) rolü dış kayıt ile alınamaz. Lütfen 'musteri' veya 'esnaf' rolünü seçin."
+                    "Yönetici (admin) rolü dış kayıt ile alınamaz. Lütfen 'musteri' veya 'esnaf' rolünü seç."
                 )
             return normalized
         return value
@@ -129,7 +129,7 @@ class ChangePasswordRequest(StrictSchema):
     @model_validator(mode="after")
     def ensure_different_password(self) -> "ChangePasswordRequest":
         if self.new_password == self.current_password:
-            raise ValueError("Yeni parola mevcut parolanızdan farklı olmalıdır.")
+            raise ValueError("Yeni parola mevcut parolandan farklı olmalıdır.")
         return self
 
 

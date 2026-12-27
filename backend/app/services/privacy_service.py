@@ -341,7 +341,7 @@ def delete_and_anonymize_account(
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Mevcut parolanız hatalı. Hesap silme işlemi güvenlik nedeniyle iptal edildi.",
+            detail="Mevcut parolan hatalı. Hesap silme işlemi güvenlik nedeniyle iptal edildi.",
         )
 
     # Kişisel tanımlayıcı verileri güvenli biçimde anonimleştir (geçmiş sipariş bütünlüğü korunur)
@@ -408,7 +408,7 @@ def delete_and_anonymize_account(
         anonymized=True,
         tokens_revoked=True,
         message=(
-            "Hesabınız KVKK kapsamında güvenli biçimde anonimleştirildi ve "
-            "tüm aktif oturumlarınız sonlandırıldı."
+            "Hesabın KVKK kapsamında güvenli biçimde anonimleştirildi ve "
+            "tüm aktif oturumların sonlandırıldı."
         ),
     )

@@ -43,7 +43,7 @@ async function load() {
   } catch (err) {
     renderEmptyState(grid, {
       title: "Favorilerin yüklenemedi",
-      description: err.message || "Lütfen tekrar dene.",
+      description: err.message || "Tekrar dene.",
       actionLabel: "Tekrar dene",
       onAction: load,
     });

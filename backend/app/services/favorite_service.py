@@ -21,6 +21,7 @@ from app.schemas.engagement import (
     FavoriteStoreItemResponse,
     StockAlertResponse,
 )
+from app.utils.money import format_tl
 
 MAX_FOLLOWER_NOTIFICATIONS = 500
 
@@ -218,7 +219,7 @@ def notify_followers_of_product(db: Session, *, store: Store, product: Product) 
                 "user_id": uid,
                 "notification_type": "favorite_new_product",
                 "title": f"{store.name} rafa yeni ürün koydu"[:120],
-                "message": f"{product.name}, {product.price} TL.",
+                "message": f"{product.name}, {format_tl(product.price)}.",
                 "target_url": f"/urun.html?id={product.id}",
                 "is_read": False,
                 "created_at": now,
@@ -373,7 +374,7 @@ def create_stock_alert(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
                 "Bu ürün şu anda stokta bulunuyor. Yalnızca tükenen ürünler için "
-                "'Tekrar Stokta' bildirimi oluşturabilirsiniz."
+                "'Tekrar Stokta' bildirimi oluşturabilirsin."
             ),
         )
 

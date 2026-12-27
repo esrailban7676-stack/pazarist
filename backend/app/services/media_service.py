@@ -94,21 +94,21 @@ def _validate_filename_and_extension(filename: str | None) -> None:
     if not filename or not filename.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Yüklenen dosyanın geçerli bir adı bulunmuyor. Lütfen JPEG, PNG veya WebP bir görsel seçin.",
+            detail="Yüklenen dosyanın geçerli bir adı bulunmuyor. JPEG, PNG veya WebP bir görsel seç.",
         )
 
     safe_name = Path(filename).name.strip()
     if not safe_name or "\x00" in safe_name:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Dosya adı geçersiz karakterler içeriyor. Lütfen görselinizi yeniden adlandırıp yükleyin.",
+            detail="Dosya adı geçersiz karakterler içeriyor. Görselini yeniden adlandırıp yükle.",
         )
 
     suffixes = [s.lower() for s in Path(safe_name).suffixes]
     if not suffixes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Desteklenmeyen dosya formatı. Yalnızca .jpg, .jpeg, .png veya .webp görseller yükleyebilirsiniz.",
+            detail="Desteklenmeyen dosya formatı. Yalnızca .jpg, .jpeg, .png veya .webp görseller yükleyebilirsin.",
         )
 
     for ext in suffixes:
@@ -117,7 +117,7 @@ def _validate_filename_and_extension(filename: str | None) -> None:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
                     f"Güvenlik nedeniyle '{ext}' uzantılı dosyalar kabul edilmez. "
-                    "Lütfen yalnızca JPEG, PNG veya WebP formatında ürün görseli yükleyin."
+                    "Yalnızca JPEG, PNG veya WebP formatında ürün görseli yükle."
                 ),
             )
 
@@ -144,7 +144,7 @@ def _validate_declared_content_type(content_type: str | None) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
                 f"Desteklenmeyen dosya türü ('{normalized}'). "
-                "Yalnızca JPEG (image/jpeg), PNG (image/png) veya WebP (image/webp) görseller yükleyebilirsiniz."
+                "Yalnızca JPEG (image/jpeg), PNG (image/png) veya WebP (image/webp) görseller yükleyebilirsin."
             ),
         )
 
@@ -158,14 +158,14 @@ def _strip_metadata_and_normalize(raw_bytes: bytes, *, expected_mime: str) -> Im
     except Image.DecompressionBombError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Görsel çözünürlüğü güvenlik sınırını aşıyor. Lütfen daha küçük çözünürlüklü bir görsel yükleyin.",
+            detail="Görsel çözünürlüğü güvenlik sınırını aşıyor. Daha küçük çözünürlüklü bir görsel yükle.",
         ) from exc
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
                 "Gönderilen dosya geçerli bir görsel olarak okunamadı. "
-                "Lütfen bozuk olmayan bir JPEG, PNG veya WebP görseli seçin."
+                "Bozuk olmayan bir JPEG, PNG veya WebP görseli seç."
             ),
         ) from exc
 
@@ -175,7 +175,7 @@ def _strip_metadata_and_normalize(raw_bytes: bytes, *, expected_mime: str) -> Im
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
                 "Dosya içeriği desteklenen bir JPEG, PNG veya WebP görseli ile eşleşmiyor. "
-                "Lütfen gerçek bir görsel dosyası yükleyin."
+                "Gerçek bir görsel dosyası yükle."
             ),
         )
 
@@ -200,12 +200,12 @@ def _strip_metadata_and_normalize(raw_bytes: bytes, *, expected_mime: str) -> Im
     except Image.DecompressionBombError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Görsel çözünürlüğü güvenlik sınırını aşıyor. Lütfen daha küçük çözünürlüklü bir görsel yükleyin.",
+            detail="Görsel çözünürlüğü güvenlik sınırını aşıyor. Daha küçük çözünürlüklü bir görsel yükle.",
         ) from exc
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Görsel işlenirken hata oluştu. Lütfen başka bir JPEG, PNG veya WebP dosyası deneyin.",
+            detail="Görsel işlenirken hata oluştu. Başka bir JPEG, PNG veya WebP dosyası dene.",
         ) from exc
 
 
@@ -223,14 +223,14 @@ async def _read_and_clean_uploaded_image(upload_file: UploadFile) -> Image.Image
     if not raw_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Boş bir dosya yüklendi. Lütfen geçerli bir görsel seçin.",
+            detail="Boş bir dosya yüklendi. Geçerli bir görsel seç.",
         )
     if len(raw_bytes) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=(
                 f"Görsel boyutu izin verilen en fazla {max_mb} MB sınırını aşıyor. "
-                f"Lütfen {max_mb} MB veya daha küçük bir JPEG, PNG ya da WebP görseli yükleyin."
+                f"Lütfen {max_mb} MB veya daha küçük bir JPEG, PNG ya da WebP görseli yükle."
             ),
         )
 
@@ -285,7 +285,7 @@ async def validate_and_save_product_image(
             path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Görsel optimize edilip kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.",
+            detail="Görsel optimize edilip kaydedilirken bir hata oluştu. Tekrar dene.",
         ) from exc
     finally:
         clean_image.close()
@@ -321,7 +321,7 @@ async def validate_and_save_story_image(
         dest_path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Hikâye görseli kaydedilirken bir hata oluştu. Lütfen tekrar deneyin.",
+            detail="Hikâye görseli kaydedilirken bir hata oluştu. Tekrar dene.",
         ) from exc
     finally:
         clean_image.close()

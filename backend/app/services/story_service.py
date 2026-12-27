@@ -49,7 +49,7 @@ def _get_merchant_store(db: Session, *, current_user: User) -> Store:
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Henüz bir mağaza profiliniz bulunmuyor. Hikâye eklemeden önce mağazanızı oluşturun.",
+            detail="Henüz bir mağaza profilin bulunmuyor. Hikâye eklemeden önce mağazanı oluştur.",
         )
     return store
 
@@ -70,7 +70,7 @@ def _verify_store_product(db: Session, *, store_id: int, product_id: int) -> Pro
     if product.store_id != store_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Yalnızca kendi mağazanıza ait ürünleri bir zanaat hikâyesine bağlayabilirsiniz.",
+            detail="Yalnızca kendi mağazana ait ürünleri bir zanaat hikâyesine bağlayabilirsin.",
         )
     return product
 
@@ -105,7 +105,7 @@ def _get_owned_story(db: Session, *, store_id: int, story_id: int) -> CraftStory
     if story.store_id != store_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bu zanaat hikâyesi üzerinde işlem yapma yetkiniz bulunmuyor.",
+            detail="Bu zanaat hikâyesi üzerinde işlem yapma yetkin bulunmuyor.",
         )
     return story
 
@@ -333,7 +333,7 @@ def list_public_store_stories(
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aradığınız mağaza bulunamadı veya henüz yayında değil.",
+            detail="Aradığın mağaza bulunamadı veya henüz yayında değil.",
         )
 
     total_items = (

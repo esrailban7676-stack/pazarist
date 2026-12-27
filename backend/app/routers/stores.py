@@ -57,8 +57,8 @@ def create_store_endpoint(
     return ApiResponse[StoreDetailResponse](
         success=True,
         message=(
-            "Mağazanız başarıyla oluşturuldu ve yönetici doğrulamasına gönderildi. "
-            "Onay sonrası dijital vitrininiz yayına alınacaktır."
+            "Mağazan başarıyla oluşturuldu ve yönetici doğrulamasına gönderildi. "
+            "Onay sonrası dijital vitrinin yayına alınacaktır."
         ),
         data=store,
     )
@@ -121,7 +121,7 @@ def get_my_store_endpoint(
     store = get_merchant_store(db, current_user=current_user)
     return ApiResponse[StoreDetailResponse](
         success=True,
-        message="Mağaza profiliniz başarıyla getirildi.",
+        message="Mağaza profilin başarıyla getirildi.",
         data=store,
     )
 
@@ -140,9 +140,9 @@ def update_my_store_endpoint(
         db, current_user=current_user, payload=payload
     )
     message = (
-        "Mağaza bilgileriniz güncellendi ve yeniden yönetici doğrulamasına gönderildi."
+        "Mağaza bilgilerin güncellendi ve yeniden yönetici doğrulamasına gönderildi."
         if resubmitted
-        else "Mağaza bilgileriniz başarıyla güncellendi."
+        else "Mağaza bilgilerin başarıyla güncellendi."
     )
     return ApiResponse[StoreDetailResponse](
         success=True,
@@ -165,9 +165,9 @@ def update_my_store_visibility_endpoint(
         db, current_user=current_user, is_published=payload.is_published
     )
     message = (
-        "Dijital vitrininiz başarıyla yayına alındı."
+        "Dijital vitrinin başarıyla yayına alındı."
         if store.is_published
-        else "Dijital vitrininiz geçici olarak kapalı moda alındı."
+        else "Dijital vitrinin geçici olarak kapalı moda alındı."
     )
     return ApiResponse[StoreDetailResponse](
         success=True,
@@ -261,7 +261,7 @@ def list_my_store_orders_endpoint(
         status_filter=status_filter,
     )
     message = (
-        "Mağaza siparişleriniz başarıyla listelendi."
+        "Mağaza siparişlerin başarıyla listelendi."
         if items
         else "Seçilen kriterlere uygun mağaza siparişi bulunmuyor."
     )
@@ -317,9 +317,9 @@ def update_store_by_id_endpoint(
         db, store_id=store_id, current_user=current_user, payload=payload
     )
     message = (
-        "Mağaza bilgileriniz güncellendi ve yeniden yönetici doğrulamasına gönderildi."
+        "Mağaza bilgilerin güncellendi ve yeniden yönetici doğrulamasına gönderildi."
         if resubmitted
-        else "Mağaza bilgileriniz başarıyla güncellendi."
+        else "Mağaza bilgilerin başarıyla güncellendi."
     )
     return ApiResponse[StoreDetailResponse](
         success=True,
@@ -346,9 +346,9 @@ def update_store_visibility_by_id_endpoint(
         is_published=payload.is_published,
     )
     message = (
-        "Dijital vitrininiz başarıyla yayına alındı."
+        "Dijital vitrinin başarıyla yayına alındı."
         if store.is_published
-        else "Dijital vitrininiz geçici olarak kapalı moda alındı."
+        else "Dijital vitrinin geçici olarak kapalı moda alındı."
     )
     return ApiResponse[StoreDetailResponse](
         success=True,

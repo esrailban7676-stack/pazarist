@@ -123,7 +123,7 @@ def _generate_unique_claim_code(db: Session) -> str:
             return candidate
     raise HTTPException(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        detail="Teslim kodu üretilemedi. Lütfen tekrar deneyin.",
+        detail="Teslim kodu üretilemedi. Tekrar dene.",
     )
 
 
@@ -213,7 +213,7 @@ def suspend_product(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
                 f"Stok yetersiz. Bu üründen en fazla {product.stock_quantity} adet "
-                "askıya bırakabilirsiniz."
+                "askıya bırakabilirsin."
             ),
         )
 
@@ -420,8 +420,8 @@ def claim_suspended_item(
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=(
-                f"Haftalık askıda ürün talep sınırına ({ASKIDA_WEEKLY_CLAIM_LIMIT} adet) ulaştınız. "
-                "Dayanışmanın tüm komşularımıza ulaşabilmesi için gelecek hafta tekrar talep oluşturabilirsiniz."
+                f"Haftalık askıda ürün talep sınırına ({ASKIDA_WEEKLY_CLAIM_LIMIT} adet) ulaştın. "
+                "Dayanışmanın tüm komşularımıza ulaşabilmesi için gelecek hafta tekrar talep oluşturabilirsin."
             ),
         )
 
@@ -451,7 +451,7 @@ def claim_suspended_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
                 "Bu askıda ürün kontenjanı az önce tükenmiştir. "
-                "Mahalle panosundaki diğer askıda ürünleri inceleyebilirsiniz."
+                "Mahalle panosundaki diğer askıda ürünleri inceleyebilirsin."
             ),
         )
 
@@ -506,7 +506,7 @@ def claim_suspended_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
                 "Bu askıda ürün kontenjanı az önce tükenmiştir. "
-                "Mahalle panosundaki diğer askıda ürünleri inceleyebilirsiniz."
+                "Mahalle panosundaki diğer askıda ürünleri inceleyebilirsin."
             ),
         )
 
@@ -530,8 +530,8 @@ def claim_suspended_item(
         store=_to_store_summary(store),
         product=_to_product_summary(product),
         instructions=(
-            "Bu tek kullanımlık teslim kodunu mağaza esnafıyla paylaşarak ürününüzü "
-            "kimlik bilgisi paylaşmadan güvenle teslim alabilirsiniz."
+            "Bu tek kullanımlık teslim kodunu mağaza esnafıyla paylaşarak ürününü "
+            "kimlik bilgisi paylaşmadan güvenle teslim alabilirsin."
         ),
     )
 
@@ -551,7 +551,7 @@ def redeem_suspended_code(
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Teslim kodu doğrulamak için önce mağaza profilinizi oluşturmalısınız.",
+            detail="Teslim kodu doğrulamak için önce mağaza profilini oluşturmalısın.",
         )
 
     redemption = db.scalars(
@@ -572,7 +572,7 @@ def redeem_suspended_code(
     if redemption is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Girilen teslim kodu bulunamadı. Lütfen kodu kontrol edip tekrar deneyin.",
+            detail="Girilen teslim kodu bulunamadı. Kodu kontrol edip tekrar dene.",
         )
 
     item = db.scalars(
@@ -585,7 +585,7 @@ def redeem_suspended_code(
     if item is None or item.store_id != store.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bu teslim kodu başka bir mağazaya aittir. Yalnızca kendi mağazanızın kodlarını doğrulayabilirsiniz.",
+            detail="Bu teslim kodu başka bir mağazaya aittir. Yalnızca kendi mağazanın kodlarını doğrulayabilirsin.",
         )
 
     if redemption.status == "redeemed":
@@ -739,7 +739,7 @@ def get_collection_by_slug(db: Session, *, slug: str) -> CollectionDetailRespons
     if col is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aradığınız topluluk koleksiyonu bulunamadı veya yayında değil.",
+            detail="Aradığın topluluk koleksiyonu bulunamadı veya yayında değil.",
         )
 
     col_items = db.scalars(

@@ -181,11 +181,11 @@ def decode_token(
         )
     except ExpiredSignatureError as exc:
         raise TokenExpiredError(
-            "Oturumunuzun süresi doldu. Lütfen oturumunuzu yenileyin veya yeniden giriş yapın."
+            "Oturumunun süresi doldu. Oturumunu yenile veya yeniden giriş yap."
         ) from exc
     except PyJWTInvalidTokenError as exc:
         raise InvalidTokenError(
-            "Geçersiz oturum bilgisi. Lütfen tekrar giriş yapın."
+            "Geçersiz oturum bilgisi. Tekrar giriş yap."
         ) from exc
 
     token_type = raw.get("type")

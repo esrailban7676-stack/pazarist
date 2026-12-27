@@ -108,7 +108,7 @@ class RepairAppointmentCreateRequest(StrictSchema):
     def sanitize_item_desc(cls, value: str) -> str:
         cleaned = sanitize_plain_text(value)
         if len(cleaned) < 5:
-            raise ValueError("Lütfen ürün ve tamir ihtiyacını en az 5 karakterle açıklayın.")
+            raise ValueError("Ürün ve tamir ihtiyacını en az 5 karakterle açıkla.")
         return cleaned
 
     @field_validator("preferred_date")

@@ -7,16 +7,18 @@ from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token
 from app.db import demo
-from app.db.seed_locations import TURKEY_DISTRICTS
 from app.db.base import utc_now
+from app.db.seed_locations import TURKEY_DISTRICTS
 from app.models.commerce import Order
+from app.models.demand import DemandRequest
 from app.models.store import Store
 from app.models.user import PasswordReset, User
+from app.utils.money import format_tl
 
 EMAIL = "ayse@ornek.com"
 PASSWORD = "EskiParola1"
@@ -231,3 +233,24 @@ def test_older_demo_database_gets_later_stores(client: TestClient, db_session: S
     assert demo.seed_demo(db_session) is True
     assert demo.seed_demo(db_session) is False
     assert client.get("/api/v1/discover/stores").json()["total_count"] == len(all_stores)
+
+
+def test_expired_demo_demands_reopen(client: TestClient, demo_db: Session) -> None:
+    before = client.get("/api/v1/demands").json()
+    demo_db.execute(update(DemandRequest).values(expires_at=utc_now() - timedelta(days=1)))
+    demo_db.commit()
+    assert demo.seed_demo(demo_db) is False
+    after = client.get("/api/v1/demands").json()
+    assert after["pagination"]["total_items"] == before["pagination"]["total_items"] > 0
+
+
+def test_order_shows_whether_it_is_reviewed(client: TestClient, demo_db: Session) -> None:
+    headers = _auth(_user(demo_db, demo.DEMO_CUSTOMER))
+    orders = client.get("/api/v1/orders/me", headers=headers).json()["items"]
+    done = [o for o in orders if o["status"] == "tamamlandi"]
+    assert {o["has_review"] for o in done} == {True, False}
+
+
+@pytest.mark.parametrize(("value", "text"), [(Decimal("1250.5"), "1.250,50 TL"), (0, "0,00 TL"), ("89.995", "90,00 TL")])
+def test_money_is_written_the_turkish_way(value: object, text: str) -> None:
+    assert format_tl(value) == text

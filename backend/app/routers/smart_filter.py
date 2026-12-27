@@ -76,9 +76,9 @@ def list_history_endpoint(
         db, current_user=current_user, page=page, limit=limit
     )
     message = (
-        "Akıllı Ürün Süzgeci geçmişiniz listelendi."
+        "Akıllı Ürün Süzgeci geçmişin listelendi."
         if items
-        else "Henüz Akıllı Ürün Süzgeci değerlendirmesi yapmadınız."
+        else "Henüz Akıllı Ürün Süzgeci değerlendirmesi yapmadın."
     )
     return PaginatedResponse[SmartFilterHistoryItem](
         success=True,
@@ -100,7 +100,7 @@ def get_summary_endpoint(
     summary = get_conscious_summary(db, current_user=current_user)
     return ApiResponse[SmartFilterSummaryResponse](
         success=True,
-        message="Bilinçli tüketim özetiniz başarıyla hazırlandı.",
+        message="Bilinçli tüketim özetin başarıyla hazırlandı.",
         data=summary,
     )
 
@@ -120,8 +120,8 @@ def add_to_waitlist_endpoint(
     return ApiResponse[WaitlistItemResponse](
         success=True,
         message=(
-            f"'{item.product_name}' ürünü 72 Saat Bekleme Listenize eklendi. "
-            "Süre dolduğunda kararınızı yeniden gözden geçirebilirsiniz."
+            f"'{item.product_name}' ürünü 72 Saat Bekleme Listene eklendi. "
+            "Süre dolduğunda kararını yeniden gözden geçirebilirsin."
         ),
         data=item,
     )
@@ -151,9 +151,9 @@ def list_waitlist_endpoint(
         status_filter=status_filter,
     )
     message = (
-        "72 Saat Bekleme Listeniz başarıyla listelendi."
+        "72 Saat Bekleme Listen başarıyla listelendi."
         if items
-        else "72 Saat Bekleme Listeniz şu anda boş. İhtiyacından emin olmadığınız ürünleri buraya ekleyebilirsiniz."
+        else "72 Saat Bekleme Listen şu anda boş. İhtiyacından emin olmadığın ürünleri buraya ekleyebilirsin."
     )
     return PaginatedResponse[WaitlistItemResponse](
         success=True,
@@ -200,6 +200,6 @@ def delete_waitlist_item_endpoint(
     delete_waitlist_item(db, item_id=item_id, current_user=current_user)
     return ApiResponse[dict[str, int]](
         success=True,
-        message="Ürün 72 Saat Bekleme Listenizden kaldırıldı.",
+        message="Ürün 72 Saat Bekleme Listenden kaldırıldı.",
         data={"deleted_id": item_id},
     )

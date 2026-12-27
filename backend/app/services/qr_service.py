@@ -406,12 +406,12 @@ def render_qr_svg(
     headline = (
         "Arka Raftaki Ürünlerimizi Keşfet"
         if target == "arka_raf"
-        else "Dijital Vitrinimizi Ziyaret Edin"
+        else "Dijital Vitrinimizi Ziyaret Et"
     )
     subtitle = (
         "Sadece dükkânımıza özel fırsatlar ve sınırlı stoklu arka raf ürünleri burada!"
         if target == "arka_raf"
-        else "Güncel ürünlerimizi, stok durumumuzu ve mahalle teslimat seçeneklerimizi inceleyin."
+        else "Güncel ürünlerimizi, stok durumumuzu ve mahalle teslimat seçeneklerimizi incele."
     )
     badge_text = "ARKA RAF QR KÖPRÜSÜ" if target == "arka_raf" else "PAZARİST DİJİTAL VİTRİN"
     accent = "#B45309" if target == "arka_raf" else "#1F6F54"
@@ -487,7 +487,7 @@ def render_qr_png(
     headline = (
         "Arka Raftaki Ürünlerimizi Keşfet"
         if target == "arka_raf"
-        else "Dijital Vitrinimizi Ziyaret Edin"
+        else "Dijital Vitrinimizi Ziyaret Et"
     )
     location_text = f"{store.neighborhood}, {store.district} / {store.city}"
 
@@ -529,7 +529,7 @@ def render_qr_png(
 
     draw.text(
         (400, 854),
-        "Kameranızı okutun, dükkânımızın dijital vitrinine anında ulaşın.",
+        "Kameranı okut, dükkânımızın dijital vitrinine anında ulaş.",
         fill="#33413C",
         font=font_sub,
         anchor="mm",

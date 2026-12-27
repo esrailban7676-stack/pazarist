@@ -402,7 +402,7 @@ def test_waitlist_72h_lock_early_purchase_warning_and_abandoned_savings(
     assert summary["purchased_count"] == 1
     assert summary["active_waitlist_count"] == 0
     assert summary["protected_budget_tl"] == 450.0
-    assert "450.00 TL" in summary["supportive_message"]
+    assert "450,00 TL" in summary["supportive_message"]
 
 
 def test_idor_protection_blocks_other_users_waitlist_and_scores(

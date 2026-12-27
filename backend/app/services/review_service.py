@@ -103,7 +103,7 @@ def create_order_review(
     if order is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Değerlendirmek istediğiniz sipariş kaydı bulunamadı.",
+            detail="Değerlendirmek istediğin sipariş kaydı bulunamadı.",
         )
 
     verify_ownership(
@@ -118,7 +118,7 @@ def create_order_review(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
                 "Yalnızca teslim alınmış ve 'Tamamlandı' durumundaki siparişler için "
-                "değerlendirme bırakabilirsiniz."
+                "değerlendirme bırakabilirsin."
             ),
         )
 
@@ -128,7 +128,7 @@ def create_order_review(
     if existing_review_id is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu sipariş için daha önce değerlendirme yaptınız. Sipariş başına en fazla 1 yorum bırakılabilir.",
+            detail="Bu sipariş için daha önce değerlendirme yaptın. Sipariş başına en fazla 1 yorum bırakılabilir.",
         )
 
     store_slug = db.scalar(select(Store.slug).where(Store.id == order.store_id))
@@ -184,7 +184,7 @@ def list_store_reviews_by_slug(
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Değerlendirmelerini görüntülemek istediğiniz mağaza bulunamadı.",
+            detail="Değerlendirmelerini görüntülemek istediğin mağaza bulunamadı.",
         )
 
     dist_rows = db.execute(

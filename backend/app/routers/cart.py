@@ -31,9 +31,9 @@ def get_my_cart_endpoint(
 ) -> ApiResponse[CartResponse]:
     cart_data = get_cart(db, current_user=current_user)
     message = (
-        "Sepetiniz başarıyla getirildi."
+        "Sepetin başarıyla getirildi."
         if cart_data.total_items > 0
-        else "Sepetiniz şu anda boş."
+        else "Sepetin şu anda boş."
     )
     return ApiResponse[CartResponse](success=True, message=message, data=cart_data)
 
@@ -51,10 +51,10 @@ def add_cart_item_endpoint(
 ) -> ApiResponse[CartResponse]:
     cart_data = add_cart_item(db, current_user=current_user, payload=payload)
     message = (
-        "Ürün sepetinize eklendi. Bu ürün 72 Saat Bekleme Listenizde bulunduğu için bilgilendirme eklendi."
+        "Ürün sepetine eklendi. Bu ürün 72 Saat Bekleme Listende bulunduğu için bilgilendirme eklendi."
         if cart_data.cooling_off_notice is not None
         and cart_data.cooling_off_notice.product_id == payload.product_id
-        else "Ürün sepetinize başarıyla eklendi."
+        else "Ürün sepetine başarıyla eklendi."
     )
     return ApiResponse[CartResponse](success=True, message=message, data=cart_data)
 
@@ -96,6 +96,6 @@ def delete_cart_item_endpoint(
     cart_data = delete_cart_item(db, current_user=current_user, item_id=item_id)
     return ApiResponse[CartResponse](
         success=True,
-        message="Ürün sepetinizden kaldırıldı.",
+        message="Ürün sepetinden kaldırıldı.",
         data=cart_data,
     )

@@ -33,9 +33,9 @@ def create_order_endpoint(
 ) -> ApiResponse[OrderResponse]:
     order = create_order_from_cart(db, current_user=current_user, payload=payload)
     message = (
-        f"Siparişiniz başarıyla oluşturuldu. Mağazadan teslim alma kodunuz: {order.pickup_code}"
+        f"Siparişin başarıyla oluşturuldu. Mağazadan teslim alma kodun: {order.pickup_code}"
         if order.pickup_code
-        else "Yerel teslimat siparişiniz başarıyla oluşturuldu."
+        else "Yerel teslimat siparişin başarıyla oluşturuldu."
     )
     return ApiResponse[OrderResponse](success=True, message=message, data=order)
 
@@ -62,9 +62,9 @@ def list_my_orders_endpoint(
         status_filter=status_filter,
     )
     message = (
-        "Siparişleriniz başarıyla listelendi."
+        "Siparişlerin başarıyla listelendi."
         if items
-        else "Henüz bu kriterlere uygun bir siparişiniz bulunmuyor."
+        else "Henüz bu kriterlere uygun bir siparişin bulunmuyor."
     )
     return PaginatedResponse[OrderResponse](
         success=True,
@@ -109,6 +109,6 @@ def cancel_my_order_endpoint(
     )
     return ApiResponse[OrderResponse](
         success=True,
-        message="Siparişiniz iptal edildi ve ürün stokları mağazaya geri iade edildi.",
+        message="Siparişin iptal edildi ve ürün stokları mağazaya geri iade edildi.",
         data=order,
     )

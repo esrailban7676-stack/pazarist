@@ -189,9 +189,9 @@ def _build_cooling_off_notice(
         unlock_at=unlock_at,
         remaining_hours=remaining_hours,
         message=(
-            f"'{product_name}' ürünü 72 Saat Bekleme Listenizde yer alıyor "
-            f"(yaklaşık {remaining_hours} saat kaldı). İsterseniz dürtüsel harcamayı "
-            "önlemek için bekleme sürenizin dolmasını bekleyebilirsiniz."
+            f"'{product_name}' ürünü 72 Saat Bekleme Listende yer alıyor "
+            f"(yaklaşık {remaining_hours} saat kaldı). İstersen dürtüsel harcamayı "
+            "önlemek için bekleme sürenin dolmasını bekleyebilirsin."
         ),
     )
 
@@ -291,7 +291,7 @@ def get_cart(
         elif quantity > stock_quantity:
             is_available = False
             availability_message = (
-                f"Stok yetersiz: mevcut stok {stock_quantity} adet, sepetinizde {quantity} adet var."
+                f"Stok yetersiz: mevcut stok {stock_quantity} adet, sepetinde {quantity} adet var."
             )
 
         if not is_available:
@@ -462,7 +462,7 @@ def update_cart_item(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
                 f"'{product.name}' ürünü için mevcut stok ({product.stock_quantity} adet) yetersiz. "
-                f"En fazla {product.stock_quantity} adet seçebilirsiniz."
+                f"En fazla {product.stock_quantity} adet seçebilirsin."
             ),
         )
 

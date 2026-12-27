@@ -50,7 +50,7 @@ def create_report_endpoint(
     )
     return ApiResponse[ContentReportResponse](
         success=True,
-        message="Bildiriminiz alındı. Moderasyon ekibimiz en kısa sürede inceleyecektir.",
+        message="Bildirimin alındı. Moderasyon ekibimiz en kısa sürede inceleyecektir.",
         data=report,
     )
 

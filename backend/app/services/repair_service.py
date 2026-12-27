@@ -62,7 +62,7 @@ def _get_merchant_store(db: Session, *, current_user: User) -> Store:
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Tamir hizmeti yönetmek için önce mağaza profilinizi oluşturmalısınız.",
+            detail="Tamir hizmeti yönetmek için önce mağaza profilini oluşturmalısın.",
         )
     return store
 
@@ -252,7 +252,7 @@ def update_repair_service(
     if service.store_id != store.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Yalnızca kendi mağazanıza ait tamir hizmetlerini güncelleyebilirsiniz.",
+            detail="Yalnızca kendi mağazana ait tamir hizmetlerini güncelleyebilirsin.",
         )
 
     updates = payload.model_dump(exclude_unset=True)
@@ -297,7 +297,7 @@ def delete_repair_service(
     if service.store_id != store.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Yalnızca kendi mağazanıza ait tamir hizmetlerini silebilirsiniz.",
+            detail="Yalnızca kendi mağazana ait tamir hizmetlerini silebilirsin.",
         )
 
     db.delete(service)
@@ -667,7 +667,7 @@ def update_repair_appointment_status(
     if appointment.store_id != store.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Yalnızca kendi mağazanıza gelen tamir randevularını yönetebilirsiniz.",
+            detail="Yalnızca kendi mağazana gelen tamir randevularını yönetebilirsin.",
         )
 
     allowed = ALLOWED_STATUS_TRANSITIONS.get(appointment.status, set())

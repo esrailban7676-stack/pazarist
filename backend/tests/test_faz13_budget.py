@@ -303,7 +303,7 @@ def test_cart_and_smart_filter_budget_integration(
     bw = cart_data["budget_warning"]
     assert bw["exceeds_budget"] is True
     assert Decimal(str(bw["exceeded_amount"])) == Decimal("200.00")
-    assert "72 Saat Bekleme Listesi" in bw["message"]
+    assert "72 saat beklet" in bw["message"]
 
     # Akıllı Ürün Süzgeci değerlendirmesinde budget_context görünmeli
     sf_res = client.post(

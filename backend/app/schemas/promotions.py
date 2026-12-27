@@ -207,7 +207,7 @@ class CartApplyCouponRequest(StrictSchema):
             return value
         normalized = sanitize_plain_text(value).upper().replace(" ", "")
         if not normalized:
-            raise ValueError("Lütfen geçerli bir kupon kodu girin.")
+            raise ValueError("Geçerli bir kupon kodu gir.")
         return normalized
 
 

@@ -30,6 +30,6 @@ def get_my_neighbor_summary_endpoint(
     summary = get_neighbor_profile_summary(db, current_user=current_user)
     return ApiResponse[NeighborProfileSummaryResponse](
         success=True,
-        message="Bilinçli Komşu Profili özetiniz hazırlandı.",
+        message="Bilinçli Komşu Profili özetin hazırlandı.",
         data=summary,
     )

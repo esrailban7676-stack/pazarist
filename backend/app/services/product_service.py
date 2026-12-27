@@ -250,7 +250,7 @@ def _get_merchant_store_or_404(db: Session, *, current_user: User) -> Store:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Ürün ekleyebilmek veya yönetebilmek için önce mağaza profilinizi oluşturmalısınız."
+                "Ürün ekleyebilmek veya yönetebilmek için önce mağaza profilini oluşturmalısın."
             ),
         )
     return store
@@ -265,12 +265,12 @@ def _ensure_active_category(db: Session, *, category_id: int) -> Category:
     if category is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Seçilen kategori bulunamadı. Lütfen geçerli bir kategori seçin.",
+            detail="Seçilen kategori bulunamadı. Geçerli bir kategori seç.",
         )
     if not category.is_active:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Seçilen kategori şu anda pasif durumda. Lütfen aktif bir kategori seçin.",
+            detail="Seçilen kategori şu anda pasif durumda. Aktif bir kategori seç.",
         )
     return category
 
@@ -294,7 +294,7 @@ def _get_owned_product_or_error(
     if product is None or product.store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aradığınız ürün kaydı bulunamadı veya silinmiş.",
+            detail="Aradığın ürün kaydı bulunamadı veya silinmiş.",
         )
     verify_ownership(
         resource_owner_id=product.store.owner_id,
@@ -686,7 +686,7 @@ def update_merchant_product_stock(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
                     f"Stok miktarı negatif olamaz. Mevcut stok: {product.stock_quantity} adet; "
-                    f"en fazla {product.stock_quantity} adet azaltabilirsiniz."
+                    f"en fazla {product.stock_quantity} adet azaltabilirsin."
                 ),
             )
         product.stock_quantity = next_stock
@@ -694,7 +694,7 @@ def update_merchant_product_stock(
         if payload.stock_quantity < 0:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Stok miktarı negatif olamaz. Lütfen 0 veya daha büyük bir sayı girin.",
+                detail="Stok miktarı negatif olamaz. 0 veya daha büyük bir sayı gir.",
             )
         product.stock_quantity = int(payload.stock_quantity)
 
@@ -781,8 +781,8 @@ async def upload_product_image_for_merchant(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
-                f"Bir ürüne en fazla {MAX_IMAGES_PER_PRODUCT} görsel yükleyebilirsiniz. "
-                "Yeni görsel eklemek için önce mevcut görsellerden birini silin."
+                f"Bir ürüne en fazla {MAX_IMAGES_PER_PRODUCT} görsel yükleyebilirsin. "
+                "Yeni görsel eklemek için önce mevcut görsellerden birini sil."
             ),
         )
 
@@ -945,8 +945,8 @@ def get_public_product_by_id(db: Session, *, product_id: int) -> ProductResponse
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Aradığınız ürün bulunamadı veya şu anda satışta değil. "
-                "Diğer yerel esnaf ürünlerini inceleyebilirsiniz."
+                "Aradığın ürün bulunamadı veya şu anda satışta değil. "
+                "Diğer yerel esnaf ürünlerini inceleyebilirsin."
             ),
         )
 
@@ -994,8 +994,8 @@ def list_public_store_products(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=(
-                "Aradığınız mağaza vitrini bulunamadı veya şu anda yayında değil. "
-                "Mağaza adresini kontrol edip tekrar deneyebilirsiniz."
+                "Aradığın mağaza vitrini bulunamadı veya şu anda yayında değil. "
+                "Mağaza adresini kontrol edip tekrar deneyebilirsin."
             ),
         )
 

@@ -45,7 +45,7 @@ class QuestionCreateRequest(StrictSchema):
         ...,
         min_length=10,
         max_length=500,
-        description="Sorunuz (10–500 karakter)",
+        description="Sorun (10–500 karakter)",
     )
 
     @field_validator("question_text")
@@ -126,7 +126,7 @@ class ReviewCreateRequest(StrictSchema):
         ...,
         min_length=5,
         max_length=800,
-        description="Deneyim yorumunuz (5–800 karakter)",
+        description="Deneyim yorumun (5–800 karakter)",
     )
 
     @field_validator("comment")

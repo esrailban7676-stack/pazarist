@@ -60,7 +60,7 @@ def _get_merchant_store_or_404(db: Session, *, current_user: User) -> Store:
     if store is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Henüz bir mağaza profiliniz bulunmuyor. Önce mağazanızı oluşturmalısınız.",
+            detail="Henüz bir mağaza profilin bulunmuyor. Önce mağazanı oluşturmalısın.",
         )
     return store
 
@@ -207,8 +207,8 @@ def create_demand_request(
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=(
-                f"Aynı anda en fazla {MAX_ACTIVE_DEMANDS_PER_USER} aktif ihtiyaç talebi açabilirsiniz. "
-                "Yeni talep oluşturmak için mevcut taleplerinizden birini kapatın."
+                f"Aynı anda en fazla {MAX_ACTIVE_DEMANDS_PER_USER} aktif ihtiyaç talebi açabilirsin. "
+                "Yeni talep oluşturmak için mevcut taleplerinden birini kapat."
             ),
         )
 
@@ -517,7 +517,7 @@ def update_my_offer(
     if offer is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Bu talebe henüz teklif vermediniz.",
+            detail="Bu talebe henüz teklif vermedin.",
         )
     if demand.status != "acik" or offer.status != "beklemede":
         raise HTTPException(
@@ -544,7 +544,7 @@ def submit_merchant_offer(
     if store.verification_status != "onaylandi":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Teklif gönderebilmek için mağazanızın yönetici tarafından doğrulanmış olması gerekir.",
+            detail="Teklif gönderebilmek için mağazanın yönetici tarafından doğrulanmış olması gerekir.",
         )
 
     demand = _get_demand_or_404(db, demand_id=demand_id)
@@ -568,7 +568,7 @@ def submit_merchant_offer(
     ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Yalnızca mağazanızın bulunduğu il ve ilçedeki taleplere teklif gönderebilirsiniz.",
+            detail="Yalnızca mağazanın bulunduğu il ve ilçedeki taleplere teklif gönderebilirsin.",
         )
 
     existing_offer_id = db.scalar(
@@ -580,7 +580,7 @@ def submit_merchant_offer(
     if existing_offer_id is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu ihtiyaç talebine zaten teklif gönderdiniz.",
+            detail="Bu ihtiyaç talebine zaten teklif gönderdin.",
         )
 
     linked_product: Product | None = None
@@ -601,12 +601,12 @@ def submit_merchant_offer(
         if linked_product is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Teklife bağlamak istediğiniz ürün bulunamadı.",
+                detail="Teklife bağlamak istediğin ürün bulunamadı.",
             )
         if linked_product.store_id != store.id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Yalnızca kendi mağazanıza ait vitrin veya arka raf ürünlerini teklife bağlayabilirsiniz.",
+                detail="Yalnızca kendi mağazana ait vitrin veya arka raf ürünlerini teklife bağlayabilirsin.",
             )
 
     offer = MerchantOffer(
@@ -625,7 +625,7 @@ def submit_merchant_offer(
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu ihtiyaç talebine zaten teklif gönderdiniz.",
+            detail="Bu ihtiyaç talebine zaten teklif gönderdin.",
         ) from exc
 
     notify_demand_offer_created(

@@ -82,7 +82,7 @@ async function loadStoreHeader() {
     renderEmptyState(storeHeaderCard, {
       title: "Mağaza bulunamadı",
       description: "Geçerli bir mağaza adresi seçilmedi.",
-      actionLabel: "Keşif Sayfasına Dön",
+      actionLabel: "Keşfete dön",
       actionHref: "./kesif.html",
     });
     return false;
@@ -140,7 +140,7 @@ async function loadStoreHeader() {
     renderEmptyState(storeHeaderCard, {
       title: "Mağaza vitrini yüklenemedi",
       description: err.message || "Mağaza bulunamadı veya şu anda kapalı.",
-      actionLabel: "Keşif Sayfasına Dön",
+      actionLabel: "Keşfete dön",
       actionHref: "./kesif.html",
     });
     return false;
@@ -166,7 +166,7 @@ async function loadProducts() {
             ? "Arka rafta ürün yok"
             : "Vitrin henüz boş",
         description: "Diğer sekmeye bak ya da başka dükkânları gez.",
-        actionLabel: "Diğer Mağazaları Keşfet",
+        actionLabel: "Diğer dükkânlara bak",
         actionHref: "./kesif.html",
       });
       return;

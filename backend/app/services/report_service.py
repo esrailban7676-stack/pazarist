@@ -66,7 +66,7 @@ def create_content_report(
     if existing_pending_id is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu içerik için zaten inceleme bekleyen bir bildiriminiz bulunuyor.",
+            detail="Bu içerik için zaten inceleme bekleyen bir bildirimin bulunuyor.",
         )
 
     report = ContentReport(

@@ -355,7 +355,7 @@ class ProductSearchQuery(StrictSchema):
         ):
             raise ValueError(
                 "Minimum fiyat, maksimum fiyattan büyük olamaz. "
-                "Lütfen geçerli bir fiyat aralığı girin."
+                "Geçerli bir fiyat aralığı gir."
             )
         return self
 

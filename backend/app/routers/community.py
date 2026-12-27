@@ -59,7 +59,7 @@ def create_suspended_item(
 ) -> ApiResponse[SuspendedItemResponse]:
     data = suspend_product(db, current_user=current_user, payload=payload)
     return ApiResponse(
-        message="Askıya ürün bırakma işleminiz tamamlandı. Dayanışmanız için teşekkür ederiz.",
+        message="Askıya ürün bırakma işlemin tamamlandı. Dayanışman için teşekkür ederiz.",
         data=data,
     )
 
@@ -107,7 +107,7 @@ def claim_askida_item(
 ) -> ApiResponse[AskidaClaimResponse]:
     data = claim_suspended_item(db, current_user=current_user, item_id=item_id)
     return ApiResponse(
-        message="Tek kullanımlık teslim kodunuz oluşturuldu.",
+        message="Tek kullanımlık teslim kodun oluşturuldu.",
         data=data,
     )
 

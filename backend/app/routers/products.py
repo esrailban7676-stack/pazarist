@@ -73,7 +73,7 @@ def create_my_product_endpoint(
     product = create_product_for_merchant(db, current_user=current_user, payload=payload)
     return ApiResponse[ProductResponse](
         success=True,
-        message="Ürününüz başarıyla eklendi.",
+        message="Ürünün başarıyla eklendi.",
         data=product,
     )
 
@@ -105,7 +105,7 @@ def list_my_products_endpoint(
         in_stock_only=in_stock_only,
     )
     message = (
-        "Mağazanıza ait ürünler başarıyla listelendi."
+        "Mağazana ait ürünler başarıyla listelendi."
         if items
         else "Seçilen filtrelere uygun ürün bulunamadı."
     )
@@ -133,7 +133,7 @@ def list_my_stale_price_products_endpoint(
     message = (
         "Fiyat güncellemesi veya doğrulaması gereken ürünler listelendi."
         if items
-        else "Tüm ürünlerinizin fiyatları güncel durumda."
+        else "Tüm ürünlerinin fiyatları güncel durumda."
     )
     return ProductListResponse(
         success=True,
@@ -184,9 +184,9 @@ def list_my_low_stock_products_endpoint(
         include_drafts=include_drafts,
     )
     message = (
-        "Kritik stok seviyesindeki veya tükenen ürünleriniz listelendi."
+        "Kritik stok seviyesindeki veya tükenen ürünlerin listelendi."
         if items
-        else "Harika! Şu anda kritik stok seviyesinde veya tükenen ürününüz bulunmuyor."
+        else "Harika! Şu anda kritik stok seviyesinde veya tükenen ürünün bulunmuyor."
     )
     return ProductListResponse(
         success=True,

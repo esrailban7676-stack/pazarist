@@ -99,8 +99,8 @@ def create_demand_endpoint(
     return ApiResponse[DemandResponse](
         success=True,
         message=(
-            "İhtiyaç talebiniz Mahallede Var mı? panosunda yayınlandı ve "
-            "bölgenizdeki doğrulanmış esnaflara bildirim gönderildi."
+            "İhtiyaç talebin Mahallede Var mı? panosunda yayınlandı ve "
+            "bölgendeki doğrulanmış esnaflara bildirim gönderildi."
         ),
         data=demand,
     )
@@ -128,9 +128,9 @@ def list_my_demands_endpoint(
         status_filter=status_filter,
     )
     message = (
-        "İhtiyaç talepleriniz başarıyla listelendi."
+        "İhtiyaç taleplerin başarıyla listelendi."
         if items
-        else "Henüz oluşturduğunuz bir ihtiyaç talebi bulunmuyor."
+        else "Henüz oluşturduğun bir ihtiyaç talebi bulunmuyor."
     )
     return PaginatedResponse[DemandResponse](
         success=True,
@@ -153,7 +153,7 @@ def close_demand_endpoint(
     demand = close_my_demand(db, current_user=current_user, demand_id=demand_id)
     return ApiResponse[DemandResponse](
         success=True,
-        message="İhtiyaç talebiniz kapatıldı.",
+        message="İhtiyaç talebin kapatıldı.",
         data=demand,
     )
 
@@ -178,7 +178,7 @@ def submit_offer_endpoint(
     )
     return ApiResponse[MerchantOfferResponse](
         success=True,
-        message="Teklifiniz müşteriye iletildi.",
+        message="Teklifin müşteriye iletildi.",
         data=offer,
     )
 
@@ -195,7 +195,7 @@ def update_my_offer_endpoint(
     db: Session = Depends(get_db),
 ) -> ApiResponse[MerchantOfferResponse]:
     offer = update_my_offer(db, current_user=current_user, demand_id=demand_id, payload=payload)
-    return ApiResponse[MerchantOfferResponse](message="Teklifiniz güncellendi.", data=offer)
+    return ApiResponse[MerchantOfferResponse](message="Teklifin güncellendi.", data=offer)
 
 
 @demands_router.get(
@@ -247,7 +247,7 @@ def accept_offer_endpoint(
     )
     return ApiResponse[OfferAcceptResponse](
         success=True,
-        message="Teklif onaylandı! Mağaza vitrinine yönlendiriliyorsunuz.",
+        message="Teklif onaylandı! Mağaza vitrinine yönlendiriliyorsun.",
         data=accepted,
     )
 
@@ -273,9 +273,9 @@ def list_nearby_demands_endpoint(
         neighborhood_only=neighborhood_only,
     )
     message = (
-        "Bölgenizdeki açık ihtiyaç talepleri listelendi."
+        "Bölgendeki açık ihtiyaç talepleri listelendi."
         if items
-        else "Bölgenizde şu an açık bir müşteri ihtiyaç talebi bulunmuyor."
+        else "Bölgende şu an açık bir müşteri ihtiyaç talebi bulunmuyor."
     )
     return PaginatedResponse[DemandResponse](
         success=True,

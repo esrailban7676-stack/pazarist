@@ -206,7 +206,7 @@ export async function downloadMerchantCsvReport({ type, start_date, end_date }) 
   }
 
   if (!response.ok) {
-    throw new AuthApiError("CSV raporu oluşturulamadı. Lütfen oturumunuzu ve tarih aralığını kontrol edin.", {
+    throw new AuthApiError("Dosya hazırlanamadı. Tarih aralığını kontrol edip tekrar dene.", {
       status: response.status,
       errorCode: `HTTP_${response.status}`,
     });

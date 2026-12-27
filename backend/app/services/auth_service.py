@@ -106,7 +106,7 @@ def register_user(db: Session, payload: RegisterRequest) -> UserPublicResponse:
     if payload.role not in ("musteri", "esnaf"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Yönetici (admin) rolü dış kayıt ile alınamaz. Lütfen 'musteri' veya 'esnaf' seçin.",
+            detail="Yönetici (admin) rolü dış kayıt ile alınamaz. Lütfen 'musteri' veya 'esnaf' seç.",
         )
 
     normalized_email = payload.email.strip().lower()
@@ -116,7 +116,7 @@ def register_user(db: Session, payload: RegisterRequest) -> UserPublicResponse:
     if existing_id is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Bu e-posta adresi ile kayıtlı bir hesap zaten bulunuyor. Giriş yapmayı deneyebilirsiniz.",
+            detail="Bu e-posta adresi ile kayıtlı bir hesap zaten bulunuyor. Giriş yapmayı deneyebilirsin.",
         )
 
     user = User(
@@ -150,8 +150,8 @@ def authenticate_user(
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=(
-                f"Çok fazla hatalı giriş denemesi yaptınız. "
-                f"Lütfen yaklaşık {retry_after} saniye sonra tekrar deneyin."
+                f"Çok fazla hatalı giriş denemesi yaptın. "
+                f"Yaklaşık {retry_after} saniye sonra tekrar dene."
             ),
             headers={"Retry-After": str(retry_after)},
         )
@@ -201,7 +201,7 @@ def authenticate_user(
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Hesabınız pasif durumdadır. Destek veya yönetici ile iletişime geçin.",
+            detail="Hesabın pasif durumdadır. Destek veya yönetici ile iletişime geç.",
         )
 
     if password_needs_rehash(user.password_hash):
@@ -218,7 +218,7 @@ def refresh_user_session(db: Session, refresh_token: str | None) -> TokenRespons
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Oturum yenileme anahtarı bulunamadı. Lütfen yeniden giriş yapın.",
+            detail="Oturum yenileme anahtarı bulunamadı. Yeniden giriş yap.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -227,20 +227,20 @@ def refresh_user_session(db: Session, refresh_token: str | None) -> TokenRespons
     except TokenExpiredError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Oturum yenileme süreniz doldu. Lütfen yeniden giriş yapın.",
+            detail="Oturum yenileme süren doldu. Yeniden giriş yap.",
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
     except InvalidTokenError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Geçersiz oturum yenileme anahtarı. Lütfen yeniden giriş yapın.",
+            detail="Geçersiz oturum yenileme anahtarı. Yeniden giriş yap.",
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
     if is_token_revoked(db, payload.jti):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Bu oturum yenileme anahtarı daha önce kullanılmış veya iptal edilmiş. Lütfen yeniden giriş yapın.",
+            detail="Bu oturum yenileme anahtarı daha önce kullanılmış veya iptal edilmiş. Yeniden giriş yap.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -252,19 +252,19 @@ def refresh_user_session(db: Session, refresh_token: str | None) -> TokenRespons
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Oturumla ilişkili kullanıcı bulunamadı. Lütfen yeniden giriş yapın.",
+            detail="Oturumla ilişkili kullanıcı bulunamadı. Yeniden giriş yap.",
         )
 
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Hesabınız pasif durumdadır. Oturum yenilenemez.",
+            detail="Hesabın pasif durumdadır. Oturum yenilenemez.",
         )
 
     if payload.token_version != user.token_version:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Oturumunuz güvenlik nedeniyle geçersiz kılınmış. Lütfen yeniden giriş yapın.",
+            detail="Oturumun güvenlik nedeniyle geçersiz kılınmış. Yeniden giriş yap.",
         )
 
     # Refresh token rotasyonu: eski yenileme anahtarını iptal et
@@ -317,7 +317,7 @@ def change_user_password(
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Mevcut parolanız hatalı. Lütfen kontrol edip tekrar deneyin.",
+            detail="Mevcut parolan hatalı. Kontrol edip tekrar dene.",
         )
 
     user.password_hash = hash_password(payload.new_password)
@@ -489,7 +489,7 @@ def update_user_active_status(
     if target_user_id == admin_user_id and not is_active:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Kendi yönetici hesabınızı pasif duruma alamazsınız.",
+            detail="Kendi yönetici hesabını pasif duruma alamazsın.",
         )
 
     user = db.scalars(

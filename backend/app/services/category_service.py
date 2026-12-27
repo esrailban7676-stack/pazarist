@@ -155,7 +155,7 @@ def _ensure_parent_exists_and_acyclic(
     if parent_row is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Belirtilen üst kategori bulunamadı. Lütfen geçerli bir üst kategori seçin.",
+            detail="Belirtilen üst kategori bulunamadı. Geçerli bir üst kategori seç.",
         )
 
     if current_category_id is not None:
@@ -204,7 +204,7 @@ def create_category_by_admin(
     if category is None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Kategori bağlantısı oluşturulurken çakışma yaşandı. Lütfen tekrar deneyin.",
+            detail="Kategori bağlantısı oluşturulurken çakışma yaşandı. Tekrar dene.",
         )
 
     db.commit()

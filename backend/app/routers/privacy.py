@@ -45,7 +45,7 @@ def export_my_data_endpoint(
     )
     return ApiResponse[PrivacyDataExportResponse](
         success=True,
-        message="Kişisel verileriniz KVKK kapsamında başarıyla hazırlandı.",
+        message="Kişisel verilerin KVKK kapsamında başarıyla hazırlandı.",
         data=export_payload,
     )
 

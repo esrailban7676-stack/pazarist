@@ -85,7 +85,7 @@ requireRoleGuard(["musteri"]).then(async (user) => {
   } catch (err) {
     renderEmptyState(byId("jar-list"), {
       title: "Kumbaran yüklenemedi",
-      description: err.message || "Lütfen tekrar dene.",
+      description: err.message || "Tekrar dene.",
       actionLabel: "Tekrar dene",
       onAction: () => window.location.reload(),
     });

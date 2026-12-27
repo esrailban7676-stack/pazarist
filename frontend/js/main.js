@@ -26,7 +26,7 @@ async function checkApiHealth() {
     } else {
       statusEl.dataset.state = "error";
       statusEl.textContent =
-        payload.message || "Sunucu şu anda yanıt veremiyor. Lütfen daha sonra tekrar deneyin.";
+        payload.message || "Sunucu şu anda yanıt veremiyor. Birazdan tekrar dene.";
     }
   } catch {
     statusEl.dataset.state = "error";
