@@ -1,115 +1,55 @@
-/**
- * Pazarist Erişilebilir Favori Kalp Butonu Bileşeni (`aria-pressed`, 44x44px, 150-250ms)
- */
-import { createEl, getSessionUser } from "../api/client.js";
-import {
-  addFavoriteProduct,
-  addFavoriteStore,
-  removeFavoriteProduct,
-  removeFavoriteStore,
-} from "../api/engagement.js";
+/** Dükkânı ya da ürünü takip etme düğmesi (kalp). */
+import { setFavorite } from "../api/community.js";
+import { addFavoriteProduct, removeFavoriteProduct } from "../api/engagement.js";
+import { createEl } from "../api/client.js";
 import { showToast } from "./toast.js";
 
-/**
- * Mağaza veya ürün için erişilebilir favori toggle butonu üretir.
- * @param {{
- *   type: "store" | "product",
- *   targetId: number,
- *   targetName?: string,
- *   initialPressed?: boolean,
- *   onChange?: (isFavorite: boolean) => void,
- * }} opts
- */
-export function createFavoriteButton({
-  type,
-  targetId,
-  targetName = "",
-  initialPressed = false,
-  onChange = null,
-}) {
-  let pressed = Boolean(initialPressed);
-  let busy = false;
+const setProductFavorite = (id, on) => (on ? addFavoriteProduct(id) : removeFavoriteProduct(id));
 
-  const label =
-    type === "store"
-      ? `${targetName || "Mağazayı"} favorilere ekle/çıkar`
-      : `${targetName || "Ürünü"} favorilere ekle/çıkar`;
+/** @param {{ id: number, name: string }} item @param {{ kind?: "store" | "product", user?: object | null, isFavorite?: boolean, onChange?: (on: boolean) => void }} [opts] */
+export function createFavoriteButton(item, { kind = "store", user, isFavorite = false, onChange } = {}) {
+  const save = kind === "product" ? setProductFavorite : setFavorite;
+  const noun = kind === "product" ? "ürününü" : "dükkânını";
+  let active = isFavorite;
+  const button = createEl("button", { className: "fav-btn", attrs: { type: "button" } });
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const heart = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  heart.setAttribute("d", "M12 20.5C5 15.5 2.8 12 2.8 8.6A4.9 4.9 0 0 1 12 6.4a4.9 4.9 0 0 1 9.2 2.2c0 3.4-2.2 6.9-9.2 11.9Z");
+  heart.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(heart);
+  button.appendChild(svg);
 
-  const btn = createEl("button", {
-    className: "fav-btn",
-    attrs: {
-      type: "button",
-      "aria-pressed": pressed ? "true" : "false",
-      "aria-label": label,
-      title: pressed ? "Favorilerden çıkar" : "Favorilere ekle",
-    },
-    children: [
-      createEl("span", {
-        className: "fav-btn-icon",
-        text: pressed ? "♥" : "♡",
-        attrs: { "aria-hidden": "true" },
-      }),
-      createEl("span", {
-        className: "fav-btn-text",
-        text: pressed ? "Favoride" : "Favorile",
-      }),
-    ],
-  });
+  const sync = () => {
+    button.setAttribute("aria-pressed", String(active));
+    button.setAttribute("aria-label", `${item.name} ${noun} ${active ? "takipten çıkar" : "takip et"}`);
+  };
+  sync();
 
-  btn.addEventListener("click", async () => {
-    if (busy) return;
-    const user = getSessionUser();
+  button.addEventListener("click", async () => {
     if (!user) {
-      showToast("Favorilerinize eklemek için önce giriş yapmalısınız.", { type: "warning" });
-      window.location.href = `./giris.html?next=${encodeURIComponent(
-        window.location.pathname + window.location.search
-      )}`;
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.href = `./giris.html?next=${next}`;
       return;
     }
-
-    busy = true;
-    btn.disabled = true;
-    const nextState = !pressed;
-
+    button.disabled = true;
     try {
-      if (type === "store") {
-        if (nextState) {
-          await addFavoriteStore(targetId);
-        } else {
-          await removeFavoriteStore(targetId);
-        }
-      } else {
-        if (nextState) {
-          await addFavoriteProduct(targetId);
-        } else {
-          await removeFavoriteProduct(targetId);
-        }
-      }
-
-      pressed = nextState;
-      btn.setAttribute("aria-pressed", pressed ? "true" : "false");
-      btn.setAttribute("title", pressed ? "Favorilerden çıkar" : "Favorilere ekle");
-      const iconEl = btn.querySelector(".fav-btn-icon");
-      const textEl = btn.querySelector(".fav-btn-text");
-      if (iconEl) iconEl.textContent = pressed ? "♥" : "♡";
-      if (textEl) textEl.textContent = pressed ? "Favoride" : "Favorile";
-
-      showToast(
-        pressed
-          ? `${targetName || (type === "store" ? "Mağaza" : "Ürün")} favorilerinize eklendi.`
-          : `${targetName || (type === "store" ? "Mağaza" : "Ürün")} favorilerinizden çıkarıldı.`,
-        { type: pressed ? "success" : "info" }
-      );
-      if (typeof onChange === "function") {
-        onChange(pressed);
-      }
+      const res = await save(item.id, !active);
+      active = !active;
+      sync();
+      showToast(res.message, { type: "success" });
+      onChange?.(active);
     } catch (err) {
-      showToast(err?.message || "Favori işlemi tamamlanamadı.", { type: "danger" });
+      showToast(err.message || "Favoriler güncellenemedi.", { type: "danger" });
     } finally {
-      busy = false;
-      btn.disabled = false;
+      button.disabled = false;
     }
   });
+  return button;
+}
 
-  return btn;
+/** Kalp yalnızca müşteriye ve ziyaretçiye gösterilir. */
+export function canFavorite(user) {
+  return !user || user.role === "musteri";
 }

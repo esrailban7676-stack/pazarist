@@ -1,0 +1,241 @@
+/* Pazarist Ana Sayfa (index.html): ferah düzen, canlı renkler, dükkân figürleri */
+
+.home.page-main {
+  padding-block: 0;
+}
+
+.home h1,
+.home h2 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home h2 {
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  line-height: 1.15;
+}
+
+/* ---------- 1. Giriş ---------- */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-sun);
+}
+
+.home-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: clamp(2rem, 5vw, 4rem) var(--space-3);
+  text-align: center;
+}
+
+.home-hero h1 {
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 6.4vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.home-hero p {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+}
+
+.home-search {
+  display: flex;
+  width: min(560px, 100%);
+  padding: 6px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+}
+
+.home-search:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.home-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.home-search input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.home-search .btn {
+  padding-inline: 1.75rem;
+  font-size: var(--text-base);
+}
+
+/* Dükkân sırası çimenin üstünde durur */
+.home-street {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.25rem, 1.4vw, 1.25rem);
+  padding: 0 var(--space-2) 26px;
+}
+
+.home-street::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(130%, 1100px);
+  height: 118px;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: var(--color-grass);
+  transform: translateX(-50%);
+}
+
+.home-street .shop-figure {
+  position: relative;
+  flex: 0 1 236px;
+  min-width: 0;
+  height: auto;
+}
+
+.home-street .shop-figure:nth-child(3) {
+  flex-basis: 292px;
+}
+
+.home-street .shop-figure:nth-child(1),
+.home-street .shop-figure:nth-child(5) {
+  display: none;
+  flex-basis: 200px;
+}
+
+/* Telefonda üç dükkân büyük kalır, yandakiler kenardan taşar */
+@media (max-width: 639px) {
+  .home-street .shop-figure {
+    flex: 0 0 40vw;
+  }
+
+  .home-street .shop-figure:nth-child(3) {
+    flex-basis: 50vw;
+  }
+}
+
+/* ---------- Bölümler ---------- */
+.home-section {
+  padding-top: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.home-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.home-section-head a {
+  padding-block: 0.625rem;
+  font-weight: 700;
+}
+
+/* ---------- 2. Kategoriler ---------- */
+.home-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1-5);
+  margin-top: var(--space-3);
+}
+
+.home-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1) var(--space-2);
+  border-radius: 1.5rem;
+  background: var(--shop-soft);
+  color: var(--color-text);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-cat:hover {
+  color: var(--color-text);
+}
+
+.home-cat svg {
+  width: min(116px, 82%);
+  height: auto;
+  transform-origin: 50% 90%;
+  transition: transform var(--transition-base);
+}
+
+.home-cat:hover svg,
+.home-cat:focus-visible svg {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+.home-cats-skeleton {
+  height: 160px;
+  border-radius: 1.5rem;
+}
+
+/* ---------- 5. İki davet: mahalleye sor, 72 saat beklet ---------- */
+.home-bands {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.home-band {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  padding: clamp(1.5rem, 3.4vw, 2.5rem);
+  border-radius: 2rem;
+  background: var(--color-rose);
+}
+
+.home-band-ask {
+  background: var(--color-sky);
+}
+
+.home-band p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: var(--text-lg);
+}
+
+.home-band .btn {
+  margin-top: auto;
+}
+
+/* ---------- Kırılımlar ---------- */
+@media (min-width: 640px) {
+  .home-cats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+}
+
+@media (min-width: 860px) {
+  .home-street .shop-figure:nth-child(1),
+  .home-street .shop-figure:nth-child(5) {
+    display: block;
+  }
+
+  .home-bands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

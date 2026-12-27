@@ -1,13 +1,13 @@
 {
-  "name": "Pazarist — Yerel Esnaf & Bilinçli Tüketim",
+  "name": "Pazarist: mahallenin dükkânları",
   "short_name": "Pazarist",
-  "description": "Mahalle esnafı dijital vitrini, arka raf ürünleri, 72 saat bekleme listesi ve Bilinçli Komşu Profili.",
+  "description": "Mahalle esnafının dükkânları, 72 saat bekletme, tamir rehberi ve Askıda Mahalle.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#9e3d1e",
-  "background_color": "#faf7f2",
+  "theme_color": "#4b25c9",
+  "background_color": "#ffffff",
   "lang": "tr",
   "categories": ["shopping", "lifestyle"],
   "icons": [

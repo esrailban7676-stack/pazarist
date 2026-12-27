@@ -8,7 +8,7 @@ let deferredPrompt = null;
 let initialized = false;
 
 /**
- * Service Worker kaydını başlatır ve kapatılabilir "Ana Ekrana Ekle" banner'ını yönetir.
+ * Service Worker kaydını başlatır ve kapatılabilir "Ekle" banner'ını yönetir.
  */
 export function initPwa() {
   if (initialized) return;
@@ -55,7 +55,7 @@ function renderInstallBanner() {
 
   const installBtn = createEl("button", {
     className: "btn btn-sm",
-    text: "Ana Ekrana Ekle",
+    text: "Ekle",
     attrs: {
       type: "button",
       "aria-label": "Pazarist uygulamasını ana ekrana ekle",
@@ -64,7 +64,7 @@ function renderInstallBanner() {
 
   const dismissBtn = createEl("button", {
     className: "btn btn-outline btn-sm",
-    text: "Şimdi Değil",
+    text: "Şimdi değil",
     attrs: {
       type: "button",
       "aria-label": "Ana ekrana ekle bildirimini kapat",
@@ -102,10 +102,10 @@ function renderInstallBanner() {
       createEl("div", {
         className: "pwa-install-text",
         children: [
-          createEl("strong", { text: "Pazarist'i Ana Ekrana Ekleyin" }),
+          createEl("strong", { text: "Pazarist'i ana ekranına ekle" }),
           createEl("span", {
             className: "meta-text",
-            text: "Mahallenizdeki esnaf vitrinlerine uygulama hızıyla tek dokunuşla ulaşın.",
+            text: "Mahallene tek dokunuşla ulaş.",
           }),
         ],
       }),

@@ -1,0 +1,473 @@
+/* Pazarist mahalle sayfaları: sokak, Var mı?, kumbara, afiş */
+
+/* ---------- Mahalle sokağı ---------- */
+.street-page.page-main {
+  padding-block: 0;
+}
+
+.street-scene {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-sky);
+  color: var(--color-text);
+  transition: background-color 500ms ease;
+}
+
+.street-scene[data-sky="dawn"] {
+  background: #ffc9b3;
+}
+
+.street-scene[data-sky="evening"] {
+  background: #ffad7a;
+}
+
+.street-scene[data-sky="night"] {
+  background: #2b1f6b;
+  color: #ffffff;
+}
+
+.street-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.street-top h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5.4vw, 4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.street-top p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+}
+
+.street-top .form-group {
+  flex: 0 1 340px;
+}
+
+.street-top .form-label {
+  color: inherit;
+}
+
+/* Güneş ya da ay */
+.street-sky {
+  position: absolute;
+  left: 50%;
+  top: 2.5rem;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--color-sun);
+  transition: transform 500ms ease, background-color 500ms ease;
+}
+
+[data-sky="dawn"] .street-sky {
+  transform: translate(-22vw, 60px);
+}
+
+[data-sky="evening"] .street-sky {
+  background: #ff6b4a;
+  transform: translate(18vw, 70px);
+}
+
+[data-sky="night"] .street-sky {
+  background: #fff3c4;
+}
+
+.street-row {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-5) max(var(--space-3), calc((100vw - var(--container-max)) / 2)) var(--space-3);
+  overflow-x: auto;
+  list-style: none;
+  background: linear-gradient(var(--color-grass), var(--color-grass)) 0 100% / 100% 168px no-repeat local;
+}
+
+.street-row li {
+  flex: 0 0 clamp(190px, 21vw, 250px);
+}
+
+.street-row li:first-child {
+  margin-left: auto;
+}
+
+.street-row li:last-child {
+  margin-right: auto;
+}
+
+.street-row a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  color: #1c0f3a;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.street-row a:focus-visible {
+  outline-offset: -3px;
+}
+
+.street-row svg {
+  width: 100%;
+  height: auto;
+}
+
+.street-row strong {
+  margin-top: var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.street-row .street-empty svg {
+  border-radius: 1.5rem;
+  background: rgba(75, 37, 201, 0.9);
+}
+
+.street-row .street-error {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.street-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-5);
+}
+
+.street-clock p {
+  margin: 0;
+}
+
+.street-clock output {
+  font-variant-numeric: tabular-nums;
+}
+
+.street-clock input {
+  flex: 1 1 280px;
+  height: 44px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Telefonda güneş köşede durur, yazıya karışmaz */
+@media (max-width: 859px) {
+  .street-scene .street-sky {
+    left: auto;
+    right: -18px;
+    top: -18px;
+    transform: none;
+  }
+}
+
+/* ---------- Mahallede var mı? ---------- */
+.demand-grid {
+  display: grid;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.demand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  padding: var(--space-3);
+  border-radius: 2rem;
+  background: var(--shop-soft);
+}
+
+.demand.is-done {
+  background: var(--color-surface-muted);
+}
+
+.demand p {
+  margin: 0;
+}
+
+.demand-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.demand-top svg {
+  flex: none;
+  width: 88px;
+  height: auto;
+}
+
+.demand h3 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.demand-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-2);
+}
+
+.demand-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-1-5);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+}
+
+.offer.is-accepted {
+  outline: 3px solid #1f9d57;
+}
+
+.offer svg {
+  flex: none;
+  width: 58px;
+  height: auto;
+}
+
+.offer > div {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.offer > div a {
+  font-weight: 700;
+}
+
+.offer > strong {
+  font-size: var(--text-lg);
+  white-space: nowrap;
+}
+
+/* ---------- Kumbara ---------- */
+.jar-hero {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 2rem;
+  background: var(--color-rose);
+}
+
+.jar-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.jar-hero p {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.jar-figure svg {
+  display: block;
+  width: min(260px, 70%);
+  height: auto;
+  margin-inline: auto;
+}
+
+.jar-hero .jar-total {
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.jar-coin {
+  animation: jar-drop 900ms cubic-bezier(0.3, 0.1, 0.4, 1.4);
+}
+
+@keyframes jar-drop {
+  from {
+    transform: translateY(-46px);
+  }
+}
+
+.goal-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-1-5);
+}
+
+.goal-form .form-group {
+  flex: 1 1 170px;
+}
+
+.jar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jar-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.jar-list li > strong {
+  color: var(--color-success);
+  font-size: var(--text-lg);
+  white-space: nowrap;
+}
+
+.jar-list span strong,
+.jar-list span span {
+  display: block;
+}
+
+.jar-list span span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- QR afişi ---------- */
+.poster-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.poster-tools p {
+  flex: 1 1 320px;
+  margin: 0;
+  max-width: 62ch;
+}
+
+.poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, 620px);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4);
+  border-radius: 2rem;
+  background: var(--shop-soft);
+  text-align: center;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.poster h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.poster p {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.poster .shop-figure {
+  width: 58%;
+  height: auto;
+}
+
+.poster-qr {
+  width: min(280px, 80%);
+  padding: var(--space-1);
+  border-radius: 1.5rem;
+  background: #ffffff;
+}
+
+.poster-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.poster .poster-call {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  .site-header,
+  .site-footer,
+  .poster-tools,
+  .toast-container,
+  .skip-link {
+    display: none !important;
+  }
+
+  .page-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .poster {
+    justify-content: center;
+    width: 210mm;
+    height: 296mm;
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 860px) {
+  .demand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jar-hero {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .jar-figure svg {
+    width: 100%;
+  }
+}

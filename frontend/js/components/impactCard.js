@@ -34,12 +34,12 @@ async function shareImpactText(shareText) {
     }
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(shareText);
-      showToast("Etki kartı özeti panoya kopyalandı.", { type: "success" });
+      showToast("Panoya kopyalandı.", { type: "success" });
       return;
     }
     showToast(shareText, { type: "info" });
   } catch {
-    showToast("Paylaşım iptal edildi.", { type: "info" });
+    showToast("Paylaşılmadı.", { type: "info" });
   }
 }
 
@@ -66,7 +66,7 @@ export function renderCustomerImpactCard(container, data) {
         children: [
           createEl("span", { className: "badge badge-success", text: data.impact_badge }),
           createEl("h2", {
-            text: "Sürdürülebilirlik & Yerel Ekonomi Etki Kartınız",
+            text: "Mahalleye etkin",
             attrs: { style: "margin:0;font-size:var(--text-xl)" },
           }),
         ],
@@ -76,7 +76,7 @@ export function renderCustomerImpactCard(container, data) {
 
   const shareBtn = createEl("button", {
     className: "btn btn-outline btn-sm",
-    text: "Etki Kartını Paylaş",
+    text: "Paylaş",
     attrs: { type: "button" },
   });
   shareBtn.addEventListener("click", () => {
@@ -95,7 +95,7 @@ export function renderCustomerImpactCard(container, data) {
     children: [
       buildMetricBox(
         "Önlenen Kargo CO₂",
-        `${Number(data.prevented_cargo_co2_kg || 0).toFixed(2)} kg`,
+        `${Number(data.prevented_cargo_co2_kg || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} kg`,
         `${data.pickup_orders_count || 0} Gel-Al siparişi ve tamir`
       ),
       buildMetricBox(
@@ -117,7 +117,7 @@ export function renderCustomerImpactCard(container, data) {
   });
 
   const summary = createEl("p", {
-    className: "text-muted",
+    className: "meta-text",
     text: data.summary_message,
     attrs: { style: "margin:0" },
   });
@@ -151,7 +151,7 @@ export function renderMerchantImpactCard(container, data) {
         children: [
           createEl("span", { className: "badge badge-success", text: data.impact_badge }),
           createEl("h2", {
-            text: `${data.store_name} — Döngüsel Etki Kartı`,
+            text: "Dükkânının etkisi",
             attrs: { style: "margin:0;font-size:var(--text-xl)" },
           }),
         ],
@@ -161,7 +161,7 @@ export function renderMerchantImpactCard(container, data) {
 
   const shareBtn = createEl("button", {
     className: "btn btn-outline btn-sm",
-    text: "Etkiyi Paylaş",
+    text: "Paylaş",
     attrs: { type: "button" },
   });
   shareBtn.addEventListener("click", () => {
@@ -170,7 +170,7 @@ export function renderMerchantImpactCard(container, data) {
       `${data.rescued_back_shelf_units} arka raf ürünü kurtarıldı, ` +
       `${data.completed_repairs_count} tamir tamamlandı, ` +
       `%${Number(data.pickup_ratio_percent || 0).toFixed(1)} Gel-Al oranı ile ` +
-      `${Number(data.prevented_cargo_co2_kg || 0).toFixed(2)} kg CO₂ önlendi.`;
+      `${Number(data.prevented_cargo_co2_kg || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} kg CO₂ önlendi.`;
     shareImpactText(shareText);
   });
   headerRow.appendChild(shareBtn);
@@ -190,19 +190,19 @@ export function renderMerchantImpactCard(container, data) {
       ),
       buildMetricBox(
         "Gel-Al Oranı",
-        `%${Number(data.pickup_ratio_percent || 0).toFixed(1)}`,
+        `Yüzde ${Math.round(Number(data.pickup_ratio_percent || 0))}`,
         `${data.pickup_orders_count || 0}/${data.total_valid_orders_count || 0} sipariş`
       ),
       buildMetricBox(
         "Önlenen Karbon",
-        `${Number(data.prevented_cargo_co2_kg || 0).toFixed(2)} kg CO₂`,
+        `${Number(data.prevented_cargo_co2_kg || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} kg CO₂`,
         `Yerel ciro: ${formatMoney(data.local_revenue_tl)}`
       ),
     ],
   });
 
   const summary = createEl("p", {
-    className: "text-muted",
+    className: "meta-text",
     text: data.summary_message,
     attrs: { style: "margin:0" },
   });

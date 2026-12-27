@@ -1,0 +1,817 @@
+/* Pazarist ortak çarşı bileşenleri: dükkân figürü, dükkân ve ürün kartları, sahneler */
+
+.shop-figure {
+  overflow: visible;
+}
+
+/* ---------- Dükkân kartı ---------- */
+.shop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.shop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-3) var(--space-3);
+  border-radius: 2rem;
+  background: var(--shop-soft);
+  text-align: center;
+}
+
+.shop-card .shop-figure {
+  width: min(250px, 86%);
+  height: auto;
+}
+
+.shop-card h3 {
+  margin: var(--space-1) 0 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.shop-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Kartın tamamı tıklanabilir */
+.shop-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2rem;
+}
+
+.shop-card h3 a:focus-visible {
+  outline: 0;
+}
+
+.shop-card h3 a:focus-visible::after {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.shop-card p {
+  margin: var(--space-0-5) 0 0;
+}
+
+.shop-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.shop-card-facts li {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+}
+
+/* Boş arsa: esnafı davet eden kart, satırda kalan yeri doldurur */
+.shop-plot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3);
+  border-radius: 2rem;
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.shop-plot .shop-figure {
+  flex: 0 1 230px;
+  min-width: 0;
+  height: auto;
+}
+
+.shop-plot-copy {
+  flex: 0 1 330px;
+}
+
+.shop-plot h3 {
+  margin: 0;
+  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.shop-plot p {
+  margin: var(--space-1-5) 0 var(--space-2);
+}
+
+.shop-plot .btn,
+.shop-plot .btn:hover:not(:disabled) {
+  background: var(--color-sun);
+  color: #2a174f;
+  font-size: var(--text-base);
+}
+
+/* Üzerine gelince çatıdaki figür zıplar, "AÇIK" tabelası sallanır */
+.shop-topper,
+.shop-open {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.shop-open {
+  transform-origin: 50% 0;
+}
+
+.shop-card:hover .shop-topper,
+.shop-card:focus-within .shop-topper,
+.shop-plot:hover .shop-topper {
+  animation: shop-hop 620ms ease;
+}
+
+.shop-card:hover .shop-open,
+.shop-card:focus-within .shop-open {
+  animation: shop-swing 900ms ease;
+}
+
+@keyframes shop-hop {
+  30% {
+    transform: translateY(-12px) scale(0.97, 1.05);
+  }
+  60% {
+    transform: translateY(0) scale(1.05, 0.94);
+  }
+}
+
+@keyframes shop-swing {
+  25% {
+    transform: rotate(12deg);
+  }
+  55% {
+    transform: rotate(-9deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+
+/* ---------- Ürün kartı ---------- */
+.p-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.p-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.p-card-media {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--shop-soft);
+}
+
+.p-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.p-card-media svg {
+  width: 170px;
+  height: auto;
+}
+
+.p-card h3 {
+  margin: var(--space-1-5) 0 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+
+.p-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.p-card h3 a:hover {
+  text-decoration: underline;
+}
+
+.p-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.p-card-buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-1-5);
+}
+
+.p-card-buy strong {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.p-card-media {
+  position: relative;
+  color: var(--color-text);
+}
+
+.p-card-tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.p-card.is-out .p-card-media img,
+.p-card.is-out .p-card-media svg {
+  opacity: 0.45;
+}
+
+.shop-grid > .empty-state,
+.p-grid > .empty-state {
+  grid-column: 1 / -1;
+}
+
+/* Açık / kapalı bilgisi */
+.open-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.open-state::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.open-state[data-open="true"]::before {
+  background: #1f9d57;
+}
+
+/* Favori düğmesi */
+.fav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #d61f5c;
+  cursor: pointer;
+}
+
+.fav-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.fav-btn[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.shop-card .fav-btn {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 1;
+}
+
+@media (min-width: 640px) {
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shop-plot[data-span-2="2"] {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shop-plot,
+  .shop-plot[data-span-2="2"][data-span-3="1"] {
+    grid-column: span 1;
+  }
+
+  .shop-plot[data-span-3="2"] {
+    grid-column: span 2;
+  }
+
+  .shop-plot[data-span-3="3"] {
+    grid-column: span 3;
+  }
+}
+
+/* ---------- Mağaza ve ürün sayfası ---------- */
+.shop-head,
+.product-view {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  align-items: center;
+}
+
+.shop-head {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: 2rem;
+  background: var(--shop-soft);
+}
+
+.shop-head > .shop-figure {
+  width: min(280px, 72%);
+  height: auto;
+  justify-self: center;
+}
+
+.shop-head-copy,
+.product-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+}
+
+.shop-head h1,
+.product-info h1,
+.page-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.shop-head p,
+.product-info p {
+  margin: 0;
+  max-width: 62ch;
+}
+
+.shop-head .shop-card-facts {
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.product-photo {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1;
+  max-height: 560px;
+  width: 100%;
+  border-radius: 2rem;
+  background: var(--shop-soft);
+}
+
+.product-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-photo svg {
+  width: 62%;
+  height: auto;
+}
+
+.product-info .price {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.pre-line {
+  white-space: pre-line;
+}
+
+.product-store {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--shop-soft);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.product-store:hover {
+  color: var(--color-text);
+}
+
+.product-store svg {
+  width: 76px;
+  height: auto;
+  flex: none;
+}
+
+.product-store strong {
+  display: block;
+}
+
+/* ---------- Sayfa girişleri (Var mı?, Kumbara, Favoriler) ---------- */
+.page-hero {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 2rem;
+  background: var(--color-sky);
+}
+
+.page-hero p {
+  margin: var(--space-1-5) 0 0;
+  max-width: 56ch;
+  font-size: var(--text-lg);
+}
+
+@media (min-width: 860px) {
+  .shop-head {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .shop-head > .shop-figure {
+    width: 100%;
+  }
+
+  .product-view {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Dükkân formu: canlı figür ve adımlar ---------- */
+.panel-title {
+  margin-bottom: var(--space-3);
+  font-size: clamp(2rem, 4.4vw, 3rem);
+}
+
+.store-form {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+}
+
+.store-form-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3);
+  border-radius: 2rem;
+  background: var(--shop-soft);
+  transition: background-color var(--transition-base);
+}
+
+.store-form-preview svg {
+  width: min(320px, 58%);
+  height: auto;
+}
+
+.store-form-preview p {
+  min-height: 1.6em;
+  margin: var(--space-1) 0 0;
+  text-align: center;
+}
+
+.is-changed .shop-topper {
+  animation: shop-hop 620ms ease;
+}
+
+.store-form-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.store-form-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-3);
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--color-text-muted);
+}
+
+.store-form-steps li {
+  margin-right: 1em;
+}
+
+.store-form-steps [aria-current="step"] {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.store-form-steps .is-done {
+  color: var(--color-success);
+}
+
+.type-grid,
+.day-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1-5);
+}
+
+.type-grid legend,
+.day-row legend {
+  margin-bottom: 0.375rem;
+  padding: 0;
+}
+
+.type-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: var(--space-1-5) var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--shop-soft);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.type-tile svg {
+  width: 84px;
+  height: auto;
+}
+
+.type-tile:has(:checked) {
+  outline: 4px solid var(--color-primary);
+}
+
+.type-tile:has(:focus-visible),
+.day-chip:has(:focus-visible) {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
+.day-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.day-chip {
+  position: relative;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.day-chip span {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 44px;
+  border-radius: inherit;
+  background: var(--color-surface-muted);
+  font-weight: 700;
+}
+
+.day-chip :checked + span {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* ---------- Esnafın ürün listesi ---------- */
+.product-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.product-row-media,
+.product-form-photo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--shop-soft, var(--color-surface-muted));
+}
+
+.product-form-photo {
+  width: 120px;
+  height: 120px;
+}
+
+.product-row-media img,
+.product-form-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-row-media svg,
+.product-form-photo svg {
+  width: 84%;
+  height: auto;
+}
+
+.product-row-name {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-row-name span {
+  color: var(--color-text-muted);
+}
+
+.product-form-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.product-form-top .form-group {
+  flex: 1 1 200px;
+}
+
+@media (min-width: 640px) {
+  .type-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .store-form {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+
+  .store-form-preview {
+    position: sticky;
+    top: 88px;
+  }
+
+  .store-form-preview svg {
+    width: 100%;
+  }
+}
+
+/* ---------- Esnaf paneli: satış grafiği ---------- */
+.sales-layout {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sales-layout h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.sales-figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.sales-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sales-bars li {
+  min-width: 0;
+}
+
+.sales-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 180px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.sales-bar {
+  width: 100%;
+  max-width: 36px;
+  margin-inline: auto;
+  border-radius: 6px 6px 0 0;
+  background: var(--color-primary);
+}
+
+.sales-bars li:hover .sales-bar,
+.sales-bars li:focus-visible .sales-bar {
+  background: #ff4f93;
+}
+
+.sales-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  z-index: 1;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: #ffffff;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  transform: translateX(-50%);
+}
+
+.sales-bars li:nth-child(-n + 3) .sales-tip {
+  left: 0;
+  transform: none;
+}
+
+.sales-bars li:nth-last-child(-n + 3) .sales-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.sales-bars li:hover .sales-tip,
+.sales-bars li:focus-visible .sales-tip {
+  visibility: visible;
+}
+
+.sales-day {
+  display: flex;
+  justify-content: center;
+  height: 1.5rem;
+  padding-top: 0.375rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.sales-top {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
+}
+
+.sales-top li + li {
+  margin-top: var(--space-1);
+}
+
+.sales-top span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 1024px) {
+  .sales-layout {
+    grid-template-columns: 2fr 1fr;
+  }
+}

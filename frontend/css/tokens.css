@@ -1,24 +1,30 @@
 /* Pazarist Tasarım Sistemi Token'ları (WCAG 2.1 AA >= 4.5:1 kontrast) */
 :root {
-  /* Renk Paleti — Sıcak Yerel Çarşı & Bilinçli Tüketim */
-  --color-bg: #faf7f2;
+  /* Renk Paleti — Rengârenk Mahalle Çarşısı */
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-muted: #f2ece1;
-  --color-surface-elevated: #fffdf9;
-  --color-border: #dfd6c7;
-  --color-border-strong: #c8bba6;
+  --color-surface-muted: #f3efff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #e4dcf7;
+  --color-border-strong: #b9a9e6;
 
   /* Ana & İkincil Marka Renkleri (Beyaz metinle >= 4.5:1 kontrast) */
-  --color-primary: #9e3d1e;
-  --color-primary-hover: #7f2f15;
-  --color-primary-soft: #fbeee9;
-  --color-secondary: #245746;
-  --color-secondary-hover: #1a4134;
-  --color-secondary-soft: #e6f2ee;
+  --color-primary: #4b25c9;
+  --color-primary-hover: #38199e;
+  --color-primary-soft: #ece6ff;
+  --color-secondary: #00706c;
+  --color-secondary-hover: #005552;
+  --color-secondary-soft: #cff5f0;
+
+  /* Sahne renkleri (geniş zeminler, üzerinde koyu metin) */
+  --color-sun: #ffd23f;
+  --color-grass: #2fc48d;
+  --color-rose: #ff9fc2;
+  --color-sky: #a9e4ff;
 
   /* Metin Hiyerarşisi */
-  --color-text: #1f1b18;
-  --color-text-muted: #574f49;
+  --color-text: #2a174f;
+  --color-text-muted: #5c4e7d;
   --color-on-primary: #ffffff;
   --color-on-secondary: #ffffff;
 
@@ -56,15 +62,15 @@
 
   /* Köşe Yarıçapları */
   --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
   --radius-full: 9999px;
 
   /* Gölgeler */
-  --shadow-sm: 0 2px 8px rgba(31, 27, 24, 0.06);
-  --shadow-md: 0 8px 24px rgba(31, 27, 24, 0.09);
-  --shadow-lg: 0 16px 40px rgba(31, 27, 24, 0.14);
+  --shadow-sm: 0 2px 8px rgba(42, 23, 79, 0.06);
+  --shadow-md: 0 8px 24px rgba(42, 23, 79, 0.09);
+  --shadow-lg: 0 16px 40px rgba(42, 23, 79, 0.14);
 
   /* Katman Sırası (Z-Index) */
   --z-header: 40;
