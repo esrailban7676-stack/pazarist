@@ -36,8 +36,8 @@ async function loadCart() {
     clearElement(cartContent);
     renderEmptyState(cartContent, {
       title: "Sepet yüklenemedi",
-      description: err.message || "Lütfen daha sonra tekrar deneyin.",
-      actionLabel: "Tekrar Dene",
+      description: err.message || "Biraz sonra tekrar dene.",
+      actionLabel: "Tekrar dene",
       onAction: loadCart,
     });
   }
@@ -69,13 +69,13 @@ function renderCart(cart) {
               children: [
                 createEl("a", {
                   className: "btn btn-outline btn-sm",
-                  text: "72 Saat Bekleme Listesi",
+                  text: "72 saat beklet",
                   attrs: { href: "./suzgec.html" },
                 }),
                 createEl("a", {
                   className: "btn btn-outline btn-sm",
-                  text: "Bütçemi Gör",
-                  attrs: { href: "./pages/butcem.html" },
+                  text: "Bütçeme bak",
+                  attrs: { href: "./butcem.html" },
                 }),
               ],
             }),
@@ -91,9 +91,9 @@ function renderCart(cart) {
   const stores = cart.stores || [];
   if (stores.length === 0) {
     renderEmptyState(cartContent, {
-      title: "Sepetiniz şu anda boş",
-      description: "Mahallenizdeki esnafların Ana Vitrin ve Arka Raf ürünlerini keşfedebilirsiniz.",
-      actionLabel: "Keşfe Başla",
+      title: "Sepetin boş",
+      description: "Mahallendeki dükkânları gez, beğendiğini buraya ekle.",
+      actionLabel: "Ürünlere bak",
       actionHref: "./kesif.html",
     });
     return;
@@ -197,7 +197,7 @@ function renderCart(cart) {
     if (storeGroup.offers_pickup) {
       deliverySelect.appendChild(
         createEl("option", {
-          text: "Mağazadan Teslim Alma (Gel-Al Kodu)",
+          text: "Dükkândan kendim alacağım",
           attrs: { value: "magazadan_teslim" },
         })
       );
@@ -205,7 +205,7 @@ function renderCart(cart) {
     if (storeGroup.offers_local_delivery) {
       deliverySelect.appendChild(
         createEl("option", {
-          text: "Yerel Teslimat (Adrese Teslim)",
+          text: "Adresime getirilsin",
           attrs: { value: "yerel_teslimat" },
         })
       );
@@ -214,6 +214,7 @@ function renderCart(cart) {
     const pickupSlotInput = createEl("input", {
       className: "input",
       attrs: {
+        id: `slot-${storeGroup.store_id}`,
         type: "text",
         maxlength: 60,
         placeholder: "Örn: Bugün 16:00 - 18:00",
@@ -222,7 +223,7 @@ function renderCart(cart) {
     const pickupGroup = createEl("div", {
       className: "form-group",
       children: [
-        createEl("label", { className: "form-label", text: "Gel-Al Saat Aralığı (Opsiyonel)" }),
+        createEl("label", { className: "form-label", text: "Ne zaman alırsın? (istersen)", attrs: { for: `slot-${storeGroup.store_id}` } }),
         pickupSlotInput,
       ],
     });
@@ -230,25 +231,36 @@ function renderCart(cart) {
     const addressInput = createEl("textarea", {
       className: "textarea",
       attrs: {
+        id: `address-${storeGroup.store_id}`,
         maxlength: 300,
-        placeholder: "Açık teslimat adresiniz (en az 10 karakter)...",
+        placeholder: "Sokak, bina ve kapı numarası",
       },
     });
     const addressGroup = createEl("div", {
       className: "form-group",
       attrs: { hidden: true },
       children: [
-        createEl("label", { className: "form-label", text: "Yerel Teslimat Adresi" }),
+        createEl("label", { className: "form-label", text: "Teslimat adresi", attrs: { for: `address-${storeGroup.store_id}` } }),
         addressInput,
+      ],
+    });
+
+    const paymentSelect = createEl("select", {
+      className: "select",
+      attrs: { id: `payment-${storeGroup.store_id}` },
+      children: [
+        createEl("option", { text: "Teslimde nakit", attrs: { value: "nakit" } }),
+        createEl("option", { text: "Teslimde kart", attrs: { value: "kart" } }),
       ],
     });
 
     const noteInput = createEl("input", {
       className: "input",
       attrs: {
+        id: `note-${storeGroup.store_id}`,
         type: "text",
         maxlength: 300,
-        placeholder: "Esnafa notunuz (isteğe bağlı)...",
+        placeholder: "Esnafa iletmek istediğin bir şey var mı?",
       },
     });
 
@@ -268,13 +280,13 @@ function renderCart(cart) {
         type: "text",
         id: `coupon-code-${storeGroup.store_id}`,
         maxlength: 32,
-        placeholder: "Örn: MAHALLE10",
+        placeholder: "KOMSU10",
         "aria-label": `${storeGroup.store_name} için kupon kodu`,
       },
     });
     const couponApplyBtn = createEl("button", {
       className: "btn btn-secondary btn-sm",
-      text: "Kuponu Uygula",
+      text: "Uygula",
       attrs: { type: "button" },
     });
     const couponRemoveBtn = createEl("button", {
@@ -294,7 +306,7 @@ function renderCart(cart) {
       className: "cluster",
       attrs: { style: "justify-content:space-between", hidden: true },
       children: [
-        createEl("span", { className: "meta-text", text: "Kupon İndirimi" }),
+        createEl("span", { className: "meta-text", text: "Kupon indirimi" }),
         createEl("strong", {
           className: "text-success",
           text: "-0,00 TL",
@@ -308,7 +320,7 @@ function renderCart(cart) {
 
     const submitOrderBtn = createEl("button", {
       className: "btn",
-      text: `Siparişi Onayla (${formatCurrency(storeGroup.subtotal)})`,
+      text: `Siparişi ver (${formatCurrency(storeGroup.subtotal)})`,
       attrs: { type: "submit" },
     });
 
@@ -320,18 +332,18 @@ function renderCart(cart) {
         }
         summaryDiscountRow.hidden = false;
         summaryFinalEl.textContent = formatCurrency(appliedCoupon.final_amount);
-        submitOrderBtn.textContent = `Siparişi Onayla (${formatCurrency(appliedCoupon.final_amount)})`;
+        submitOrderBtn.textContent = `Siparişi ver (${formatCurrency(appliedCoupon.final_amount)})`;
       } else {
         summaryDiscountRow.hidden = true;
         summaryFinalEl.textContent = formatCurrency(storeGroup.subtotal);
-        submitOrderBtn.textContent = `Siparişi Onayla (${formatCurrency(storeGroup.subtotal)})`;
+        submitOrderBtn.textContent = `Siparişi ver (${formatCurrency(storeGroup.subtotal)})`;
       }
     };
 
     couponApplyBtn.addEventListener("click", async () => {
       const code = couponInput.value.trim().toUpperCase();
       if (code.length < 3) {
-        const msg = "Kupon kodu en az 3 karakter olmalıdır.";
+        const msg = "Kupon kodu en az 3 karakter.";
         couponFeedback.className = "form-error";
         couponFeedback.textContent = msg;
         couponFeedback.hidden = false;
@@ -339,7 +351,7 @@ function renderCart(cart) {
         return;
       }
       couponApplyBtn.disabled = true;
-      couponApplyBtn.textContent = "Doğrulanıyor...";
+      couponApplyBtn.textContent = "Bakıyorum…";
       try {
         const res = await applyCouponToCart({
           code,
@@ -364,7 +376,7 @@ function renderCart(cart) {
         showToast(err.message || "Kupon kodu uygulanamadı.", { type: "danger" });
       } finally {
         couponApplyBtn.disabled = false;
-        couponApplyBtn.textContent = "Kuponu Uygula";
+        couponApplyBtn.textContent = "Uygula";
       }
     });
 
@@ -384,7 +396,7 @@ function renderCart(cart) {
       children: [
         createEl("label", {
           className: "form-label",
-          text: "Esnaf Sadakat Kuponu",
+          text: "Kuponun var mı?",
           attrs: { for: `coupon-code-${storeGroup.store_id}` },
         }),
         createEl("div", {
@@ -400,7 +412,7 @@ function renderCart(cart) {
               className: "cluster",
               attrs: { style: "justify-content:space-between" },
               children: [
-                createEl("span", { className: "meta-text", text: "Ara Toplam" }),
+                createEl("span", { className: "meta-text", text: "Ara toplam" }),
                 summarySubtotalEl,
               ],
             }),
@@ -409,7 +421,7 @@ function renderCart(cart) {
               className: "cluster",
               attrs: { style: "justify-content:space-between" },
               children: [
-                createEl("strong", { text: "Toplam Tutar" }),
+                createEl("strong", { text: "Toplam" }),
                 summaryFinalEl,
               ],
             }),
@@ -426,7 +438,7 @@ function renderCart(cart) {
           children: [
             createEl("label", {
               className: "form-label",
-              text: "Teslimat Yöntemi",
+              text: "Nasıl teslim alacaksın?",
               attrs: { for: `delivery-method-${storeGroup.store_id}` },
             }),
             deliverySelect,
@@ -437,7 +449,15 @@ function renderCart(cart) {
         createEl("div", {
           className: "form-group",
           children: [
-            createEl("label", { className: "form-label", text: "Sipariş Notu" }),
+            createEl("label", { className: "form-label", text: "Ödeme", attrs: { for: `payment-${storeGroup.store_id}` } }),
+            paymentSelect,
+            createEl("p", { className: "form-hint", text: "Şimdi ödeme alınmaz. Ürünü teslim alırken esnafa ödersin." }),
+          ],
+        }),
+        createEl("div", {
+          className: "form-group",
+          children: [
+            createEl("label", { className: "form-label", text: "Sipariş notu", attrs: { for: `note-${storeGroup.store_id}` } }),
             noteInput,
           ],
         }),
@@ -450,13 +470,13 @@ function renderCart(cart) {
       const method = deliverySelect.value;
       const address = addressInput.value.trim();
       if (method === "yerel_teslimat" && address.length < 10) {
-        showToast("Yerel teslimat için en az 10 karakterlik açık adres girmelisiniz.", {
+        showToast("Teslimat için açık adresini yaz (en az 10 karakter).", {
           type: "warning",
         });
         return;
       }
       submitOrderBtn.disabled = true;
-      submitOrderBtn.textContent = "Sipariş oluşturuluyor...";
+      submitOrderBtn.textContent = "Sipariş veriliyor…";
       try {
         const res = await createOrder({
           store_id: storeGroup.store_id,
@@ -464,14 +484,15 @@ function renderCart(cart) {
           delivery_address: method === "yerel_teslimat" ? address : null,
           pickup_time_slot: method === "magazadan_teslim" ? pickupSlotInput.value.trim() || null : null,
           customer_note: noteInput.value.trim() || null,
+          payment_method: paymentSelect.value,
           coupon_code: appliedCoupon ? appliedCoupon.coupon_code : null,
         });
-        showToast(res.message || "Siparişiniz oluşturuldu!", { type: "success", durationMs: 7000 });
+        showToast("Siparişin esnafa ulaştı!", { type: "success", durationMs: 7000 });
         window.location.href = "./siparislerim.html";
       } catch (err) {
         showToast(err.message || "Sipariş oluşturulamadı.", { type: "danger" });
         submitOrderBtn.disabled = false;
-        submitOrderBtn.textContent = `Siparişi Onayla (${formatCurrency(storeGroup.subtotal)})`;
+        syncOrderTotals();
       }
     });
 

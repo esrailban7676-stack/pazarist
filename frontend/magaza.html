@@ -3,27 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9e3d1e" />
+    <meta name="theme-color" content="#4b25c9" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
     <title>Esnaf Dijital Vitrini — Pazarist</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">İçeriğe atla</a>
     <header id="site-header"></header>
 
     <main id="main-content" class="container page-main stack">
-      <section id="store-header-card" class="card card-lg stack" aria-live="polite">
+      <section id="store-header-card" class="shop-head" aria-live="polite">
         <div class="skeleton skeleton-line"></div>
         <div class="skeleton skeleton-line short"></div>
       </section>
 
       <div class="tabs" role="tablist" aria-label="Mağaza Vitrin Sekmeleri">
         <button id="store-tab-vitrin" class="tab-btn" type="button" role="tab" aria-selected="true">
-          Ana Vitrin
+          Vitrin
         </button>
         <button
           id="store-tab-arka-raf"
@@ -32,16 +38,7 @@
           role="tab"
           aria-selected="false"
         >
-          Arka Raftan Sergile
-        </button>
-        <button
-          id="store-tab-bundles"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="false"
-        >
-          Fırsat Paketleri
+          Arka raf
         </button>
         <button
           id="store-tab-reviews"
@@ -50,21 +47,18 @@
           role="tab"
           aria-selected="false"
         >
-          Müşteri Yorumları
+          Yorumlar
         </button>
-        <button
-          id="store-tab-stories"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="false"
-        >
-          Dükkânın &amp; Ürünün Hikâyesi
+        <button id="store-tab-bundles" class="tab-btn" type="button" role="tab" aria-selected="false">
+          Paketler
+        </button>
+        <button id="store-tab-stories" class="tab-btn" type="button" role="tab" aria-selected="false">
+          Hikâyesi
         </button>
       </div>
 
       <section id="store-products-section" class="stack">
-        <div id="store-products-grid" class="grid-3"></div>
+        <div id="store-products-grid" class="p-grid"></div>
         <div id="store-products-pagination"></div>
       </section>
 
@@ -74,14 +68,8 @@
         <div id="store-reviews-pagination"></div>
       </section>
 
-      <section id="store-stories-section" class="stack" hidden>
-        <div id="store-stories-list" class="grid-2"></div>
-        <div id="store-stories-pagination"></div>
-      </section>
-
-      <section id="store-bundles-section" class="stack" hidden>
-        <div id="store-bundles-list" class="grid-2"></div>
-      </section>
+      <section id="store-bundles-section" class="stack" hidden></section>
+      <section id="store-stories-section" class="stack" hidden></section>
     </main>
 
     <footer id="site-footer"></footer>

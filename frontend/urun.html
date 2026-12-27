@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Ürün | Pazarist</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+    <main id="main-content" class="container page-main stack">
+      <section id="product-view" class="product-view" aria-live="polite">
+        <div class="skeleton product-photo"></div>
+        <div class="stack">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+      </section>
+      <section id="product-questions" class="stack" aria-labelledby="questions-heading" hidden>
+        <h2 id="questions-heading" class="section-title">Esnafa sorulanlar</h2>
+        <div id="questions-list" class="stack"></div>
+        <form id="question-form" class="card stack">
+          <label class="form-label" for="question-input">Senin sorun ne?</label>
+          <textarea id="question-input" class="textarea" minlength="10" maxlength="500" placeholder="En az 10 karakter"></textarea>
+          <div><button class="btn" type="submit">Soruyu gönder</button></div>
+        </form>
+      </section>
+      <section id="more-products" class="stack" aria-labelledby="more-heading" hidden>
+        <h2 id="more-heading" class="section-title">Aynı dükkândan</h2>
+        <div id="more-grid" class="p-grid"></div>
+      </section>
+    </main>
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/urun.js"></script>
+  </body>
+</html>

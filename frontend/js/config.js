@@ -1,7 +1,11 @@
 /**
  * Pazarist Ön Yüz Temel Yapılandırması (JavaScript ES2023+)
  */
-export const API_BASE_URL = "http://127.0.0.1:8000";
+/** Site hangi adla açıldıysa (127.0.0.1 ya da localhost) API de aynı adla çağrılır; yoksa oturum çerezi gitmez. */
+const LOCAL_HOSTS = ["127.0.0.1", "localhost"];
+export const API_BASE_URL = LOCAL_HOSTS.includes(window.location.hostname)
+  ? `http://${window.location.hostname}:8000`
+  : window.location.origin;
 export const HEALTH_ENDPOINT = `${API_BASE_URL}/api/v1/health`;
 
 export const AUTH_ENDPOINTS = Object.freeze({
@@ -11,9 +15,15 @@ export const AUTH_ENDPOINTS = Object.freeze({
   logout: `${API_BASE_URL}/api/v1/auth/logout`,
   me: `${API_BASE_URL}/api/v1/auth/me`,
   password: `${API_BASE_URL}/api/v1/auth/password`,
+  forgot: `${API_BASE_URL}/api/v1/auth/forgot-password`,
+  reset: `${API_BASE_URL}/api/v1/auth/reset-password`,
 });
 
 export const ADMIN_ENDPOINTS = Object.freeze({
+  summary: `${API_BASE_URL}/api/v1/admin/summary`,
+  messages: `${API_BASE_URL}/api/v1/admin/messages`,
+  readMessage: (messageId) =>
+    `${API_BASE_URL}/api/v1/admin/messages/${encodeURIComponent(messageId)}/read`,
   users: `${API_BASE_URL}/api/v1/admin/users`,
   userStatus: (userId) => `${API_BASE_URL}/api/v1/admin/users/${encodeURIComponent(userId)}/status`,
   pendingStores: `${API_BASE_URL}/api/v1/admin/stores/pending`,
@@ -31,7 +41,11 @@ export const STORE_ENDPOINTS = Object.freeze({
   create: `${API_BASE_URL}/api/v1/stores`,
   me: `${API_BASE_URL}/api/v1/stores/me`,
   myVisibility: `${API_BASE_URL}/api/v1/stores/me/visibility`,
+  mySales: `${API_BASE_URL}/api/v1/stores/me/sales`,
   myAnalytics: `${API_BASE_URL}/api/v1/stores/me/analytics`,
+  myStalePrices: `${API_BASE_URL}/api/v1/stores/me/products/stale-prices`,
+  confirmPrice: (productId) =>
+    `${API_BASE_URL}/api/v1/stores/me/products/${encodeURIComponent(productId)}/confirm-price`,
   myQrPoster: `${API_BASE_URL}/api/v1/stores/me/qr-poster`,
   myAnalyticsOverview: `${API_BASE_URL}/api/v1/stores/me/analytics/overview`,
   myBackShelfImpact: `${API_BASE_URL}/api/v1/stores/me/analytics/back-shelf-impact`,
@@ -140,6 +154,7 @@ export const NOTIFICATION_ENDPOINTS = Object.freeze({
 });
 
 export const FAVORITE_ENDPOINTS = Object.freeze({
+  cards: `${API_BASE_URL}/api/v1/favorites`,
   stores: `${API_BASE_URL}/api/v1/favorites/stores`,
   storeById: (storeId) => `${API_BASE_URL}/api/v1/favorites/stores/${encodeURIComponent(storeId)}`,
   products: `${API_BASE_URL}/api/v1/favorites/products`,
@@ -152,13 +167,49 @@ export const QUESTION_ENDPOINTS = Object.freeze({
 });
 
 export const DEMAND_ENDPOINTS = Object.freeze({
-  create: `${API_BASE_URL}/api/v1/demands`,
-  myList: `${API_BASE_URL}/api/v1/demands/me`,
-  close: (demandId) => `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/close`,
+  list: `${API_BASE_URL}/api/v1/demands`,
+  mine: `${API_BASE_URL}/api/v1/demands/me`,
   offers: (demandId) => `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/offers`,
-  acceptOffer: (demandId, offerId) =>
+  myOffer: (demandId) => `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/offers/mine`,
+  accept: (demandId, offerId) =>
     `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/offers/${encodeURIComponent(offerId)}/accept`,
-  merchantNearby: `${API_BASE_URL}/api/v1/stores/me/nearby-demands`,
+  close: (demandId) => `${API_BASE_URL}/api/v1/demands/${encodeURIComponent(demandId)}/close`,
+});
+
+export const CONTACT_ENDPOINTS = Object.freeze({
+  create: `${API_BASE_URL}/api/v1/contact`,
+});
+
+export const SAVINGS_ENDPOINTS = Object.freeze({
+  get: `${API_BASE_URL}/api/v1/savings`,
+  goal: `${API_BASE_URL}/api/v1/savings/goal`,
+});
+
+export const ASKIDA_ENDPOINTS = Object.freeze({
+  list: `${API_BASE_URL}/api/v1/askida`,
+  claim: (itemId) => `${API_BASE_URL}/api/v1/askida/${encodeURIComponent(itemId)}/claim`,
+  redeem: `${API_BASE_URL}/api/v1/stores/me/askida/redeem`,
+});
+
+export const COLLECTION_ENDPOINTS = Object.freeze({
+  list: `${API_BASE_URL}/api/v1/collections`,
+  bySlug: (slug) => `${API_BASE_URL}/api/v1/collections/${encodeURIComponent(slug)}`,
+  adminCreate: `${API_BASE_URL}/api/v1/admin/collections`,
+  adminAddItem: (collectionId) =>
+    `${API_BASE_URL}/api/v1/admin/collections/${encodeURIComponent(collectionId)}/items`,
+});
+
+export const STORY_ENDPOINTS = Object.freeze({
+  featured: `${API_BASE_URL}/api/v1/stories/featured`,
+  byStore: (slug) => `${API_BASE_URL}/api/v1/stores/${encodeURIComponent(slug)}/stories`,
+  mine: `${API_BASE_URL}/api/v1/stores/me/stories`,
+  mineById: (storyId) => `${API_BASE_URL}/api/v1/stores/me/stories/${encodeURIComponent(storyId)}`,
+});
+
+export const PROFILE_ENDPOINTS = Object.freeze({
+  neighborSummary: `${API_BASE_URL}/api/v1/profile/me/neighbor-summary`,
+});
+
 export const REPAIR_ENDPOINTS = Object.freeze({
   publicList: `${API_BASE_URL}/api/v1/repair-services`,
   bookAppointment: (serviceId) =>

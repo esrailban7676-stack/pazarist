@@ -33,7 +33,7 @@ async function fetchPublicJson(url, { signal } = {}) {
       throw err;
     }
     throw new AuthApiError(
-      "Sunucuya bağlanılamadı. İnternet bağlantınızı veya backend servisini kontrol edip tekrar deneyin.",
+      "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       { status: 0, errorCode: "NETWORK_ERROR" }
     );
   }
@@ -47,7 +47,7 @@ async function fetchPublicJson(url, { signal } = {}) {
 
   if (!response.ok || !payload?.success) {
     throw new AuthApiError(
-      payload?.message || "Katalog bilgileri alınamadı. Lütfen daha sonra tekrar deneyin.",
+      payload?.message || "Katalog bilgileri alınamadı. Biraz sonra tekrar dene.",
       {
         status: response.status,
         errorCode: payload?.error_code || `HTTP_${response.status}`,

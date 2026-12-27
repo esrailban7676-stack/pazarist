@@ -3,105 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9e3d1e" />
+    <meta name="theme-color" content="#4b25c9" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-    <title>Kayıt Ol — Pazarist</title>
+    <title>Kayıt ol | Pazarist</title>
+    <meta name="description" content="Pazarist'e ücretsiz kayıt ol, mahalleni keşfet ya da dükkânını aç." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">İçeriğe atla</a>
     <header id="site-header"></header>
 
-    <main id="main-content" class="container page-main">
-      <div style="max-width: 500px; margin-inline: auto">
-        <section class="card card-lg stack" aria-labelledby="register-heading">
-          <div>
-            <h1 id="register-heading" class="section-title">Pazarist Hesabı Oluştur</h1>
-            <p class="section-subtitle">
-              Bilinçli müşteri olarak keşfe başlayın veya yerel esnaf mağazanızı açın.
-            </p>
-          </div>
-
-          <div id="register-error-box" class="alert alert-danger" hidden role="alert"></div>
-
+    <main id="main-content" class="page-main auth-page">
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <div class="auth-form">
+          <h1 id="auth-heading">Mahalleye katıl</h1>
+          <p class="auth-lead">Kayıt ücretsiz, bir dakikanı alır.</p>
+          <p id="auth-note" class="alert alert-success" role="status" hidden></p>
+          <p id="auth-error" class="alert alert-danger" role="alert" hidden></p>
           <form id="register-form" class="stack" novalidate>
+            <fieldset class="role-pick">
+              <legend class="form-label">Pazarist'i nasıl kullanacaksın?</legend>
+              <label class="role-card"><input type="radio" name="role" value="musteri" checked /><span><strong>Müşteriyim</strong>Dükkân gezip alışveriş yapacağım</span></label>
+              <label class="role-card"><input type="radio" name="role" value="esnaf" /><span><strong>Esnafım</strong>Dükkânımı açıp ürün satacağım</span></label>
+            </fieldset>
             <div class="form-group">
-              <label class="form-label" for="reg-role">Hesap Türü</label>
-              <select id="reg-role" name="role" class="select">
-                <option value="musteri">Müşteri (Bilinçli Alışveriş &amp; Keşif)</option>
-                <option value="esnaf">Yerel Esnaf (Dijital Vitrin Aç)</option>
-              </select>
+              <label class="form-label" for="reg-name">Ad soyad</label>
+              <input id="reg-name" class="input" type="text" autocomplete="name" required maxlength="120" />
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="reg-name">Ad Soyad</label>
-              <input
-                id="reg-name"
-                name="full_name"
-                class="input"
-                type="text"
-                required
-                minlength="2"
-                maxlength="120"
-                autocomplete="name"
-                placeholder="Ayşe Yılmaz"
-              />
+              <label class="form-label" for="reg-email">E-posta</label>
+              <input id="reg-email" class="input" type="email" autocomplete="email" required />
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="reg-email">E-posta Adresi</label>
-              <input
-                id="reg-email"
-                name="email"
-                class="input"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="ayse@ornek.com"
-              />
+              <label class="form-label" for="reg-phone">Telefon (istersen)</label>
+              <input id="reg-phone" class="input" type="tel" autocomplete="tel" maxlength="20" placeholder="05XX XXX XX XX" />
             </div>
-
             <div class="form-group">
-              <label class="form-label" for="reg-phone">Telefon (İsteğe Bağlı)</label>
-              <input
-                id="reg-phone"
-                name="phone"
-                class="input"
-                type="tel"
-                autocomplete="tel"
-                placeholder="05XX XXX XX XX"
-              />
+              <label class="form-label" for="reg-password">Parola</label>
+              <input id="reg-password" class="input" type="password" autocomplete="new-password" required data-password />
             </div>
-
+            <ul class="pw-rules" data-rules-for="reg-password" aria-label="Parola kuralları">
+              <li data-rule="length">En az 8 karakter</li>
+              <li data-rule="letter">Bir harf</li>
+              <li data-rule="digit">Bir rakam</li>
+            </ul>
             <div class="form-group">
-              <label class="form-label" for="reg-password">Parola (En az 8 karakter)</label>
-              <input
-                id="reg-password"
-                name="password"
-                class="input"
-                type="password"
-                required
-                minlength="8"
-                autocomplete="new-password"
-                placeholder="Güçlü bir parola belirleyin"
-              />
+              <label class="form-label" for="reg-password2">Parola (tekrar)</label>
+              <input id="reg-password2" class="input" type="password" autocomplete="new-password" required data-password />
             </div>
-
-            <button id="register-submit-btn" class="btn btn-block" type="submit">
-              Hesap Oluştur
-            </button>
+            <label class="checkbox-row"><input id="reg-terms" type="checkbox" /><span><a href="./kosullar.html" target="_blank">Kullanım koşullarını</a> ve <a href="./kvkk.html" target="_blank">KVKK metnini</a> okudum, kabul ediyorum.</span></label>
+            <button class="btn btn-block" type="submit">Hesabımı oluştur</button>
           </form>
-
-          <hr class="divider" />
-          <p class="meta-text">
-            Zaten hesabınız var mı?
-            <a href="./giris.html">Giriş yapın</a>
-          </p>
-        </section>
-      </div>
+          <p class="auth-foot">Hesabın var mı? <a href="./giris.html" data-keep-next>Giriş yap</a></p>
+        </div>
+        <div id="auth-scene" class="auth-scene" aria-hidden="true"></div>
+      </section>
     </main>
 
     <footer id="site-footer"></footer>

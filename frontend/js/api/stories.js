@@ -1,53 +1,36 @@
 /**
- * Pazarist Ustanın Hikâyesi / Zanaat Kartları API İstemcisi
+ * Pazarist Ustanın Hikâyesi API İstemcisi
  */
-import { apiFetch, toQueryString } from "./client.js";
+import { STORY_ENDPOINTS } from "../config.js";
+import { apiDelete, apiGet, apiPatch, apiPost, buildQueryString } from "./client.js";
 
-export async function createMyStory(payload) {
-  const res = await apiFetch("/api/v1/stores/me/stories", {
-    method: "POST",
-    body: payload,
-  });
+const AUTH = { auth: true };
+
+export function listFeaturedStories(params = {}) {
+  return apiGet(`${STORY_ENDPOINTS.featured}${buildQueryString(params)}`);
+}
+
+export function listPublicStoreStories(slug, params = {}) {
+  return apiGet(`${STORY_ENDPOINTS.byStore(slug)}${buildQueryString(params)}`);
+}
+
+export function listMyStories(params = {}) {
+  return apiGet(`${STORY_ENDPOINTS.mine}${buildQueryString(params)}`, AUTH);
+}
+
+export async function saveMyStory(storyId, input) {
+  const res = storyId
+    ? await apiPatch(STORY_ENDPOINTS.mineById(storyId), input, AUTH)
+    : await apiPost(STORY_ENDPOINTS.mine, input, AUTH);
   return res.data;
 }
 
-export async function listMyStories({ page = 1, limit = 20 } = {}) {
-  const qs = toQueryString({ page, limit });
-  return apiFetch(`/api/v1/stores/me/stories${qs}`, { auth: true });
+export function deleteMyStory(storyId) {
+  return apiDelete(STORY_ENDPOINTS.mineById(storyId), AUTH);
 }
 
-export async function updateMyStory(storyId, payload) {
-  const res = await apiFetch(`/api/v1/stores/me/stories/${storyId}`, {
-    method: "PATCH",
-    body: payload,
-  });
-  return res.data;
-}
-
-export async function deleteMyStory(storyId) {
-  return apiFetch(`/api/v1/stores/me/stories/${storyId}`, {
-    method: "DELETE",
-  });
-}
-
-export async function uploadStoryImage(storyId, file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  const res = await apiFetch(`/api/v1/stores/me/stories/${storyId}/image`, {
-    method: "POST",
-    body: formData,
-  });
-  return res.data;
-}
-
-export async function listPublicStoreStories(slug, { page = 1, limit = 20 } = {}) {
-  const qs = toQueryString({ page, limit });
-  return apiFetch(`/api/v1/stores/${encodeURIComponent(slug)}/stories${qs}`, {
-    auth: false,
-  });
-}
-
-export async function listFeaturedStories({ page = 1, limit = 6 } = {}) {
-  const qs = toQueryString({ page, limit });
-  return apiFetch(`/api/v1/stories/featured${qs}`, { auth: false });
+export function uploadStoryImage(storyId, file) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiPost(`${STORY_ENDPOINTS.mineById(storyId)}/image`, form, AUTH);
 }

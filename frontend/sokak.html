@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Mahalle sokağı | Pazarist</title>
+    <meta name="description" content="Mahallendeki dükkânları bir sokakta gez, hangisi açık gör." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/mahalle.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+    <main id="main-content" class="page-main street-page">
+      <section id="street-scene" class="street-scene" aria-labelledby="street-heading">
+        <div class="container street-top">
+          <div>
+            <h1 id="street-heading">Mahalle sokağı</h1>
+            <p id="street-summary" aria-live="polite">Dükkânlar yükleniyor…</p>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="street-place">Hangi mahalle?</label>
+            <select id="street-place" class="select"></select>
+          </div>
+        </div>
+        <div id="street-sky" class="street-sky" aria-hidden="true"></div>
+        <ul id="street-row" class="street-row"></ul>
+      </section>
+      <section class="container street-clock" aria-labelledby="clock-heading">
+        <div>
+          <h2 id="clock-heading" class="section-title">Saat <output id="clock-value" for="clock-range">12:00</output></h2>
+          <p>Kaydır, o saatte kimin açık olduğunu gör.</p>
+        </div>
+        <input id="clock-range" type="range" min="0" max="1425" step="15" aria-labelledby="clock-heading" />
+        <button id="clock-now" class="btn btn-outline" type="button">Şimdiye dön</button>
+      </section>
+    </main>
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/sokak.js"></script>
+  </body>
+</html>

@@ -1,334 +1,151 @@
 /**
- * Pazarist "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Etki Kartı Sayfası (XSS-Güvenli)
+ * Pazarist Tamir Rehberi: yakındaki ustalar, randevular ve etki kartı
  */
-import { clearElement, createEl } from "../api/client.js";
-import {
-  createRepairAppointment,
-  getCustomerImpact,
-  listMyRepairAppointments,
-  listPublicRepairServices,
-} from "../api/repair.js";
-import { getCategories, getCities, getDistricts } from "../api/search.js";
-import { renderEmptyState } from "../components/emptyState.js";
+import { listCategories } from "../api/catalog.js";
+import { createEl, formatCurrency } from "../api/client.js";
+import { createRepairAppointment, getCustomerImpact, listMyRepairAppointments, listPublicRepairServices } from "../api/repair.js";
 import { renderCustomerImpactCard } from "../components/impactCard.js";
+import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
-import { renderPagination } from "../components/pagination.js";
-import { renderSkeletonCards } from "../components/skeleton.js";
+import { createPlaceFilter } from "../components/placeFilter.js";
+import { createFigureIcon } from "../components/shopFigure.js";
 import { showToast } from "../components/toast.js";
 import { debounce } from "../utils/debounce.js";
+import { themeForCategory } from "../utils/storeThemes.js";
+import { badge, field, formatDay, input, meta, pagedList, row, select, simpleForm, textarea } from "../utils/ui.js";
 
-const searchInput = document.getElementById("repair-q");
-const citySelect = document.getElementById("repair-city");
-const districtSelect = document.getElementById("repair-district");
-const categorySelect = document.getElementById("repair-category");
-const servicesGrid = document.getElementById("repair-services-grid");
-const paginationEl = document.getElementById("repair-services-pagination");
-const totalHintEl = document.getElementById("repair-total-hint");
-const impactSection = document.getElementById("customer-impact-section");
-const appointmentsSection = document.getElementById("my-appointments-section");
-const appointmentsList = document.getElementById("my-appointments-list");
-
-const bookingModal = document.getElementById("repair-booking-modal");
-const bookingCloseBtn = document.getElementById("booking-modal-close");
-const bookingForm = document.getElementById("repair-booking-form");
-const bookingServiceIdInput = document.getElementById("booking-service-id");
-const bookingSummaryEl = document.getElementById("booking-service-summary");
-const bookingItemDesc = document.getElementById("booking-item-desc");
-const bookingDateInput = document.getElementById("booking-preferred-date");
-const bookingSubmitBtn = document.getElementById("booking-submit-btn");
-
+const byId = (id) => document.getElementById(id);
+const STATUS_TONE = { talep_edildi: "warning", onaylandi: "info", tamamlandi: "success", iptal_edildi: "danger" };
 let currentUser = null;
-let currentPage = 1;
-let activeController = null;
+let categorySlugs = new Map();
 
-function formatPriceRange(minP, maxP) {
-  const minStr = Number(minP).toLocaleString("tr-TR");
-  const maxStr = Number(maxP).toLocaleString("tr-TR");
-  return `${minStr} TL – ${maxStr} TL`;
-}
+export const priceRange = (item) =>
+  Number(item.estimated_min_price) === Number(item.estimated_max_price)
+    ? formatCurrency(item.estimated_min_price)
+    : `${formatCurrency(item.estimated_min_price)} ile ${formatCurrency(item.estimated_max_price)} arası`;
 
-function openBookingModal(service) {
-  if (!currentUser || currentUser.role !== "musteri") {
-    showToast("Tamir randevusu oluşturmak için müşteri hesabıyla giriş yapmalısınız.", {
-      type: "warning",
-    });
+function openBooking(service) {
+  if (!currentUser) {
+    window.location.href = `./giris.html?next=${encodeURIComponent(window.location.pathname)}`;
     return;
   }
-  bookingServiceIdInput.value = String(service.id);
-  bookingSummaryEl.textContent = `${service.store_name} — ${service.title} (${formatPriceRange(
-    service.estimated_min_price,
-    service.estimated_max_price
-  )})`;
-  bookingItemDesc.value = "";
-  bookingDateInput.min = new Date().toISOString().split("T")[0];
-  bookingDateInput.value = bookingDateInput.min;
-  bookingModal.hidden = false;
-  bookingItemDesc.focus();
+  if (currentUser.role !== "musteri") {
+    showToast("Randevu almak için müşteri hesabıyla giriş yapmalısın.", { type: "warning" });
+    return;
+  }
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const about = textarea({ maxlength: 500, placeholder: "Bakır cezvenin içi karardı, kalayı tazelensin." });
+  const date = input({ type: "date", min: today, value: today });
+  const form = simpleForm({
+    fields: [
+      meta(`${service.store_name}, ${priceRange(service)}, yaklaşık ${service.turnaround_days} gün`),
+      field("bk-about", "Nesi var?", about),
+      field("bk-date", "Ne zaman götürmek istersin?", date),
+    ],
+    submitText: "Randevu iste",
+    validate: () =>
+      about.value.trim().length < 5 ? "Sorunu birkaç kelimeyle anlat." : !date.value || date.value < today ? "Bugün ya da sonrası için bir gün seç." : "",
+    onSubmit: async () => {
+      await createRepairAppointment(service.id, { item_description: about.value.trim(), preferred_date: date.value });
+      modal.close();
+      showToast("Randevu isteğin ustaya ulaştı.", { type: "success" });
+      loadMine();
+    },
+  });
+  const modal = openModal({ title: service.title, body: form });
+  about.focus();
 }
 
-function closeBookingModal() {
-  bookingModal.hidden = true;
-}
-
-function renderServiceCard(service) {
-  const card = createEl("article", { className: "card stack" });
-
-  const badgeRow = createEl("div", {
-    className: "row-between",
+function serviceCard(service) {
+  const slug = categorySlugs.get(service.category_id) || "";
+  const book = createEl("button", { className: "btn", text: "Randevu iste", attrs: { type: "button", "aria-label": `${service.title}: randevu iste` } });
+  book.addEventListener("click", () => openBooking(service));
+  const card = createEl("article", {
+    className: "demand",
     children: [
-      createEl("span", { className: "badge badge-arka-raf", text: service.category_name }),
-      service.store_verified
-        ? createEl("span", { className: "badge badge-success", text: "Doğrulanmış Usta" })
-        : createEl("span", { className: "badge badge-outline", text: "Yerel Esnaf" }),
+      createEl("div", {
+        className: "demand-top",
+        children: [
+          createFigureIcon(slug),
+          createEl("div", {
+            children: [
+              createEl("h3", { text: service.title }),
+              createEl("p", {
+                children: [
+                  createEl("a", { text: service.store_name, attrs: { href: `./magaza.html?slug=${encodeURIComponent(service.store_slug)}` } }),
+                  `, ${service.store_neighborhood}, ${service.store_district}`,
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
+      service.description ? createEl("p", { text: service.description }) : null,
+      createEl("p", {
+        className: "demand-facts",
+        children: [createEl("strong", { text: priceRange(service) }), createEl("span", { text: `Yaklaşık ${service.turnaround_days} gün` })],
+      }),
+      row(book),
     ],
   });
-
-  const title = createEl("h3", {
-    text: service.title,
-    attrs: { style: "margin:0;font-size:var(--text-lg)" },
-  });
-
-  const storeLink = createEl("a", {
-    className: "text-link",
-    text: `${service.store_name} (${service.store_district} / ${service.store_neighborhood})`,
-    attrs: { href: `./magaza.html?slug=${encodeURIComponent(service.store_slug)}` },
-  });
-
-  const desc = createEl("p", {
-    className: "text-muted",
-    text:
-      service.description ||
-      "Mahallenizde özenli ve garantili tamir / bakım hizmeti.",
-    attrs: { style: "margin:0" },
-  });
-
-  const meta = createEl("div", {
-    className: "row-between",
-    children: [
-      createEl("strong", {
-        text: formatPriceRange(service.estimated_min_price, service.estimated_max_price),
-      }),
-      createEl("span", {
-        className: "text-muted",
-        text: `Tahmini ${service.turnaround_days} gün`,
-      }),
-    ],
-  });
-
-  const bookBtn = createEl("button", {
-    className: "btn btn-primary",
-    text: "Tamir Randevusu Al",
-    attrs: { type: "button" },
-  });
-  bookBtn.addEventListener("click", () => openBookingModal(service));
-
-  card.appendChild(badgeRow);
-  card.appendChild(title);
-  card.appendChild(storeLink);
-  card.appendChild(desc);
-  card.appendChild(meta);
-  card.appendChild(bookBtn);
+  card.style.setProperty("--shop-soft", themeForCategory(slug).soft);
   return card;
 }
 
-async function loadServices() {
-  if (activeController) {
-    activeController.abort();
-  }
-  activeController = new AbortController();
+const search = input({ type: "search", placeholder: "Kalay, fermuar, musluk…", autocomplete: "off" });
+const category = select([["", "Bütün işler"]]);
+const place = createPlaceFilter("rp", () => services.reset());
+const services = pagedList(
+  (page) => listPublicRepairServices({ page, limit: 12, q: search.value.trim(), category_id: category.value, ...place.place() }),
+  serviceCard,
+  { title: "Buna uygun usta bulamadık", description: "Aramayı kısalt ya da başka bir ilçeye bak." },
+  { className: "demand-grid" }
+);
 
-  renderSkeletonCards(servicesGrid, { count: 6, withMedia: false });
-  try {
-    const res = await listPublicRepairServices(
-      {
-        q: searchInput.value.trim(),
-        city: citySelect.value,
-        district: districtSelect.value,
-        category_id: categorySelect.value,
-        page: currentPage,
-        limit: 12,
-      },
-      { signal: activeController.signal }
-    );
-    const items = res.items || [];
-    const total = res.pagination?.total_items ?? res.pagination?.total ?? items.length;
-    totalHintEl.textContent = `${total} tamir hizmeti bulundu`;
-
-    clearElement(servicesGrid);
-    if (items.length === 0) {
-      clearElement(paginationEl);
-      renderEmptyState(servicesGrid, {
-        title: "Eşleşen tamir ustası bulunamadı",
-        description:
-          "Farklı bir ilçe, kategori veya arama kelimesi deneyerek mahallenizdeki ustaları keşfedebilirsiniz.",
-      });
-      return;
-    }
-
-    for (const item of items) {
-      servicesGrid.appendChild(renderServiceCard(item));
-    }
-
-    renderPagination(paginationEl, res.pagination, (nextPage) => {
-      currentPage = nextPage;
-      loadServices();
-    });
-  } catch (err) {
-    if (err?.name === "AbortError") return;
-    clearElement(servicesGrid);
-    showToast(err.message || "Tamir ustaları yüklenemedi.", { type: "danger" });
-  }
-}
-
-async function loadCustomerImpactAndAppointments() {
-  if (!currentUser || currentUser.role !== "musteri") {
-    return;
-  }
-
-  try {
-    const impactRes = await getCustomerImpact();
-    if (impactRes?.data) {
-      renderCustomerImpactCard(impactSection, impactRes.data);
-    }
-  } catch {
-    // Etki kartı yüklenemezse sayfayı bloklama
-  }
-
-  appointmentsSection.hidden = false;
-  clearElement(appointmentsList);
-  try {
-    const res = await listMyRepairAppointments({ page: 1, limit: 10 });
-    const items = res.items || [];
-    if (items.length === 0) {
-      renderEmptyState(appointmentsList, {
-        title: "Henüz tamir randevunuz yok",
-        description:
-          "Yukarıdaki yerel ustalardan birini seçerek ilk tamir / bakım talebinizi oluşturabilirsiniz.",
-      });
-      return;
-    }
-
-    for (const appt of items) {
-      const row = createEl("article", { className: "card stack" });
-      row.appendChild(
+const mine = pagedList(
+  (page) => listMyRepairAppointments({ page, limit: 5 }),
+  (item) =>
+    createEl("article", {
+      className: "row-card",
+      children: [
         createEl("div", {
-          className: "row-between",
           children: [
-            createEl("strong", { text: `${appt.service_title} — ${appt.store_name}` }),
-            createEl("span", { className: "badge badge-info", text: appt.status_label }),
+            createEl("strong", { text: `${item.service_title}, ${item.store_name}` }),
+            meta(`${formatDay(item.preferred_date)}. ${item.item_description}`),
+            item.merchant_note ? meta(`Ustanın notu: ${item.merchant_note}`) : null,
           ],
-        })
-      );
-      row.appendChild(createEl("p", { text: appt.item_description, attrs: { style: "margin:0" } }));
-      row.appendChild(
-        createEl("p", {
-          className: "text-muted",
-          text: `Tercih edilen tarih: ${appt.preferred_date}${
-            appt.merchant_note ? ` | Usta notu: ${appt.merchant_note}` : ""
-          }`,
-          attrs: { style: "margin:0" },
-        })
-      );
-      appointmentsList.appendChild(row);
-    }
+        }),
+        badge(item.status_label, STATUS_TONE[item.status]),
+      ],
+    }),
+  { title: "Randevun yok", description: "Yukarıdan bir usta seçip randevu isteyebilirsin." }
+);
+
+async function loadMine() {
+  byId("my-repairs-section").hidden = false;
+  mine.load();
+  try {
+    renderCustomerImpactCard(byId("impact"), await getCustomerImpact());
   } catch {
-    // Sessiz geç
+    // Etki kartı gelmezse sayfanın geri kalanı çalışır
   }
 }
 
-async function initFilters() {
+byId("repair-filters").append(field("rp-search", "Ne yapılacak?", search), field("rp-category", "Türü", category), ...place.nodes);
+byId("repair-services").append(...services.nodes);
+byId("my-repairs").append(...mine.nodes);
+search.addEventListener("input", debounce(services.reset, 300));
+category.addEventListener("change", services.reset);
+
+initNavbar({ activePage: "repair" }).then(async (user) => {
+  currentUser = user;
   try {
-    const [citiesRes, catsRes] = await Promise.all([
-      getCities().catch(() => ({ data: [] })),
-      getCategories({ view: "flat" }).catch(() => ({ data: [] })),
-    ]);
-
-    const cities = citiesRes?.data || citiesRes?.items || [];
-    for (const city of cities) {
-      const name = typeof city === "string" ? city : city.name;
-      if (name) {
-        citySelect.appendChild(createEl("option", { text: name, attrs: { value: name } }));
-      }
-    }
-
-    const categories = catsRes?.data || catsRes?.items || [];
-    for (const cat of categories) {
-      categorySelect.appendChild(
-        createEl("option", { text: cat.name, attrs: { value: String(cat.id) } })
-      );
-    }
+    const cats = (await listCategories({ view: "flat" })) || [];
+    categorySlugs = new Map(cats.map((c) => [c.id, c.slug]));
+    category.append(...cats.map((c) => createEl("option", { text: c.name, attrs: { value: c.id } })));
   } catch {
-    // Filtre listesi yüklenemezse devam et
+    // Tür süzgeci olmadan da liste çalışır
   }
-}
-
-citySelect.addEventListener("change", async () => {
-  clearElement(districtSelect);
-  districtSelect.appendChild(createEl("option", { text: "Tüm İlçeler", attrs: { value: "" } }));
-  districtSelect.disabled = !citySelect.value;
-
-  if (citySelect.value) {
-    try {
-      const res = await getDistricts(citySelect.value);
-      const districts = res?.data || res?.items || [];
-      for (const dist of districts) {
-        const name = typeof dist === "string" ? dist : dist.name;
-        if (name) {
-          districtSelect.appendChild(createEl("option", { text: name, attrs: { value: name } }));
-        }
-      }
-    } catch {
-      // Yoksay
-    }
-  }
-  currentPage = 1;
-  loadServices();
+  services.load();
+  if (user?.role === "musteri") loadMine();
 });
-
-districtSelect.addEventListener("change", () => {
-  currentPage = 1;
-  loadServices();
-});
-
-categorySelect.addEventListener("change", () => {
-  currentPage = 1;
-  loadServices();
-});
-
-const debouncedSearch = debounce(() => {
-  currentPage = 1;
-  loadServices();
-}, 320);
-
-searchInput.addEventListener("input", debouncedSearch);
-
-bookingCloseBtn.addEventListener("click", closeBookingModal);
-bookingModal.addEventListener("click", (e) => {
-  if (e.target === bookingModal) closeBookingModal();
-});
-
-bookingForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const serviceId = Number(bookingServiceIdInput.value);
-  if (!serviceId) return;
-
-  bookingSubmitBtn.disabled = true;
-  try {
-    const res = await createRepairAppointment(serviceId, {
-      item_description: bookingItemDesc.value.trim(),
-      preferred_date: bookingDateInput.value,
-    });
-    showToast(res.message || "Tamir randevunuz oluşturuldu.", { type: "success" });
-    closeBookingModal();
-    await loadCustomerImpactAndAppointments();
-  } catch (err) {
-    showToast(err.message || "Randevu talebi gönderilemedi.", { type: "danger" });
-  } finally {
-    bookingSubmitBtn.disabled = false;
-  }
-});
-
-(async function bootstrap() {
-  currentUser = await initNavbar({ activePage: "repair" });
-  await Promise.all([initFilters(), loadServices(), loadCustomerImpactAndAppointments()]);
-})();

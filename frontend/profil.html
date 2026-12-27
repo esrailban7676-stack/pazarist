@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Profilim | Pazarist</title>
+    <meta name="description" content="Pazarist hesap bilgilerin." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main stack">
+      <section id="profile-head" class="profile-head" aria-labelledby="profile-name"></section>
+      <div class="grid-2 profile-forms">
+        <section class="card card-lg" aria-labelledby="info-heading">
+          <h2 id="info-heading">Bilgilerim</h2>
+          <form id="profile-form" class="stack" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="pf-name">Ad soyad</label>
+              <input id="pf-name" class="input" type="text" autocomplete="name" required maxlength="120" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pf-email">E-posta</label>
+              <input id="pf-email" class="input" type="email" autocomplete="email" aria-describedby="pf-email-hint" readonly />
+              <p id="pf-email-hint" class="form-hint">E-posta adresi giriş adın olduğu için değiştirilemez.</p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pf-phone">Telefon</label>
+              <input id="pf-phone" class="input" type="tel" autocomplete="tel" maxlength="20" placeholder="05XX XXX XX XX" />
+            </div>
+            <p id="profile-error" class="form-error" role="alert" hidden></p>
+            <div><button class="btn" type="submit">Kaydet</button></div>
+          </form>
+        </section>
+        <section class="card card-lg" aria-labelledby="password-heading">
+          <h2 id="password-heading">Parolamı değiştir</h2>
+          <form id="password-form" class="stack" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="pw-current">Şu anki parola</label>
+              <input id="pw-current" class="input" type="password" autocomplete="current-password" required data-password />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pw-new">Yeni parola</label>
+              <input id="pw-new" class="input" type="password" autocomplete="new-password" required data-password />
+            </div>
+            <ul class="pw-rules" data-rules-for="pw-new" aria-label="Parola kuralları">
+              <li data-rule="length">En az 8 karakter</li>
+              <li data-rule="letter">Bir harf</li>
+              <li data-rule="digit">Bir rakam</li>
+            </ul>
+            <p class="form-hint">Parolan değişince güvenliğin için bütün cihazlarda çıkış yapılır.</p>
+            <p id="password-error" class="form-error" role="alert" hidden></p>
+            <div><button class="btn" type="submit">Parolayı değiştir</button></div>
+          </form>
+        </section>
+      </div>
+      <section class="card card-lg stack" aria-labelledby="data-heading">
+        <h2 id="data-heading" class="section-title sub-title">Verilerim</h2>
+        <p class="meta-text">Pazarist'te sana ait ne varsa indirebilir ya da hesabını silebilirsin. Ayrıntısı <a href="./kvkk.html">KVKK metninde</a>.</p>
+        <div class="cluster">
+          <button id="export-data" class="btn btn-outline" type="button">Verilerimi indir</button>
+          <button id="delete-account" class="btn btn-ghost" type="button">Hesabımı sil</button>
+        </div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/profil.js"></script>
+  </body>
+</html>

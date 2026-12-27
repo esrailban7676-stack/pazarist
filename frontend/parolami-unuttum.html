@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Parolamı unuttum | Pazarist</title>
+    <meta name="description" content="Pazarist parolanı sıfırla." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="page-main auth-page">
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <div class="auth-form">
+          <h1 id="auth-heading">Parolanı yenileyelim</h1>
+          <p class="auth-lead">E-postanı yaz, sana 6 haneli bir kod gönderelim.</p>
+          <p id="auth-note" class="alert alert-success" role="status" hidden></p>
+          <p id="auth-error" class="alert alert-danger" role="alert" hidden></p>
+          <form id="forgot-form" class="stack" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="forgot-email">E-posta</label>
+              <input id="forgot-email" class="input" type="email" autocomplete="username" required />
+            </div>
+            <button class="btn btn-block" type="submit">Kod gönder</button>
+          </form>
+          <form id="reset-form" class="stack" novalidate hidden>
+            <div class="form-group">
+              <label class="form-label" for="reset-code">6 haneli kod</label>
+              <input id="reset-code" class="input" type="text" autocomplete="one-time-code" required inputmode="numeric" maxlength="6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reset-password">Yeni parola</label>
+              <input id="reset-password" class="input" type="password" autocomplete="new-password" required data-password />
+            </div>
+            <ul class="pw-rules" data-rules-for="reset-password" aria-label="Parola kuralları">
+              <li data-rule="length">En az 8 karakter</li>
+              <li data-rule="letter">Bir harf</li>
+              <li data-rule="digit">Bir rakam</li>
+            </ul>
+            <button class="btn btn-block" type="submit">Parolamı değiştir</button>
+            <button id="reset-again" class="btn btn-ghost btn-block" type="button">Başka e-posta dene ya da yeni kod iste</button>
+          </form>
+          <p class="auth-foot">Hatırladın mı? <a href="./giris.html">Giriş yap</a></p>
+        </div>
+        <div id="auth-scene" class="auth-scene" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/authPages.js"></script>
+  </body>
+</html>

@@ -3,47 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9e3d1e" />
-    <title>Çevrimdışısınız — Pazarist</title>
+    <meta name="theme-color" content="#4b25c9" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Çevrimdışısın | Pazarist</title>
+    <meta name="description" content="İnternet bağlantın yok." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">İçeriğe atla</a>
-    <header class="site-header">
-      <div class="container navbar-inner">
-        <a class="brand-link" href="./index.html">
-          <span class="brand-mark" aria-hidden="true">P</span>
-          <span>Pazarist</span>
-        </a>
-      </div>
-    </header>
-
-    <main id="main-content" class="container page-main">
-      <section class="empty-state" aria-labelledby="offline-heading">
-        <span class="badge badge-warning">Çevrimdışı Mod</span>
-        <h1 id="offline-heading" class="section-title" style="margin-top: var(--space-2)">
-          Şu Anda İnternet Bağlantınız Yok
-        </h1>
-        <p class="section-subtitle" style="max-width: 52ch; margin-inline: auto">
-          Pazarist esnaf vitrinleri, güncel stoklar ve Akıllı Ürün Süzgeci verileri için aktif bir
-          internet bağlantısı gerekir. Bağlantınız geri geldiğinde kaldığınız yerden devam
-          edebilirsiniz.
-        </p>
-        <div class="cluster" style="justify-content: center; margin-top: var(--space-3)">
-          <a class="btn" href="./index.html">Tekrar Dene</a>
-          <a class="btn btn-outline" href="./kesif.html">Keşfet Sayfasına Dön</a>
-        </div>
-      </section>
+    <header class="site-header"><div class="container navbar-inner"><a class="brand-link" href="./index.html"><span class="brand-mark" aria-hidden="true">P</span><span>Pazarist</span></a></div></header>
+    <main id="main-content" class="container page-main lost-page">
+      <h1>Çevrimdışı kaldın</h1>
+      <p>İnternet bağlantın gelince dükkânlar yeniden açılacak.</p>
+      <div class="cluster"><a class="btn" href="./index.html">Tekrar dene</a></div>
     </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <span>Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu</span>
-      </div>
-    </footer>
   </body>
 </html>

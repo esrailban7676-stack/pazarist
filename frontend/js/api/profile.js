@@ -1,12 +1,9 @@
 /**
- * Pazarist Bilinçli Komşu Profili API İstemcisi
+ * Pazarist Komşu Profili API İstemcisi
  */
-import { apiFetch } from "./client.js";
+import { PROFILE_ENDPOINTS } from "../config.js";
+import { apiGet } from "./client.js";
 
 export async function getMyNeighborSummary() {
-  const res = await apiFetch("/api/v1/profile/me/neighbor-summary", {
-    method: "GET",
-    auth: true,
-  });
-  return res.data;
+  return (await apiGet(PROFILE_ENDPOINTS.neighborSummary, { auth: true })).data;
 }

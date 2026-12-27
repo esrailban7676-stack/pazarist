@@ -3,134 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9e3d1e" />
+    <meta name="theme-color" content="#4b25c9" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-    <title>Esnaf Yönetim ve Analitik Paneli — Pazarist</title>
+    <title>Dükkânım | Pazarist</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">İçeriğe atla</a>
     <header id="site-header"></header>
 
     <main id="main-content" class="container page-main stack">
-      <div class="section-header">
-        <div>
-          <h1 class="section-title">Esnaf Yönetim ve Analitik Paneli</h1>
-          <p id="merchant-store-subtitle" class="section-subtitle">
-            Dijital vitrininizi, arka raf ürünlerinizi, siparişlerinizi ve müşteri sorularınızı
-            yönetin.
-          </p>
-        </div>
-        <div id="merchant-store-actions" class="cluster"></div>
-      </div>
-
-      <section id="merchant-create-store-section" class="card card-lg stack" hidden>
-        <h2 class="section-title" style="font-size: var(--text-xl)">
-          Dijital Mağazanızı Oluşturun
-        </h2>
-        <p class="meta-text">
-          Başvurunuz yönetici onayının ardından "Doğrulanmış Yerel Esnaf" rozetiyle yayına alınır.
-        </p>
-        <form id="create-store-form" class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="cs-name">Mağaza Adı</label>
-            <input id="cs-name" class="input" type="text" required minlength="2" maxlength="120" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="cs-tagline">Kısa Vitrin Sloganı</label>
-            <input id="cs-tagline" class="input" type="text" maxlength="180" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="cs-city">İl</label>
-            <input id="cs-city" class="input" type="text" required minlength="2" maxlength="60" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="cs-district">İlçe</label>
-            <input id="cs-district" class="input" type="text" required minlength="2" maxlength="60" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="cs-neighborhood">Mahalle</label>
-            <input
-              id="cs-neighborhood"
-              class="input"
-              type="text"
-              required
-              minlength="2"
-              maxlength="60"
-            />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="cs-hours">Çalışma Saatleri</label>
-            <input
-              id="cs-hours"
-              class="input"
-              type="text"
-              placeholder="Hafta içi 09:00 - 19:00"
-              maxlength="200"
-            />
-          </div>
-          <div class="form-group" style="grid-column: 1 / -1">
-            <label class="form-label" for="cs-address">Açık Adres</label>
-            <input
-              id="cs-address"
-              class="input"
-              type="text"
-              required
-              minlength="5"
-              maxlength="300"
-            />
-          </div>
-          <div class="cluster" style="grid-column: 1 / -1">
-            <label class="checkbox-row">
-              <input id="cs-pickup" type="checkbox" checked />
-              <span>Mağazadan Gel-Al sunuyorum</span>
-            </label>
-            <label class="checkbox-row">
-              <input id="cs-delivery" type="checkbox" />
-              <span>Yerel teslimat sunuyorum</span>
-            </label>
-          </div>
-          <div style="grid-column: 1 / -1">
-            <button id="cs-submit-btn" class="btn" type="submit">Mağaza Başvurusunu Gönder</button>
-          </div>
-        </form>
+      <section id="merchant-form-section" aria-labelledby="merchant-form-heading" hidden>
+        <h1 id="merchant-form-heading" class="section-title panel-title"></h1>
+        <div id="merchant-form"></div>
       </section>
 
       <div id="merchant-dashboard-body" class="stack" hidden>
-        <section id="merchant-verification-alert" class="alert" hidden></section>
+        <section id="merchant-head" class="shop-head" aria-label="Dükkânın"></section>
+        <p id="merchant-verification-alert" class="alert" hidden></p>
 
-        <section class="grid-4" aria-label="Mağaza Analitik Özeti">
-          <article class="stat-card">
-            <p class="stat-label">Vitrin Görüntülenme</p>
-            <p id="an-views" class="stat-value">0</p>
-            <p class="stat-hint">Toplam ziyaret</p>
-          </article>
-          <article class="stat-card">
-            <p class="stat-label">Vitrin / Arka Raf</p>
-            <p id="an-products" class="stat-value">0 / 0</p>
-            <p class="stat-hint">Ana Vitrin · Arka Raf</p>
-          </article>
-          <article class="stat-card">
-            <p class="stat-label">Bekleyen Sipariş</p>
-            <p id="an-orders" class="stat-value">0</p>
-            <p class="stat-hint">İşlem bekleyen siparişler</p>
-          </article>
-          <article class="stat-card">
-            <p class="stat-label">Ortalama Puan</p>
-            <p id="an-rating" class="stat-value">0.0</p>
-            <p id="an-low-stock" class="stat-hint">Kritik stok: 0 ürün</p>
-          </article>
+        <section class="grid-4" aria-label="Dükkân özeti">
+          <article class="stat-card"><p class="stat-label">Bekleyen sipariş</p><p id="an-orders" class="stat-value">0</p></article>
+          <article class="stat-card"><p class="stat-label">Dükkânına bakan</p><p id="an-views" class="stat-value">0</p></article>
+          <article class="stat-card"><p class="stat-label">Takipçin</p><p id="an-followers" class="stat-value">0</p></article>
+          <article class="stat-card"><p class="stat-label">Stoğu azalan ürün</p><p id="an-low-stock" class="stat-value">0</p></article>
         </section>
 
         <div class="tabs" role="tablist" aria-label="Esnaf Paneli Sekmeleri">
           <button id="mp-tab-products" class="tab-btn" type="button" role="tab" aria-selected="true">
-            Ürünler &amp; Vitrin Yönetimi
+            Ürünlerim
           </button>
           <button id="mp-tab-orders" class="tab-btn" type="button" role="tab" aria-selected="false">
-            Sipariş Yönetimi
+            Siparişler
           </button>
           <button
             id="mp-tab-questions"
@@ -139,103 +52,24 @@
             role="tab"
             aria-selected="false"
           >
-            Soru-Cevap Yönetimi
+            Sorular
           </button>
-          <button
-            id="mp-tab-stories"
-            class="tab-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            Zanaat Hikâyeleri
+          <button id="mp-tab-sales" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Satışlar
           </button>
-          <button
-            id="mp-tab-qr"
-            class="tab-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            Vitrin QR Afişi
+          <button id="mp-tab-campaigns" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Kampanyalar
           </button>
-          <button
-            id="mp-tab-promotions"
-            class="tab-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            Kupon &amp; Fırsat Paketleri
+          <button id="mp-tab-repairs" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Tamir
           </button>
-          <button
-            id="mp-tab-analytics"
-            class="tab-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            İş Zekâsı &amp; Raporlar
-          </button>
-          <button
-            id="mp-tab-demands"
-            class="tab-btn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            Mahalle Talepleri
+          <button id="mp-tab-stories" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Hikâyem
           </button>
         </div>
 
         <section id="mp-section-products" class="stack">
-          <div class="card card-lg stack">
-            <h2 class="section-title" style="font-size: var(--text-lg)">Yeni Ürün Ekle</h2>
-            <form id="create-product-form" class="grid-3">
-              <div class="form-group">
-                <label class="form-label" for="np-name">Ürün Adı</label>
-                <input id="np-name" class="input" type="text" required minlength="2" maxlength="160" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="np-category">Kategori</label>
-                <select id="np-category" class="select" required>
-                  <option value="">Kategori seçin...</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="np-price">Fiyat (TL)</label>
-                <input id="np-price" class="input" type="number" step="0.01" min="0.01" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="np-stock">Başlangıç Stoğu</label>
-                <input id="np-stock" class="input" type="number" min="0" value="5" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="np-visibility">Vitrin Konumu</label>
-                <select id="np-visibility" class="select">
-                  <option value="vitrin">Ana Vitrin</option>
-                  <option value="arka_raf">Arka Raftan Sergile</option>
-                  <option value="taslak">Taslak</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="np-image">Ürün Görseli (Maks. 5 MB)</label>
-                <input id="np-image" class="input" type="file" accept="image/jpeg,image/png,image/webp" />
-              </div>
-              <div id="np-preview-wrap" class="form-group" hidden>
-                <span class="form-label">Görsel Önizleme</span>
-                <img
-                  id="np-preview-img"
-                  alt="Seçilen ürün görseli önizlemesi"
-                  style="max-height: 120px; width: auto; border-radius: var(--radius-sm)"
-                />
-              </div>
-              <div style="grid-column: 1 / -1">
-                <button id="np-submit-btn" class="btn" type="submit">Ürünü Kaydet</button>
-              </div>
-            </form>
-          </div>
-
+          <div><button id="mp-add-product" class="btn" type="button">Yeni ürün ekle</button></div>
           <div id="mp-products-list" class="stack"></div>
           <div id="mp-products-pagination"></div>
         </section>
@@ -250,361 +84,10 @@
           <div id="mp-questions-pagination"></div>
         </section>
 
-        <section id="mp-section-stories" class="stack" hidden>
-          <div class="card card-lg stack">
-            <h2 class="section-title" style="font-size: var(--text-xl)">
-              Yeni Zanaat Hikâyesi Ekle
-            </h2>
-            <p class="meta-text">
-              Dükkânınızın emeğini veya arka raftaki bir ürünün öyküsünü komşularınızla paylaşın.
-            </p>
-            <form id="create-story-form" class="grid-2">
-              <div class="form-group" style="grid-column: 1 / -1">
-                <label class="form-label" for="st-title">Hikâye Başlığı</label>
-                <input
-                  id="st-title"
-                  class="input"
-                  type="text"
-                  required
-                  minlength="3"
-                  maxlength="140"
-                  placeholder="Örn: 35 Yıllık El İşçiliği Bakır Cezve"
-                />
-              </div>
-              <div class="form-group" style="grid-column: 1 / -1">
-                <label class="form-label" for="st-text">Ustanın &amp; Ürünün Hikâyesi</label>
-                <textarea
-                  id="st-text"
-                  class="textarea"
-                  required
-                  minlength="20"
-                  maxlength="3000"
-                  placeholder="Ürünün yapım sürecini, malzemesini ve emeğin öyküsünü anlatın..."
-                ></textarea>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="st-care">Bakım / Kullanım Önerisi (İsteğe Bağlı)</label>
-                <input
-                  id="st-care"
-                  class="input"
-                  type="text"
-                  maxlength="300"
-                  placeholder="Örn: Elde ılık suyla yıkayın, bulaşık makinesine koymayın."
-                />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="st-years">Zanaat Deneyimi (Yıl)</label>
-                <input id="st-years" class="input" type="number" min="0" max="100" value="10" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="st-image">Hikâye Görseli (Maks. 5 MB)</label>
-                <input id="st-image" class="input" type="file" accept="image/jpeg,image/png,image/webp" />
-              </div>
-              <div class="form-group" style="display:flex; align-items:flex-end">
-                <label class="checkbox-row">
-                  <input id="st-published" type="checkbox" checked />
-                  <span>Vitrinde herkese açık yayınla</span>
-                </label>
-              </div>
-              <div style="grid-column: 1 / -1">
-                <button id="st-submit-btn" class="btn" type="submit">Hikâyeyi Kaydet</button>
-              </div>
-            </form>
-          </div>
-
-          <div id="mp-stories-list" class="stack"></div>
-          <div id="mp-stories-pagination"></div>
-        </section>
-
-        <section id="mp-section-qr" class="card card-lg stack" hidden>
-          <div>
-            <h2 class="section-title" style="font-size: var(--text-xl)">
-              Vitrin QR Afişini İndir / Yazdır
-            </h2>
-            <p class="meta-text">
-              Dükkânınızın camına veya arka raf köşesine asacağınız QR kodlu afişle müşterileri
-              doğrudan dijital vitrininize ve arka raf fırsatlarınıza yönlendirin.
-            </p>
-          </div>
-          <div id="mp-qr-poster-root"></div>
-        <section id="mp-section-promotions" class="stack" hidden>
-          <div class="grid-2">
-            <div class="card card-lg stack">
-              <h2 class="section-title" style="font-size: var(--text-lg)">
-                Yeni Sadakat Kuponu Oluştur
-              </h2>
-              <form id="create-coupon-form" class="stack">
-                <div class="form-group">
-                  <label class="form-label" for="cp-code">Kupon Kodu</label>
-                  <input
-                    id="cp-code"
-                    class="input"
-                    type="text"
-                    required
-                    minlength="3"
-                    maxlength="32"
-                    placeholder="Örn: MAHALLE10"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="cp-title">Kampanya Başlığı (Opsiyonel)</label>
-                  <input
-                    id="cp-title"
-                    class="input"
-                    type="text"
-                    maxlength="120"
-                    placeholder="Komşu İndirimi"
-                  />
-                </div>
-                <div class="grid-2">
-                  <div class="form-group">
-                    <label class="form-label" for="cp-type">İndirim Tipi</label>
-                    <select id="cp-type" class="select">
-                      <option value="yuzde">Yüzde (%)</option>
-                      <option value="sabit_tutar">Sabit Tutar (TL)</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cp-value">İndirim Değeri</label>
-                    <input
-                      id="cp-value"
-                      class="input"
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      required
-                    />
-                  </div>
-                </div>
-                <div class="grid-2">
-                  <div class="form-group">
-                    <label class="form-label" for="cp-min-cart">Min. Sepet Tutarı (TL)</label>
-                    <input id="cp-min-cart" class="input" type="number" step="0.01" min="0" value="0" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cp-usage-limit">Toplam Limit (Opsiyonel)</label>
-                    <input id="cp-usage-limit" class="input" type="number" min="1" placeholder="50" />
-                  </div>
-                </div>
-                <div class="grid-2">
-                  <div class="form-group">
-                    <label class="form-label" for="cp-per-user">Kişi Başı Limit</label>
-                    <input id="cp-per-user" class="input" type="number" min="1" value="1" required />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label" for="cp-days">Geçerlilik Süresi (Gün)</label>
-                    <input id="cp-days" class="input" type="number" min="1" max="365" value="14" required />
-                  </div>
-                </div>
-                <button id="cp-submit-btn" class="btn" type="submit">Kuponu Yayınla</button>
-              </form>
-            </div>
-
-            <div class="card card-lg stack">
-              <h2 class="section-title" style="font-size: var(--text-lg)">
-                Yeni Arka Raf Fırsat Paketi (2–4 Ürün)
-              </h2>
-              <form id="create-bundle-form" class="stack">
-                <div class="form-group">
-                  <label class="form-label" for="bd-title">Paket Başlığı</label>
-                  <input
-                    id="bd-title"
-                    class="input"
-                    type="text"
-                    required
-                    minlength="3"
-                    maxlength="150"
-                    placeholder="Örn: Mahalle Kahvaltı Paketi"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="bd-desc">Açıklama (Opsiyonel)</label>
-                  <input id="bd-desc" class="input" type="text" maxlength="500" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="bd-price">Paket Avantaj Fiyatı (TL)</label>
-                  <input id="bd-price" class="input" type="number" step="0.01" min="0.01" required />
-                </div>
-                <div class="form-group">
-                  <span class="form-label">Pakete Dahil Edilecek Ürünler (2–4 adet seçin)</span>
-                  <div id="bd-product-checkboxes" class="stack"></div>
-                </div>
-                <button id="bd-submit-btn" class="btn btn-secondary" type="submit">
-                  Fırsat Paketini Oluştur
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <h3 class="section-title" style="font-size: var(--text-lg)">Mağaza Kuponları</h3>
-          <div id="mp-coupons-list" class="stack"></div>
-
-          <h3 class="section-title" style="font-size: var(--text-lg)">Arka Raf Fırsat Paketleri</h3>
-          <div id="mp-bundles-list" class="stack"></div>
-        <section id="mp-section-analytics" class="stack" hidden>
-          <div id="an-print-header" class="print-only-header">
-            <h2 id="an-print-store-name" style="margin: 0">Mağaza Dönem Performans Raporu</h2>
-            <p id="an-print-period" class="text-muted" style="margin: 4px 0 0"></p>
-          </div>
-
-          <div class="card card-lg stack no-print">
-            <div class="bi-toolbar">
-              <div class="stack" style="gap: var(--space-1)">
-                <h2 class="section-title" style="font-size: var(--text-lg); margin: 0">
-                  Dönem Analizi ve Dışa Aktarım
-                </h2>
-                <div class="chip-group" role="group" aria-label="Hazır Tarih Aralıkları">
-                  <button class="chip an-preset-btn" type="button" data-preset="7d">Son 7 Gün</button>
-                  <button class="chip an-preset-btn" type="button" data-preset="30d">Son 30 Gün</button>
-                  <button class="chip an-preset-btn" type="button" data-preset="month">Bu Ay</button>
-                  <button class="chip an-preset-btn" type="button" data-preset="custom">Özel Aralık</button>
-                </div>
-              </div>
-
-              <div class="cluster" style="align-items: flex-end">
-                <div class="form-group">
-                  <label class="form-label" for="an-start-date">Başlangıç</label>
-                  <input id="an-start-date" class="input" type="date" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="an-end-date">Bitiş</label>
-                  <input id="an-end-date" class="input" type="date" />
-                </div>
-                <button id="an-apply-range-btn" class="btn btn-sm" type="button">Uygula</button>
-              </div>
-            </div>
-
-            <div class="cluster">
-              <button id="an-export-orders-csv" class="btn btn-outline btn-sm" type="button">
-                Sipariş CSV İndir
-              </button>
-              <button id="an-export-inventory-csv" class="btn btn-outline btn-sm" type="button">
-                Envanter CSV İndir
-              </button>
-              <button id="an-print-pdf-btn" class="btn btn-secondary btn-sm" type="button">
-                PDF / Rapor Yazdır
-              </button>
-            </div>
-          </div>
-
-          <section class="grid-4" aria-label="Dönem BI KPI Özeti">
-            <article class="stat-card">
-              <p class="stat-label">Dönem Cirosu</p>
-              <p id="bi-revenue" class="stat-value">0,00 TL</p>
-              <p id="bi-avg-basket" class="stat-hint">Ort. Sepet: 0,00 TL</p>
-            </article>
-            <article class="stat-card">
-              <p class="stat-label">Dönem Siparişleri</p>
-              <p id="bi-orders" class="stat-value">0</p>
-              <p id="bi-delivery-mix" class="stat-hint">Gel-Al: %0 · Teslimat: %0</p>
-            </article>
-            <article class="stat-card">
-              <p class="stat-label">QR Afiş Taraması</p>
-              <p id="bi-qr-scans" class="stat-value">0</p>
-              <p class="stat-hint">Fiziksel vitrin etkileşimi</p>
-            </article>
-            <article class="stat-card">
-              <p class="stat-label">Arka Raf Ek Geliri</p>
-              <p id="bi-backshelf-revenue" class="stat-value">0,00 TL</p>
-              <p id="bi-backshelf-conv" class="stat-hint">Dönüşüm: %0 · Pay: %0</p>
-            </article>
-          </section>
-
-          <div class="card card-lg stack">
-            <div class="cluster" style="justify-content: space-between; align-items: center">
-              <h3 class="section-title" style="font-size: var(--text-md); margin: 0">
-                Günlük Ciro Trendi
-              </h3>
-              <span id="bi-trend-summary" class="text-muted" style="font-size: var(--text-xs)"></span>
-            </div>
-            <div id="an-revenue-chart" class="bi-chart-wrap" aria-label="Günlük Ciro Trend Grafiği"></div>
-          </div>
-
-          <div class="card card-lg stack">
-            <div class="bi-toolbar">
-              <h3 class="section-title" style="font-size: var(--text-md); margin: 0">
-                Ürün Performansı ve Stok Devir Hızı
-              </h3>
-              <div class="form-group no-print">
-                <label class="form-label" for="an-insight-filter">İçgörü Filtresi</label>
-                <select id="an-insight-filter" class="select">
-                  <option value="all">Tüm Ürünler</option>
-                  <option value="top_selling">En Çok Satanlar</option>
-                  <option value="low_conversion">Düşük Dönüşüm (Fiyat/Açıklama İncele)</option>
-                  <option value="low_stock_runway">Kritik Stok Tükenme Hızı</option>
-                </select>
-              </div>
-            </div>
-            <div id="an-insights-list" class="stack"></div>
-            <div id="an-insights-pagination" class="no-print"></div>
-          </div>
-        <section id="mp-section-demands" class="stack" hidden>
-          <div class="section-header">
-            <div>
-              <h2 class="section-title" style="font-size: var(--text-lg)">
-                Mahalle Talepleri ("Mahallede Var mı?")
-              </h2>
-              <p class="meta-text">
-                Bölgenizdeki müşterilerin aradığı ürünlere arka rafınızdaki ürünü bağlayarak veya
-                özel stok notuyla tek tıkla teklif gönderin.
-              </p>
-            </div>
-            <label class="checkbox-row">
-              <input id="mp-demands-neighborhood-only" type="checkbox" />
-              <span>Yalnızca kendi mahallem</span>
-            </label>
-          </div>
-          <div id="mp-demands-list" class="stack"></div>
-          <div id="mp-demands-pagination"></div>
-        <!-- Esnaf Sürdürülebilirlik Etki Kartı -->
-        <section id="mp-impact-section" class="stack" aria-live="polite"></section>
-
-        <!-- Tamir / Bakım Hizmetleri ve Randevular -->
-        <section id="mp-repairs-section" class="card stack" aria-labelledby="mp-repairs-heading">
-          <h2 id="mp-repairs-heading" class="section-title" style="margin: 0">
-            Önce Tamir Et / Yenile — Hizmetlerim &amp; Randevular
-          </h2>
-          <form id="mp-repair-form" class="grid-3">
-            <div class="form-group">
-              <label class="form-label" for="mr-title">Tamir / Bakım Hizmet Başlığı</label>
-              <input id="mr-title" class="input" type="text" minlength="3" maxlength="150" required placeholder="Örn. Deri Ayakkabı Taban Yenileme" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mr-category">Kategori</label>
-              <select id="mr-category" class="select" required></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mr-days">Tahmini Süre (Gün)</label>
-              <input id="mr-days" class="input" type="number" min="1" max="90" value="2" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mr-min-price">Min. Ücret (TL)</label>
-              <input id="mr-min-price" class="input" type="number" min="0" step="0.01" value="150" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mr-max-price">Maks. Ücret (TL)</label>
-              <input id="mr-max-price" class="input" type="number" min="0" step="0.01" value="350" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="mr-desc">Açıklama</label>
-              <input id="mr-desc" class="input" type="text" maxlength="500" placeholder="Kısa hizmet açıklaması..." />
-            </div>
-            <div style="grid-column: 1 / -1">
-              <button id="mr-submit-btn" class="btn btn-primary" type="submit">Tamir Hizmeti Ekle</button>
-            </div>
-          </form>
-
-          <div class="grid-2">
-            <div class="stack">
-              <h3 style="margin: 0; font-size: var(--text-md)">Tanımlı Tamir Hizmetlerim</h3>
-              <div id="mp-repair-services-list" class="stack"></div>
-            </div>
-            <div class="stack">
-              <h3 style="margin: 0; font-size: var(--text-md)">Gelen Tamir Randevuları</h3>
-              <div id="mp-repair-appointments-list" class="stack"></div>
-            </div>
-          </div>
-        </section>
+        <section id="mp-section-sales" class="stack" hidden></section>
+        <section id="mp-section-campaigns" class="stack" hidden></section>
+        <section id="mp-section-repairs" class="stack" hidden></section>
+        <section id="mp-section-stories" class="stack" hidden></section>
       </div>
     </main>
 

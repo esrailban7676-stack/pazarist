@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>İletişim | Pazarist</title>
+    <meta name="description" content="Pazarist ekibine yaz." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+
+    <main id="main-content" class="container page-main text-page">
+      <header class="text-head">
+        <h1>Bize yaz</h1>
+        <p>Soru, öneri ya da sorun, ne varsa. Mesajın doğrudan yönetici paneline düşer.</p>
+      </header>
+      <section class="card card-lg contact-card">
+        <form id="contact-form" class="stack" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="ct-name">Ad soyad</label>
+              <input id="ct-name" class="input" type="text" autocomplete="name" required maxlength="120" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ct-email">E-posta</label>
+              <input id="ct-email" class="input" type="email" autocomplete="email" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ct-message">Mesajın</label>
+              <textarea id="ct-message" class="textarea" maxlength="1000" required></textarea>
+            </div>
+            <p id="contact-error" class="form-error" role="alert" hidden></p>
+            <div><button class="btn" type="submit">Gönder</button></div>
+        </form>
+        <div id="contact-done" hidden></div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/iletisim.js"></script>
+  </body>
+</html>

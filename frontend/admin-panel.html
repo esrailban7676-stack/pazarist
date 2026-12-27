@@ -3,119 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9e3d1e" />
+    <meta name="theme-color" content="#4b25c9" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-    <title>Admin Yönetim Paneli — Pazarist</title>
+    <title>Yönetim | Pazarist</title>
+    <meta name="description" content="Pazarist yönetim paneli." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/site.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">İçeriğe atla</a>
     <header id="site-header"></header>
 
     <main id="main-content" class="container page-main stack">
-      <div class="section-header">
-        <div>
-          <h1 class="section-title">Admin Yönetim ve Moderasyon Paneli</h1>
-          <p class="section-subtitle">
-            Esnaf mağaza başvurularını doğrulayın, içerik şikâyetlerini inceleyin ve denetim kayıtlarını takip edin.
-          </p>
+      <h1 class="section-title">Yönetim</h1>
+      <section id="admin-summary" class="grid-4" aria-label="Özet"></section>
+      <div>
+        <div class="tabs" role="tablist" aria-label="Yönetim bölümleri">
+          <button class="tab-btn" type="button" role="tab" data-tab="basvurular" aria-controls="admin-view">Başvurular</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="kullanicilar" aria-controls="admin-view">Kullanıcılar</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="kategoriler" aria-controls="admin-view">Kategoriler</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="mesajlar" aria-controls="admin-view">Mesajlar</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="sikayetler" aria-controls="admin-view">Şikâyetler</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="seckiler" aria-controls="admin-view">Seçkiler</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="kayitlar" aria-controls="admin-view">İşlem kaydı</button>
         </div>
-        <button id="admin-refresh-btn" class="btn btn-outline btn-sm" type="button">
-          Aktif Sekmeyi Yenile
-        </button>
+        <section id="admin-view" class="stack" role="tabpanel" aria-live="polite"></section>
       </div>
-
-      <div class="tabs" role="tablist" aria-label="Admin yönetim sekmeleri">
-        <button
-          id="admin-tab-stores"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          aria-controls="admin-panel-stores"
-        >
-          Mağaza Doğrulama
-        </button>
-        <button
-          id="admin-tab-reports"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="admin-panel-reports"
-        >
-          İçerik Moderasyonu
-        </button>
-        <button
-          id="admin-tab-audit"
-          class="tab-btn"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="admin-panel-audit"
-        >
-          Denetim Kayıtları
-        </button>
-      </div>
-
-      <section id="admin-panel-stores" class="stack" role="tabpanel" aria-labelledby="admin-tab-stores">
-        <div id="admin-stores-list" class="stack" aria-live="polite"></div>
-        <div id="admin-stores-pagination"></div>
-      </section>
-
-      <section id="admin-panel-reports" class="stack" role="tabpanel" aria-labelledby="admin-tab-reports" hidden>
-        <div class="card cluster">
-          <div class="form-group" style="min-width: 180px">
-            <label class="form-label" for="report-status-filter">Durum</label>
-            <select id="report-status-filter" class="select">
-              <option value="">Tümü</option>
-              <option value="beklemede" selected>Beklemede</option>
-              <option value="onaylandi">Onaylandı (Pasife Alındı)</option>
-              <option value="reddedildi">Reddedildi</option>
-            </select>
-          </div>
-          <div class="form-group" style="min-width: 180px">
-            <label class="form-label" for="report-target-filter">İçerik Türü</label>
-            <select id="report-target-filter" class="select">
-              <option value="">Tümü</option>
-              <option value="product">Ürün</option>
-              <option value="review">Yorum</option>
-              <option value="store">Mağaza</option>
-            </select>
-          </div>
-        </div>
-        <div id="admin-reports-list" class="stack" aria-live="polite"></div>
-        <div id="admin-reports-pagination"></div>
-      </section>
-
-      <section id="admin-panel-audit" class="stack" role="tabpanel" aria-labelledby="admin-tab-audit" hidden>
-        <form id="audit-filter-form" class="card cluster">
-          <div class="form-group" style="min-width: 200px">
-            <label class="form-label" for="audit-action-filter">Olay Kodu</label>
-            <input
-              id="audit-action-filter"
-              class="input"
-              type="text"
-              placeholder="Örn: auth.login_failed"
-              maxlength="80"
-            />
-          </div>
-          <div class="form-group" style="min-width: 150px">
-            <label class="form-label" for="audit-date-from">Başlangıç</label>
-            <input id="audit-date-from" class="input" type="date" />
-          </div>
-          <div class="form-group" style="min-width: 150px">
-            <label class="form-label" for="audit-date-to">Bitiş</label>
-            <input id="audit-date-to" class="input" type="date" />
-          </div>
-          <button class="btn btn-sm" type="submit" style="align-self: flex-end">Filtrele</button>
-        </form>
-        <div id="admin-audit-list" class="stack" aria-live="polite"></div>
-        <div id="admin-audit-pagination"></div>
-      </section>
     </main>
 
     <footer id="site-footer"></footer>

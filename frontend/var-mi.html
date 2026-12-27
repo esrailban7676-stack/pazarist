@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b25c9" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+    <title>Mahallede var mı? | Pazarist</title>
+    <meta name="description" content="Aradığın ürünü yaz, mahallendeki esnaf sana fiyat versin." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/mahalle.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
+    <header id="site-header"></header>
+    <main id="main-content" class="container page-main stack">
+      <section class="page-hero">
+        <h1>Mahallede var mı?</h1>
+        <p>Aradığın şeyi yaz. Elinde olan esnaf fiyatını söylesin, sen beğendiğini seç.</p>
+      </section>
+
+      <section id="demand-form-section" class="card card-lg stack" aria-labelledby="demand-form-heading" hidden>
+        <h2 id="demand-form-heading" class="section-title">Mahalleye sor</h2>
+        <form id="demand-form" class="stack" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="dm-title">Ne arıyorsun?</label>
+            <input id="dm-title" class="input" type="text" maxlength="120" placeholder="40 cm bakır tepsi" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dm-details">Ayrıntı (istersen)</label>
+            <textarea id="dm-details" class="textarea" maxlength="1000" placeholder="Rengi, ölçüsü, ne zaman lazım…"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="dm-category">Türü</label>
+              <select id="dm-category" class="select"><option value="">Emin değilim</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dm-budget">En fazla kaç TL? (istersen)</label>
+              <input id="dm-budget" class="input" type="number" min="1" step="0.01" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group"><label class="form-label" for="dm-city">İl</label><input id="dm-city" class="input" type="text" maxlength="60" /></div>
+            <div class="form-group"><label class="form-label" for="dm-district">İlçe</label><input id="dm-district" class="input" type="text" maxlength="60" /></div>
+            <div class="form-group"><label class="form-label" for="dm-neighborhood">Mahalle</label><input id="dm-neighborhood" class="input" type="text" maxlength="60" /></div>
+          </div>
+          <label class="checkbox-row"><input id="dm-urgent" type="checkbox" /> Bugün lazım</label>
+          <p id="dm-error" class="form-error" role="alert" hidden></p>
+          <div><button id="dm-submit" class="btn" type="submit">Mahalleye sor</button></div>
+        </form>
+      </section>
+
+      <section id="my-demands-section" class="stack" aria-labelledby="my-demands-heading" hidden>
+        <h2 id="my-demands-heading" class="section-title">Senin sorduğun</h2>
+        <div id="my-demands" class="demand-grid"></div>
+      </section>
+
+      <section class="stack" aria-labelledby="board-heading">
+        <h2 id="board-heading" class="section-title">Mahallenin aradıkları</h2>
+        <div id="demand-board" class="demand-grid" aria-live="polite"></div>
+        <div id="demand-pagination"></div>
+      </section>
+    </main>
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/varMi.js"></script>
+  </body>
+</html>

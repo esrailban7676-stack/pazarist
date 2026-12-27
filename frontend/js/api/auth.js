@@ -99,7 +99,7 @@ async function requestAuthJson(url, options = {}) {
     });
   } catch {
     throw new AuthApiError(
-      "Sunucuya bağlanılamadı. İnternet bağlantınızı veya backend servisini kontrol edip tekrar deneyin.",
+      "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       { status: 0, errorCode: "NETWORK_ERROR" }
     );
   }
@@ -107,7 +107,7 @@ async function requestAuthJson(url, options = {}) {
   const payload = await parseJsonSafe(response);
   if (!response.ok || !payload?.success) {
     throw new AuthApiError(
-      payload?.message || "İşlem tamamlanamadı. Lütfen bilgilerinizi kontrol edip tekrar deneyin.",
+      payload?.message || "İşlem tamamlanamadı. Bilgilerini kontrol edip tekrar dene.",
       {
         status: response.status,
         errorCode: payload?.error_code || `HTTP_${response.status}`,
@@ -121,10 +121,10 @@ async function requestAuthJson(url, options = {}) {
 
 /**
  * Yeni Müşteri veya Esnaf hesabı oluşturur (`POST /api/v1/auth/register`).
- * @param {{ email: string, password: string, full_name: string, phone?: string | null, role?: "musteri" | "esnaf" }} input
+ * @param {{ email: string, password: string, full_name: string, phone?: string | null, role?: "musteri" | "esnaf", terms_accepted?: boolean }} input
  */
-export async function registerUser({ email, password, full_name, phone = null, role = "musteri" }) {
-  const body = { email, password, full_name, role };
+export async function registerUser({ email, password, full_name, phone = null, role = "musteri", terms_accepted = false }) {
+  const body = { email, password, full_name, role, terms_accepted };
   if (phone) {
     body.phone = phone;
   }
@@ -196,10 +196,34 @@ export async function getCurrentUser() {
  * @param {{ current_password: string, new_password: string }} input
  */
 export async function changePassword({ current_password, new_password }) {
-  const payload = await requestAuthJson(AUTH_ENDPOINTS.password, {
+  const payload = await authorizedFetch(AUTH_ENDPOINTS.password, {
     method: "PATCH",
-    includeAuth: true,
     body: JSON.stringify({ current_password, new_password }),
+  });
+  clearSessionState();
+  return payload;
+}
+
+/** Kullanıcının ad ve telefonunu günceller (`PATCH /api/v1/auth/me`). */
+export async function updateProfile({ full_name, phone }) {
+  const payload = await authorizedFetch(AUTH_ENDPOINTS.me, {
+    method: "PATCH",
+    body: JSON.stringify({ full_name, phone }),
+  });
+  sessionState.user = { ...payload.data };
+  return payload.data;
+}
+
+/** Parola yenileme kodu ister (`POST /api/v1/auth/forgot-password`). */
+export function requestPasswordReset(email) {
+  return requestAuthJson(AUTH_ENDPOINTS.forgot, { method: "POST", body: JSON.stringify({ email }) });
+}
+
+/** Kodla yeni parola belirler (`POST /api/v1/auth/reset-password`). */
+export async function resetPassword({ email, code, new_password }) {
+  const payload = await requestAuthJson(AUTH_ENDPOINTS.reset, {
+    method: "POST",
+    body: JSON.stringify({ email, code, new_password }),
   });
   clearSessionState();
   return payload;

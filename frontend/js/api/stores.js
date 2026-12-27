@@ -27,7 +27,7 @@ async function fetchPublicJson(url, { signal } = {}) {
       throw err;
     }
     throw new AuthApiError(
-      "Sunucuya bağlanılamadı. İnternet bağlantınızı veya backend servisini kontrol edip tekrar deneyin.",
+      "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       { status: 0, errorCode: "NETWORK_ERROR" }
     );
   }
@@ -41,7 +41,7 @@ async function fetchPublicJson(url, { signal } = {}) {
 
   if (!response.ok || !payload?.success) {
     throw new AuthApiError(
-      payload?.message || "Mağaza bilgileri alınamadı. Lütfen daha sonra tekrar deneyin.",
+      payload?.message || "Mağaza bilgileri alınamadı. Biraz sonra tekrar dene.",
       {
         status: response.status,
         errorCode: payload?.error_code || `HTTP_${response.status}`,
@@ -253,31 +253,17 @@ export async function verifyStore(storeId, decision) {
   return payload.data;
 }
 
-/**
- * Esnafın kendi mağazası için PNG/SVG QR kod afişini indirilebilir Blob olarak getirir.
- * @param {{ target?: "vitrin" | "arka_raf", format?: "png" | "svg", mode?: "poster" | "qr" }} [params]
- */
-export async function fetchMyStoreQrPoster({
-  target = "vitrin",
-  format = "png",
-  mode = "poster",
-} = {}) {
-  const search = new URLSearchParams({ target, format, mode });
-  const token = getAccessToken();
-  const headers = token ? { Authorization: `Bearer ${token}` } : {};
-  const response = await fetch(`${STORE_ENDPOINTS.myQrPoster}?${search.toString()}`, {
-    method: "GET",
-    headers,
-  });
-  if (!response.ok) {
-    throw new AuthApiError("QR vitrin afişi üretilemedi. Lütfen mağaza profilinizi kontrol edin.", {
-      status: response.status,
-      errorCode: `HTTP_${response.status}`,
-    });
-  }
-  const blob = await response.blob();
-  const disposition = response.headers.get("Content-Disposition") || "";
-  const match = disposition.match(/filename="([^"]+)"/);
-  const filename = match ? match[1] : `pazarist-qr-${target}.${format}`;
-  return { blob, filename };
+/** Esnafın son 14 günlük satışı ve en çok satan ürünleri. */
+export async function getMyStoreSales() {
+  return (await authorizedFetch(STORE_ENDPOINTS.mySales, { method: "GET" })).data;
+}
+
+/** Fiyatı uzun süredir doğrulanmamış ürünler. */
+export function listStalePrices(params = {}) {
+  return authorizedFetch(`${STORE_ENDPOINTS.myStalePrices}${buildDateQuery(params)}`, { method: "GET" });
+}
+
+/** Fiyatın hâlâ geçerli olduğunu bildirir. */
+export function confirmProductPrice(productId) {
+  return authorizedFetch(STORE_ENDPOINTS.confirmPrice(productId), { method: "POST" });
 }

@@ -3,200 +3,107 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#9e3d1e" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Pazarist" />
-    <title>Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci</title>
+    <meta name="theme-color" content="#4b25c9" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+    <title>Pazarist: Mahallenin tatlı dükkânları</title>
+    <meta
+      name="description"
+      content="Pazarist ile mahallendeki doğrulanmış esnafların dükkânlarını gez, ürünlerini keşfet. Esnafsan dükkânını ücretsiz aç."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234b25c9'/%3E%3Cpath d='M7 9h18l2 7a3 3 0 0 1-6 0 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-6 0z' fill='%23ffd23f'/%3E%3Cpath d='M9 20h14v5H9z' fill='white'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
-    <link rel="stylesheet" href="./css/components.css?v=5" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/carsi.css" />
+    <link rel="stylesheet" href="./css/home.css" />
+    <link rel="stylesheet" href="./css/ekler.css" />
   </head>
-  <body>
+  <body class="home-body">
     <a class="skip-link" href="#main-content">İçeriğe atla</a>
     <header id="site-header"></header>
 
-    <main id="main-content" class="container page-main stack">
-      <section class="hero-banner" aria-labelledby="hero-heading">
-        <div class="hero-grid">
-          <div>
-            <div class="hero-brand-row">
-              <span class="hero-brand-wordmark">Pazarist</span>
-              <span class="hero-eyebrow" style="margin-bottom: 0">Mahalle Esnafı Dijitalde · Reklamsız &amp; Şeffaf</span>
-            </div>
-            <h1 id="hero-heading" class="hero-title">
-              Mahallenin Emeği
-              <span class="hero-title-accent">Pazarist</span> ile
-              Dijital Vitrinde
-            </h1>
-            <p class="hero-lead">
-              Fiziksel vitrine sığmayan tüm arka raf ürünlerini ve ustanın hikâyesini mahallenizdeki
-              doğrulanmış esnaflarda keşfedin; 72 saat bekleme listesiyle dürtüsel alımı önleyin.
-            </p>
+    <main id="main-content" class="page-main home">
+      <!-- 1. Giriş: tek başlık, tek arama, dükkân sırası -->
+      <section class="home-hero" aria-labelledby="hero-heading">
+        <div class="container home-hero-copy">
+          <h1 id="hero-heading">Mahallenin tatlı dükkânları burada</h1>
+          <p>Yakınındaki esnafı gez, beğendiğini ayırt, gidip dükkândan al.</p>
 
-            <form id="home-quick-search" class="cluster" role="search">
-              <label class="sr-only" for="home-city-select">İl seçin</label>
-              <select
-                id="home-city-select"
-                class="select"
-                style="flex: 0 1 180px"
-                aria-label="İl seçin"
-              >
-                <option value="">Tüm İller (81 İl)</option>
-              </select>
-              <label class="sr-only" for="home-search-input">Ürün veya esnaf ara</label>
-              <input
-                id="home-search-input"
-                class="input"
-                type="search"
-                placeholder="Ne arıyorsunuz? (örn. bakır cezve, zeytinyağı, deri çanta)"
-                style="flex: 1 1 220px"
-              />
-              <button class="btn" type="submit">Keşfet</button>
-              <a class="btn btn-secondary" href="./suzgec.html">Akıllı Süzgeç</a>
-              <button
-                id="pwa-install-btn"
-                class="btn btn-outline"
-                type="button"
-                aria-label="Pazarist uygulamasını telefona kur"
-              >
-                Telefona Kur (App)
-              </button>
-            </form>
-          </div>
-
-          <aside class="hero-showcase" aria-label="Pazarist Öne Çıkan Özellikler">
-            <div class="hero-showcase-item">
-              <div>
-                <strong>Ustanın Hikâyesi &amp; Arka Raf</strong>
-                <span>Dükkânın içindeki emeği, bakım önerisini ve zanaat öyküsünü okuyun.</span>
-              </div>
-              <span class="badge badge-vitrin">Zanaat</span>
-            </div>
-            <div class="hero-showcase-item">
-              <div>
-                <strong>72 Saat Bekleme Kalkanı</strong>
-                <span>Emin olmadığınız ürünleri 72 saat soğumaya alın, bütçenizi koruyun.</span>
-              </div>
-              <span class="badge badge-warning">72 Saat</span>
-            </div>
-            <div class="hero-showcase-item">
-              <div>
-                <strong>Bilinçli Komşu Profili &amp; Gel-Al</strong>
-                <span>Daha çok harcadığınızda değil, mahalle esnafını desteklediğinizde rozet kazanın.</span>
-              </div>
-              <span class="badge badge-success">Komşu</span>
-            </div>
-          </aside>
+          <form id="home-quick-search" class="home-search" role="search">
+            <label class="sr-only" for="home-search-input">Ürün veya esnaf ara</label>
+            <input
+              id="home-search-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Cezve, defter, bal…"
+            />
+            <button class="btn" type="submit">Ara</button>
+          </form>
         </div>
+        <div id="home-street" class="home-street" aria-hidden="true"></div>
       </section>
 
-      <section class="hero-pulse-strip" aria-label="Pazarist Mahalle Değerleri">
-        <div class="pulse-card">
-          <strong>Doğrulanmış Mahalle Esnafı</strong>
-          <span>Kendi sokağındaki gerçek dükkân ve atölyeler</span>
-        </div>
-        <div class="pulse-card is-sage">
-          <strong>Arka Raftan Keşfet</strong>
-          <span>Vitrine sığmayan el emeği ve nadir ürünler</span>
-        </div>
-        <div class="pulse-card">
-          <strong>72 Saat Bekleme Kalkanı</strong>
-          <span>Dürtüsel alımı durduran bilinçli karar süreci</span>
-        </div>
-        <div class="pulse-card is-sage">
-          <strong>Gel-Al &amp; Komşu Rozetleri</strong>
-          <span>Kargo beklemeden dükkândan sıcak teslimat</span>
-        </div>
+      <!-- 2. Kategoriler -->
+      <section class="container home-section" aria-labelledby="home-cats-heading">
+        <h2 id="home-cats-heading">Ne arıyorsun?</h2>
+        <nav id="home-categories" class="home-cats" aria-label="Kategoriye göre keşfet"></nav>
       </section>
 
-      <nav class="cluster" aria-label="Hızlı Kategori Keşfi">
-        <a class="quick-pill" href="./kesif.html?q=bakır">Bakır &amp; El Sanatları</a>
-        <a class="quick-pill" href="./kesif.html?q=seramik">Seramik &amp; Çömlek</a>
-        <a class="quick-pill" href="./kesif.html?q=zeytinyağı">Doğal Gıda &amp; Zeytinyağı</a>
-        <a class="quick-pill" href="./kesif.html?q=deri">Deri &amp; Tekstil</a>
-        <a class="quick-pill" href="./kesif.html?visibility=arka_raf">Arka Raftan Sürprizler</a>
-      </nav>
-
-      <section aria-labelledby="featured-stories-heading">
-        <div class="section-header">
-          <div>
-            <h2 id="featured-stories-heading" class="section-title">Ustanın Hikâyesinden Seçmeler</h2>
-            <p class="section-subtitle">
-              Mahallenizdeki zanaatkârların emeği, atölye öyküleri ve ürün bakım önerileri
-            </p>
-          </div>
-          <a class="btn btn-outline btn-sm" href="./kesif.html?tab=stores">Dükkânları Gez</a>
+      <!-- 3. Dükkân açan esnaflar -->
+      <section class="container home-section" aria-labelledby="featured-stores-heading">
+        <div class="home-section-head">
+          <h2 id="featured-stores-heading">Dükkân açan esnaflar</h2>
+          <a href="./sokak.html">Sokağı gez</a>
         </div>
-        <div id="home-stories-grid" class="grid-3"></div>
+        <div id="home-stores-grid" class="shop-grid"></div>
       </section>
 
-      <section aria-labelledby="featured-stores-heading">
-        <div class="section-header">
-          <div>
-            <h2 id="featured-stores-heading" class="section-title">Doğrulanmış Yerel Esnaflar</h2>
-            <p class="section-subtitle">
-              Mahallenizde Gel-Al veya yerel teslimat sunan esnaf vitrinleri
-            </p>
-          </div>
-          <a class="btn btn-outline btn-sm" href="./kesif.html?tab=stores">Tüm Esnafları Gör</a>
+      <!-- 4. Yeni ürünler -->
+      <section class="container home-section" aria-labelledby="featured-products-heading">
+        <div class="home-section-head">
+          <h2 id="featured-products-heading">Rafa yeni çıkanlar</h2>
+          <a href="./kesif.html">Bütün ürünler</a>
         </div>
-        <div id="home-stores-grid" class="grid-3"></div>
+        <div id="home-products-grid" class="p-grid"></div>
       </section>
 
-      <section aria-labelledby="featured-products-heading">
-        <div class="section-header">
-          <div>
-            <h2 id="featured-products-heading" class="section-title">
-              Ana Vitrin ve Arka Raftan Sergile
-            </h2>
-            <p class="section-subtitle">
-              Esnafların vitrinindeki ve arka rafındaki güncel ürünler
-            </p>
-          </div>
-          <a class="btn btn-outline btn-sm" href="./kesif.html">Tüm Ürünleri Süz</a>
-        </div>
-        <div id="home-products-grid" class="grid-4"></div>
+      <!-- 5. Seçkiler ve ustaların hikâyeleri (varsa görünür) -->
+      <section id="home-collections" class="container home-section" aria-labelledby="home-collections-heading" hidden>
+        <div class="home-section-head"><h2 id="home-collections-heading">Mahalle seçkisi</h2></div>
+        <div class="collection-grid" data-list></div>
+      </section>
+      <section id="home-stories" class="container home-section" aria-labelledby="home-stories-heading" hidden>
+        <div class="home-section-head"><h2 id="home-stories-heading">Ustalar anlatıyor</h2></div>
+        <div class="grid-3" data-list></div>
       </section>
 
-      <section aria-labelledby="community-collections-heading">
-        <div class="section-header">
-          <div>
-            <h2 id="community-collections-heading" class="section-title">
-              Yerel Topluluk Koleksiyonları
-            </h2>
-            <p class="section-subtitle">
-              Mevsimlik ve tematik mahalle seçkileriyle yerel esnafı keşfedin
-            </p>
-          </div>
-          <a class="btn btn-outline btn-sm" href="./askida-mahalle.html">Askıda Mahalle</a>
-        </div>
-        <div id="home-collections-grid" class="grid-3"></div>
-      </section>
-
-      <section class="manifesto-band" aria-label="Bilinçli Tüketim Manifestosu">
-        <div>
-          <h2>Daha Çok Harcama, Bilinçli Seç</h2>
-          <p>
-            Pazarist'te reklamlı sıralama veya yapay indirim baskısı yoktur. İhtiyacını Akıllı Ürün
-            Süzgeci ile tart, mahalle esnafından Gel-Al ile alışveriş yap ve Komşu Profilinde
-            izini gör.
-          </p>
-        </div>
-        <div class="cluster">
-          <a class="btn" href="./suzgec.html">Akıllı Süzgeci Aç</a>
-          <a
-            class="btn btn-outline"
-            href="./komsu-profilim.html"
-            style="color: #fff; border-color: rgba(255, 255, 255, 0.55)"
-          >
-            Komşu Profilim
-          </a>
-        </div>
-      </section>
+      <!-- 6. Davetler -->
+      <div class="container home-section home-bands">
+        <section class="home-band home-band-ask" aria-labelledby="home-ask-heading">
+          <h2 id="home-ask-heading">Aradığını bulamadın mı? Mahalleye sor</h2>
+          <p>Ne aradığını yaz, elinde olan esnaf sana fiyat versin.</p>
+          <a class="btn" href="./var-mi.html">Mahallede var mı?</a>
+        </section>
+        <section class="home-band" aria-labelledby="home-filter-heading">
+          <h2 id="home-filter-heading">Kararsız mısın? 72 saat beklet</h2>
+          <p>Vazgeçersen parası kumbaranda birikir, alırsan aklın rahat eder.</p>
+          <a class="btn" href="./suzgec.html">Bir ürünü süz</a>
+        </section>
+        <section class="home-band home-band-repair" aria-labelledby="home-repair-heading">
+          <h2 id="home-repair-heading">Atmadan önce ustaya sor</h2>
+          <p>Kalay, fermuar, musluk. Yakındaki ustadan randevu al.</p>
+          <a class="btn" href="./tamir-rehberi.html">Tamir rehberi</a>
+        </section>
+        <section class="home-band home-band-askida" aria-labelledby="home-askida-heading">
+          <h2 id="home-askida-heading">Askıda bir ürün bırak</h2>
+          <p>İhtiyacı olan komşun dükkândan kodla, adını vermeden alsın.</p>
+          <a class="btn" href="./askida-mahalle.html">Askıda Mahalle</a>
+        </section>
+      </div>
     </main>
 
     <footer id="site-footer"></footer>

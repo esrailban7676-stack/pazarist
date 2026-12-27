@@ -1,7 +1,7 @@
 /**
  * Pazarist Akıllı Ürün Süzgeci & 72 Saat Bekleme Listesi Denetleyicisi
  */
-import { clearElement, createEl, formatCurrency } from "../api/client.js";
+import { clearElement, createEl, formatCurrency, parseApiDate } from "../api/client.js";
 import { getPublicProduct } from "../api/catalog.js";
 import {
   addCartItem,
@@ -66,7 +66,7 @@ async function loadProductsForSelect() {
     for (const p of items) {
       productSelect.appendChild(
         createEl("option", {
-          text: `${p.name} — ${formatCurrency(p.price)} (${p.store_name || "Esnaf"})`,
+          text: `${p.name}, ${formatCurrency(p.price)} (${p.store?.name || "Esnaf"})`,
           attrs: { value: String(p.id) },
         })
       );
@@ -79,7 +79,7 @@ async function loadProductsForSelect() {
           const p = await getPublicProduct(urlProductId);
           productSelect.appendChild(
             createEl("option", {
-              text: `${p.name} — ${formatCurrency(p.price)}`,
+              text: `${p.name}, ${formatCurrency(p.price)}`,
               attrs: { value: String(p.id) },
             })
           );
@@ -98,8 +98,8 @@ async function loadSummary() {
   if (!currentUser || currentUser.role !== "musteri") return;
   try {
     const s = await getSmartFilterSummary();
-    if (statSavedTl) statSavedTl.textContent = formatCurrency(s.prevented_impulse_spend_tl ?? 0);
-    if (statEvalCount) statEvalCount.textContent = String(s.total_evaluations ?? 0);
+    if (statSavedTl) statSavedTl.textContent = formatCurrency(s.protected_budget_tl ?? s.prevented_impulse_spend_tl ?? 0);
+    if (statEvalCount) statEvalCount.textContent = String(s.total_evaluated_count ?? s.total_evaluations ?? 0);
     if (statWaitActive) statWaitActive.textContent = String(s.active_waitlist_count ?? 0);
     if (statAbandoned) statAbandoned.textContent = String(s.abandoned_count ?? 0);
   } catch {
@@ -132,14 +132,8 @@ function renderEvaluationResult(data) {
           createEl("span", { className: `badge badge-${tone}`, text: data.recommendation_label }),
           createEl("strong", { text: `${data.product_name} (${formatCurrency(data.product_price)})` }),
           createEl("p", { className: "meta-text", text: data.savings_suggestion }),
-          data.budget_context?.has_budget
-            ? createEl("p", {
-                className: "meta-text",
-                text: `Aylık Bütçe Durumu: ${data.budget_context.advisory_message}`,
-                attrs: { style: "font-weight:600" },
-              })
-            : null,
-        ].filter(Boolean),
+          data.budget_context?.has_budget ? createEl("p", { className: "meta-text", text: `Bütçen: ${data.budget_context.advisory_message}` }) : null,
+        ],
       }),
     ],
   });
@@ -179,7 +173,7 @@ function renderEvaluationResult(data) {
   cartBtn.addEventListener("click", async () => {
     try {
       const res = await addCartItem(data.product_id, 1);
-      showToast(res.message || "Ürün sepete eklendi.", { type: "info" });
+      showToast("Ürün sepete eklendi.", { type: "info" });
     } catch (err) {
       showToast(err.message || "Sepete eklenemedi.", { type: "danger" });
     }
@@ -196,53 +190,33 @@ function renderEvaluationResult(data) {
       createEl("div", { className: "alert alert-info", text: data.waitlist_action_hint })
     );
   }
-
-  if (Array.isArray(data.repair_alternatives) && data.repair_alternatives.length > 0) {
-    const repairBox = createEl("div", {
-      className: "card stack",
-      attrs: { "aria-label": "Önce Tamir Et / Yenile Önerileri" },
-    });
-    repairBox.appendChild(
-      createEl("h3", {
-        text: "Önce Tamir Et / Yenile — Mahallenizdeki Ustalar",
-        attrs: { style: "margin:0;font-size:1rem" },
+  const repairs = data.repair_alternatives || [];
+  if (repairs.length > 0) {
+    resultBox.appendChild(
+      createEl("section", {
+        className: "card stack",
+        attrs: { "aria-label": "Önce tamir etmeyi dene" },
+        children: [
+          createEl("h3", { className: "card-heading", text: "Önce tamir etmeyi dene" }),
+          ...repairs.map((r) =>
+            createEl("p", {
+              text: `${r.title}, ${r.store_name}: ${formatCurrency(r.estimated_min_price)} ile ${formatCurrency(r.estimated_max_price)} arası`,
+              attrs: { style: "margin:0" },
+            })
+          ),
+          createEl("div", { children: [createEl("a", { className: "btn btn-outline", text: "Tamir rehberine git", attrs: { href: "./tamir-rehberi.html" } })] }),
+        ],
       })
     );
-    if (data.repair_hint_message) {
-      repairBox.appendChild(
-        createEl("p", {
-          className: "text-muted",
-          text: data.repair_hint_message,
-          attrs: { style: "margin:0" },
-        })
-      );
-    }
-    const list = createEl("ul", { className: "stack", attrs: { style: "margin:0;padding-left:18px" } });
-    for (const alt of data.repair_alternatives) {
-      const li = createEl("li", {
-        text: `${alt.title} — ${alt.store_name} (${alt.store_district}/${alt.store_neighborhood}) · Tahmini ${alt.estimated_min_price}–${alt.estimated_max_price} TL (${alt.turnaround_days} gün)`,
-      });
-      list.appendChild(li);
-    }
-    repairBox.appendChild(list);
-    repairBox.appendChild(
-      createEl("a", {
-        className: "btn btn-outline btn-sm",
-        text: "Tamir Rehberinde Randevu Al",
-        attrs: { href: "./tamir-rehberi.html" },
-      })
-    );
-    resultBox.appendChild(repairBox);
   }
-
   resultBox.appendChild(actions);
 }
 
 function formatRemainingCountdown(unlockAtIso) {
-  const unlockMs = new Date(unlockAtIso).getTime();
+  const unlockMs = parseApiDate(unlockAtIso).getTime();
   const diff = unlockMs - Date.now();
   if (Number.isNaN(unlockMs) || diff <= 0) {
-    return "72 saat tamamlandı — karar verebilirsiniz";
+    return "72 saat doldu, karar senin";
   }
   const totalSec = Math.floor(diff / 1000);
   const hours = Math.floor(totalSec / 3600);
@@ -267,9 +241,9 @@ async function loadWaitlist() {
     renderEmptyState(waitlistGrid, {
       title: "Müşteri girişi gerekli",
       description:
-        "72 Saat Bekleme Listenizi görüntülemek ve yönetmek için müşteri hesabınızla giriş yapın.",
+        "Bekleme listeni görmek için müşteri hesabınla giriş yap.",
       actionLabel: "Giriş Yap",
-      actionHref: "./giris.html?next=./suzgec.html",
+      actionHref: "./giris.html?next=/suzgec.html",
     });
     return;
   }
@@ -287,9 +261,9 @@ async function loadWaitlist() {
     if (items.length === 0) {
       clearElement(waitlistPagination);
       renderEmptyState(waitlistGrid, {
-        title: "Bekleme listeniz boş",
+        title: "Bekleme listen boş",
         description:
-          "İhtiyacından emin olmadığınız ürünleri Akıllı Süzgeç ile değerlendirip 72 saatliğine buraya ekleyebilirsiniz.",
+          "Kararsız kaldığın ürünü süzgeçten geçir, 72 saat burada beklesin.",
         actionLabel: "Ürünleri Keşfet",
         actionHref: "./kesif.html",
       });
@@ -317,7 +291,7 @@ async function loadWaitlist() {
         }),
         createEl("h3", {
           className: "product-card-title",
-          text: `${item.product_name} — ${formatCurrency(item.product_price)}`,
+          text: `${item.product_name}, ${formatCurrency(item.initial_price)}`,
         }),
       ];
 
@@ -345,7 +319,7 @@ async function loadWaitlist() {
         abandonBtn.addEventListener("click", async () => {
           try {
             const dec = await decideWaitlistItem(item.id, "vazgecildi");
-            showToast(dec.feedback_message || "Vazgeçme kararınız kaydedildi.", {
+            showToast(dec.feedback_message || "Vazgeçtin, kararın kaydedildi.", {
               type: "success",
             });
             await Promise.all([loadWaitlist(), loadSummary()]);
@@ -386,7 +360,14 @@ async function loadWaitlist() {
           showToast(err.message || "Kaldırılamadı.", { type: "danger" });
         }
       });
-      actions.appendChild(delBtn);
+      // Vazgeçilen ürünün parası kumbarada sayılır; kaydı silmek birikimi de silerdi
+      if (item.status !== "vazgecildi") {
+        actions.appendChild(delBtn);
+      } else {
+        actions.appendChild(
+          createEl("a", { className: "btn btn-outline btn-sm", text: "Kumbarama bak", attrs: { href: "./kumbara.html" } })
+        );
+      }
 
       children.push(actions);
       waitlistGrid.appendChild(createEl("article", { className: "card stack", children }));
@@ -407,7 +388,7 @@ async function loadWaitlist() {
 form?.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentUser) {
-    showToast("Skor hesaplamak için müşteri hesabınızla giriş yapmalısınız.", { type: "warning" });
+    showToast("Skorunu görmek için müşteri hesabınla giriş yap.", { type: "warning" });
     window.location.href = `./giris.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
     return;
   }
@@ -417,7 +398,7 @@ form?.addEventListener("submit", async (e) => {
   }
   const productId = Number(productSelect?.value);
   if (!productId) {
-    showToast("Lütfen değerlendirilecek bir ürün seçin.", { type: "warning" });
+    showToast("Önce bir ürün seç.", { type: "warning" });
     return;
   }
 
@@ -441,7 +422,7 @@ form?.addEventListener("submit", async (e) => {
     showToast(err.message || "Skor hesaplanamadı.", { type: "danger" });
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Bilinçli Satın Alma Skorunu Hesapla";
+    submitBtn.textContent = "Sonucu göster";
   }
 });
 

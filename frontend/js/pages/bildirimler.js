@@ -25,6 +25,29 @@ const readAllBtn = document.getElementById("notif-read-all-btn");
 
 let page = 1;
 
+/** Sunucunun bildirim adresini sitedeki sayfaya çevirir; tanınmayan adrese bağlantı verilmez. */
+function notificationHref(target = "") {
+  const shelf = target.match(/^\/magaza\/[\w-]+\?urun=(\d+)$/);
+  if (shelf) return `./urun.html?id=${shelf[1]}`;
+  const tab = target.match(/^\.\/esnaf-panel\.html\?sekme=([a-z]+)$/);
+  if (tab) return `./esnaf-panel.html?sekme=${tab[1]}`;
+  const store = target.match(/^\/magaza\/([\w-]+)$/);
+  if (store) return `./magaza.html?slug=${store[1]}`;
+  const product = target.match(/^\/urun\/.*[?&]product_id=(\d+)/);
+  if (product) return `./urun.html?id=${product[1]}`;
+  const direct = target.match(/^\.?\/urun\.html\?id=(\d+)$/);
+  if (direct) return `./urun.html?id=${direct[1]}`;
+  if (/^\.?\/[\w-]+\.html$/.test(target)) return `./${target.split("/").pop()}`;
+  const pages = {
+    "/esnaf/siparisler": "./esnaf-panel.html?sekme=siparisler",
+    "/esnaf/sorular": "./esnaf-panel.html?sekme=sorular",
+    "/esnaf/urunler": "./esnaf-panel.html?sekme=urunler",
+    "/siparislerim": "./siparislerim.html",
+    "/bekleme-listesi": "./suzgec.html",
+  };
+  return Object.entries(pages).find(([prefix]) => target.startsWith(prefix))?.[1] ?? null;
+}
+
 async function loadNotifications() {
   renderSkeletonCards(listEl, { count: 4, withMedia: false });
   try {
@@ -40,8 +63,8 @@ async function loadNotifications() {
       clearElement(paginationEl);
       renderEmptyState(listEl, {
         title: unreadCheckbox?.checked
-          ? "Okunmamış bildiriminiz yok"
-          : "Henüz bildiriminiz bulunmuyor",
+          ? "Okunmamış bildirimin yok"
+          : "Henüz bildirimin yok",
         description: "Sipariş durumları ve esnaf yanıtları burada listelenir.",
       });
       return;
@@ -95,6 +118,9 @@ async function loadNotifications() {
                       ],
                     }),
                     createEl("p", { text: notif.message, attrs: { style: "margin:0" } }),
+                    notificationHref(notif.target_url || "")
+                      ? createEl("a", { text: "Göster", attrs: { href: notificationHref(notif.target_url), "aria-label": `${notif.title}: göster` } })
+                      : null,
                   ],
                 }),
                 readBtn,
@@ -122,7 +148,7 @@ unreadCheckbox?.addEventListener("change", () => {
 readAllBtn?.addEventListener("click", async () => {
   try {
     const res = await markAllNotificationsRead();
-    showToast(res.message || "Tüm bildirimler okundu.", { type: "success" });
+    showToast("Tüm bildirimler okundu.", { type: "success" });
     loadNotifications();
   } catch (err) {
     showToast(err.message || "İşlem tamamlanamadı.", { type: "danger" });

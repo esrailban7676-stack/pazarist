@@ -51,7 +51,7 @@ async function fetchSearchJson(url, { signal, fallbackMessage } = {}) {
       throw err;
     }
     throw new AuthApiError(
-      "Sunucuya bağlanılamadı. İnternet bağlantınızı veya backend servisini kontrol edip tekrar deneyin.",
+      "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       { status: 0, errorCode: "NETWORK_ERROR" }
     );
   }
@@ -72,7 +72,7 @@ async function fetchSearchJson(url, { signal, fallbackMessage } = {}) {
       firstDetail ||
         payload?.message ||
         fallbackMessage ||
-        "Arama sonuçları alınamadı. Lütfen filtrelerinizi kontrol edip tekrar deneyin.",
+        "Arama sonuçları alınamadı. Filtrelerini kontrol edip tekrar dene.",
       {
         status: response.status,
         errorCode: payload?.error_code || `HTTP_${response.status}`,

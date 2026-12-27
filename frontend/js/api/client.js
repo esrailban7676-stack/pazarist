@@ -17,14 +17,14 @@ import {
 } from "./auth.js";
 
 const STATUS_FALLBACK_MESSAGES = Object.freeze({
-  400: "Gönderilen bilgiler geçersiz. Lütfen alanları kontrol edip tekrar deneyin.",
-  401: "Oturumunuzun süresi dolmuş veya giriş yapılmamış. Lütfen tekrar giriş yapın.",
-  403: "Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.",
-  404: "Aradığınız kayıt veya sayfa bulunamadı.",
-  409: "İşlem mevcut kayıtlarla çakışıyor. Lütfen bilgilerinizi kontrol edin.",
-  422: "Girdiğiniz bilgiler doğrulama kurallarına uymuyor.",
-  429: "Çok fazla istek gönderildi. Lütfen kısa bir süre bekleyip tekrar deneyin.",
-  500: "Sunucu tarafında beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
+  400: "Gönderilen bilgiler geçersiz. Alanları kontrol edip tekrar dene.",
+  401: "Oturumun kapanmış. Tekrar giriş yap.",
+  403: "Bu işlem için yetkin yok.",
+  404: "Aradığın kayıt bulunamadı.",
+  409: "İşlem mevcut kayıtlarla çakışıyor. Bilgilerini kontrol et.",
+  422: "Yazdığın bilgilerde bir sorun var.",
+  429: "Çok fazla istek gönderildi. Biraz bekleyip tekrar dene.",
+  500: "Sunucu tarafında beklenmeyen bir hata oluştu. Biraz sonra tekrar dene.",
 });
 
 let pendingRefreshPromise = null;
@@ -103,7 +103,7 @@ export async function apiRequest(urlOrPath, options = {}) {
       throw err;
     }
     throw new AuthApiError(
-      "Sunucuya bağlanılamadı. İnternet bağlantınızı veya backend servisini kontrol edip tekrar deneyin.",
+      "Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       { status: 0, errorCode: "NETWORK_ERROR" }
     );
   }
@@ -133,7 +133,7 @@ export async function apiRequest(urlOrPath, options = {}) {
       firstDetail ||
       payload?.message ||
       STATUS_FALLBACK_MESSAGES[response.status] ||
-      "İşlem tamamlanamadı. Lütfen daha sonra tekrar deneyin.";
+      "İşlem tamamlanamadı. Biraz sonra tekrar dene.";
 
     throw new AuthApiError(message, {
       status: response.status,
@@ -285,12 +285,21 @@ export function formatCurrency(amount) {
 }
 
 /**
+ * API tarihini okur. Sunucu UTC saklar; saat dilimi eki yoksa UTC kabul edilir.
+ * @param {string} isoStr
+ */
+export function parseApiDate(isoStr) {
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(isoStr);
+  return new Date(isoStr.includes("T") && !hasZone ? `${isoStr}Z` : isoStr);
+}
+
+/**
  * ISO tarih dizesini Türkçe okunabilir biçime çevirir.
  * @param {string | null | undefined} isoStr
  */
 export function formatDateTime(isoStr) {
   if (!isoStr) return "-";
-  const date = new Date(isoStr);
+  const date = parseApiDate(isoStr);
   if (Number.isNaN(date.getTime())) return "-";
   return date.toLocaleString("tr-TR", {
     day: "2-digit",

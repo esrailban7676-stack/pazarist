@@ -4,7 +4,7 @@
  */
 import { clearElement, createEl } from "../api/client.js";
 import { listCategories } from "../api/catalog.js";
-import { addCartItem } from "../api/engagement.js";
+import { getFavoriteIds } from "../api/community.js";
 import {
   createLiveProductSearcher,
   createLiveStoreDiscoverer,
@@ -13,13 +13,13 @@ import {
   listNeighborhoods,
   removeFilterChip,
 } from "../api/search.js";
-import { renderCollectionStrip } from "../components/collectionStrip.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
 import { createProductCard } from "../components/productCard.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
-import { createStoreCard } from "../components/storeCard.js";
+import { createShopCard } from "../components/shopCard.js";
+import { createAddToCart } from "../utils/cart.js";
 import { showToast } from "../components/toast.js";
 
 const tabProductsBtn = document.getElementById("tab-btn-products");
@@ -43,11 +43,12 @@ const activeChipsEl = document.getElementById("active-chips");
 const resultsSummaryEl = document.getElementById("results-summary");
 const resultsGrid = document.getElementById("results-grid");
 const paginationEl = document.getElementById("results-pagination");
-const collectionsGrid = document.getElementById("kesif-collections-grid");
 
 const urlParams = new URLSearchParams(window.location.search);
 let activeTab = urlParams.get("tab") === "stores" ? "stores" : "products";
 let currentUser = null;
+let favoriteIds = new Set();
+const addToCart = createAddToCart(() => currentUser);
 
 let state = {
   q: urlParams.get("q") || "",
@@ -80,7 +81,7 @@ const productSearcher = createLiveProductSearcher({
     showToast(err.message || "Ürünler aranamadı.", { type: "danger" });
     renderEmptyState(resultsGrid, {
       title: "Arama sırasında bir sorun oluştu",
-      description: err.message || "Lütfen filtrelerinizi kontrol edip tekrar deneyin.",
+      description: err.message || "Filtrelerini kontrol edip tekrar dene.",
       actionLabel: "Tekrar Dene",
       onAction: triggerSearch,
     });
@@ -102,32 +103,15 @@ const storeDiscoverer = createLiveStoreDiscoverer({
     showToast(err.message || "Mağazalar listelenemedi.", { type: "danger" });
     renderEmptyState(resultsGrid, {
       title: "Mağazalar yüklenemedi",
-      description: err.message || "Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+      description: err.message || "Bağlantını kontrol edip tekrar dene.",
       actionLabel: "Tekrar Dene",
       onAction: triggerSearch,
     });
   },
 });
 
-async function handleAddToCart(product) {
-  if (!currentUser) {
-    showToast("Sepete eklemek için giriş yapmalısınız.", { type: "warning" });
-    window.location.href = `./giris.html?next=${encodeURIComponent(window.location.pathname)}`;
-    return;
-  }
-  if (currentUser.role !== "musteri") {
-    showToast("Yalnızca müşteri hesapları sepete ürün ekleyebilir.", { type: "warning" });
-    return;
-  }
-  try {
-    const res = await addCartItem(product.id, 1);
-    showToast(res.message || "Ürün sepete eklendi.", { type: "success" });
-  } catch (err) {
-    showToast(err.message || "Sepete eklenemedi.", { type: "danger" });
-  }
-}
-
 function renderProductResults(res) {
+  resultsGrid.className = "p-grid";
   const items = res.items || [];
   const meta = res.pagination || null;
   clearElement(resultsGrid);
@@ -142,7 +126,7 @@ function renderProductResults(res) {
     renderEmptyState(resultsGrid, {
       title: "Kriterlere uygun ürün bulunamadı",
       description:
-        "Arama kelimesini değiştirebilir veya konum/fiyat filtrelerini genişletebilirsiniz.",
+        "Başka bir kelime dene ya da filtreleri azalt.",
       actionLabel: "Filtreleri Temizle",
       onAction: resetFilters,
     });
@@ -150,7 +134,7 @@ function renderProductResults(res) {
   }
 
   for (const product of items) {
-    resultsGrid.appendChild(createProductCard(product, { onAddToCart: handleAddToCart }));
+    resultsGrid.appendChild(createProductCard(product, { onAddToCart: addToCart }));
   }
 
   renderPagination(paginationEl, meta, (nextPage) => {
@@ -161,20 +145,21 @@ function renderProductResults(res) {
 }
 
 function renderStoreResults(res) {
+  resultsGrid.className = "shop-grid";
   const items = res.items || [];
   const meta = res.pagination || null;
   clearElement(resultsGrid);
 
   if (resultsSummaryEl) {
     const total = meta?.total_items ?? items.length;
-    resultsSummaryEl.textContent = `${total} doğrulanmış yerel esnaf bulundu.`;
+    resultsSummaryEl.textContent = `${total} dükkân bulundu.`;
   }
 
   if (items.length === 0) {
     clearElement(paginationEl);
     renderEmptyState(resultsGrid, {
       title: "Bu konumda mağaza bulunamadı",
-      description: "İl, ilçe veya teslimat seçeneği filtresini değiştirerek tekrar arayabilirsiniz.",
+      description: "İl, ilçe ya da teslimat filtresini değiştir.",
       actionLabel: "Filtreleri Temizle",
       onAction: resetFilters,
     });
@@ -182,7 +167,13 @@ function renderStoreResults(res) {
   }
 
   for (const store of items) {
-    resultsGrid.appendChild(createStoreCard(store));
+    resultsGrid.appendChild(
+      createShopCard(store, {
+        user: currentUser,
+        isFavorite: favoriteIds.has(store.id),
+        onFavoriteChange: (on) => (on ? favoriteIds.add(store.id) : favoriteIds.delete(store.id)),
+      })
+    );
   }
 
   renderPagination(paginationEl, meta, (nextPage) => {
@@ -341,7 +332,7 @@ async function initReferences() {
       listCities(),
       listCategories({ view: "flat" }),
     ]);
-    populateSelect(citySelect, cities || [], "Tüm İller");
+    populateSelect(citySelect, (cities || []).map((c) => c.city), "Tüm İller");
     populateSelect(
       categorySelect,
       categories || [],
@@ -368,7 +359,7 @@ citySelect?.addEventListener("change", async () => {
   if (state.city) {
     try {
       const districts = await listDistricts(state.city);
-      populateSelect(districtSelect, districts || [], "Tüm İlçeler");
+      populateSelect(districtSelect, (districts || []).map((d) => d.district), "Tüm İlçeler");
     } catch {
       // ignore
     }
@@ -386,7 +377,7 @@ districtSelect?.addEventListener("change", async () => {
   if (state.city && state.district) {
     try {
       const neighborhoods = await listNeighborhoods(state.city, state.district);
-      populateSelect(neighborhoodSelect, neighborhoods || [], "Tüm Mahalleler");
+      populateSelect(neighborhoodSelect, (neighborhoods || []).map((n) => n.neighborhood), "Tüm Mahalleler");
     } catch {
       // ignore
     }
@@ -449,12 +440,15 @@ deliverySelect?.addEventListener("change", () => {
 });
 
 resetBtn?.addEventListener("click", resetFilters);
+document.getElementById("filters-toggle")?.addEventListener("click", (e) => {
+  const open = document.getElementById("filters").classList.toggle("is-open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+});
 tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabStoresBtn?.addEventListener("click", () => setTab("stores"));
 
 initNavbar({ activePage: "discover" }).then(async (user) => {
   currentUser = user;
-  await initReferences();
+  [, favoriteIds] = await Promise.all([initReferences(), getFavoriteIds(user)]);
   setTab(activeTab);
-  renderCollectionStrip(collectionsGrid, { city: state.city, district: state.district });
 });
