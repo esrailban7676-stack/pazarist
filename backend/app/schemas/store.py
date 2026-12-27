@@ -15,6 +15,9 @@ from app.utils.sanitize import sanitize_optional_url, sanitize_plain_text
 DeliveryOption = Literal["gel_al", "yerel_teslimat"]
 VerificationStatus = Literal["beklemede", "onaylandi", "reddedildi"]
 VerificationDecision = Literal["onaylandi", "reddedildi"]
+QrPosterTarget = Literal["vitrin", "arka_raf"]
+QrPosterFormat = Literal["png", "svg"]
+QrSourceType = Literal["qr_vitrin", "qr_arka_raf"]
 
 _PHONE_PATTERN = re.compile(r"^[0-9+\-\s()]{7,20}$")
 
@@ -505,6 +508,10 @@ class StoreAnalyticsResponse(BaseModel):
     back_shelf_order_item_count: int = Field(default=0, ge=0)
     back_shelf_order_share_percent: float = Field(default=0.0, ge=0.0, le=100.0)
     back_shelf_completed_revenue: Decimal = Field(default=Decimal("0.00"))
+    # Faz 11 — QR vitrin köprüsü tarama istatistikleri
+    qr_vitrin_scan_count: int = Field(default=0, ge=0)
+    qr_arka_raf_scan_count: int = Field(default=0, ge=0)
+    total_qr_scan_count: int = Field(default=0, ge=0)
 
 
 def build_verification_badge(status_value: str) -> StoreVerificationBadge:

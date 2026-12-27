@@ -8,7 +8,7 @@
  */
 
 import { ADMIN_ENDPOINTS, STORE_ENDPOINTS } from "../config.js";
-import { AuthApiError, authorizedFetch } from "./auth.js";
+import { AuthApiError, authorizedFetch, getAccessToken } from "./auth.js";
 
 /**
  * @param {string} url
@@ -72,10 +72,16 @@ export async function listPublicStores(params = {}) {
 /**
  * Benzersiz slug ile herkese açık dijital vitrin başlığını getirir (`GET /api/v1/stores/{slug}`).
  * @param {string} slug
- * @param {{ signal?: AbortSignal }} [options]
+ * @param {{ signal?: AbortSignal, src?: string }} [options]
  */
 export async function getStoreBySlug(slug, options = {}) {
-  const payload = await fetchPublicJson(STORE_ENDPOINTS.bySlug(slug), options);
+  const { src, signal } = options;
+  const search = new URLSearchParams();
+  if (src === "qr_vitrin" || src === "qr_arka_raf") {
+    search.set("src", src);
+  }
+  const suffix = search.toString() ? `?${search.toString()}` : "";
+  const payload = await fetchPublicJson(`${STORE_ENDPOINTS.bySlug(slug)}${suffix}`, { signal });
   return payload.data;
 }
 
@@ -129,6 +135,41 @@ export async function updateMyStoreVisibility(isPublished) {
 export async function getMyStoreAnalytics() {
   const payload = await authorizedFetch(STORE_ENDPOINTS.myAnalytics, { method: "GET" });
   return payload.data;
+}
+
+/**
+ * Esnafın mağaza veya arka raf vitrini için PNG/SVG QR afişini Blob olarak indirir.
+ * @param {{ target?: "vitrin" | "arka_raf", format?: "png" | "svg", download?: boolean }} [options]
+ * @returns {Promise<{ blob: Blob, filename: string, mediaType: string }>}
+ */
+export async function fetchMyStoreQrPoster({
+  target = "vitrin",
+  format = "png",
+  download = true,
+} = {}) {
+  const search = new URLSearchParams({
+    target,
+    format,
+    download: download ? "true" : "false",
+  });
+  const token = getAccessToken();
+  const response = await fetch(`${STORE_ENDPOINTS.myQrPoster}?${search.toString()}`, {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new AuthApiError(
+      "QR vitrin afişi oluşturulamadı. Mağaza profilinizin oluşturulduğundan emin olun.",
+      { status: response.status }
+    );
+  }
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/i);
+  const filename = match ? match[1] : `pazarist-qr-${target}.${format}`;
+  const mediaType = response.headers.get("Content-Type") || (format === "svg" ? "image/svg+xml" : "image/png");
+  return { blob, filename, mediaType };
 }
 
 /**

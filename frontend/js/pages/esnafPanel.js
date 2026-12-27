@@ -25,6 +25,7 @@ import {
 } from "../api/engagement.js";
 import {
   createStore,
+  fetchMyStoreQrPoster,
   getMyStore,
   getMyStoreAnalytics,
   updateMyStoreVisibility,
@@ -45,10 +46,12 @@ const verificationAlert = document.getElementById("merchant-verification-alert")
 const tabProductsBtn = document.getElementById("mp-tab-products");
 const tabOrdersBtn = document.getElementById("mp-tab-orders");
 const tabQuestionsBtn = document.getElementById("mp-tab-questions");
+const tabQrBtn = document.getElementById("mp-tab-qr");
 
 const sectionProducts = document.getElementById("mp-section-products");
 const sectionOrders = document.getElementById("mp-section-orders");
 const sectionQuestions = document.getElementById("mp-section-questions");
+const sectionQr = document.getElementById("mp-section-qr");
 
 const npForm = document.getElementById("create-product-form");
 const npCategory = document.getElementById("np-category");
@@ -75,11 +78,15 @@ async function loadAnalytics() {
       listMyLowStockProducts({ limit: 5 }),
     ]);
     document.getElementById("an-views").textContent = String(an.view_count ?? 0);
-    document.getElementById("an-products").textContent = `${an.vitrin_product_count ?? 0} / ${an.arka_raf_product_count ?? 0}`;
-    document.getElementById("an-orders").textContent = String(an.pending_order_count ?? 0);
+    document.getElementById("an-products").textContent = `${an.showcase_product_count ?? an.vitrin_product_count ?? 0} / ${an.back_shelf_product_count ?? an.arka_raf_product_count ?? 0}`;
+    document.getElementById("an-orders").textContent = String(an.pending_orders ?? an.pending_order_count ?? 0);
     document.getElementById("an-rating").textContent = Number(an.average_rating ?? 0).toFixed(1);
     const lowCount = lowRes?.pagination?.total_items ?? (lowRes?.items?.length || 0);
     document.getElementById("an-low-stock").textContent = `Kritik stok: ${lowCount} ürün`;
+    const qrBadge = document.getElementById("qr-scan-summary-badge");
+    if (qrBadge) {
+      qrBadge.textContent = `QR Tarama: ${an.total_qr_scan_count ?? 0} (Vitrin: ${an.qr_vitrin_scan_count ?? 0}, Arka Raf: ${an.qr_arka_raf_scan_count ?? 0})`;
+    }
   } catch {
     // ignore
   }
@@ -406,18 +413,88 @@ async function loadQuestions() {
   }
 }
 
+let qrPreviewsLoaded = false;
+
+async function loadQrPreviews() {
+  if (qrPreviewsLoaded) return;
+  const targets = [
+    { target: "vitrin", boxId: "qr-preview-vitrin", alt: "Ana Vitrin QR Afişi" },
+    { target: "arka_raf", boxId: "qr-preview-arka-raf", alt: "Arka Raf QR Afişi" },
+  ];
+  for (const item of targets) {
+    const box = document.getElementById(item.boxId);
+    if (!box) continue;
+    try {
+      const { blob } = await fetchMyStoreQrPoster({
+        target: item.target,
+        format: "svg",
+        download: false,
+      });
+      const url = URL.createObjectURL(blob);
+      clearElement(box);
+      box.appendChild(createEl("img", { attrs: { src: url, alt: item.alt } }));
+    } catch (err) {
+      clearElement(box);
+      box.appendChild(
+        createEl("span", {
+          className: "meta-text",
+          text: err.message || "QR önizlemesi yüklenemedi.",
+        })
+      );
+    }
+  }
+  qrPreviewsLoaded = true;
+}
+
+async function downloadQrPoster(target, format) {
+  try {
+    const { blob, filename } = await fetchMyStoreQrPoster({ target, format, download: true });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`${filename} indirildi.`, { type: "success" });
+  } catch (err) {
+    showToast(err.message || "QR afişi indirilemedi.", { type: "danger" });
+  }
+}
+
+async function printQrPoster(target) {
+  try {
+    const { blob } = await fetchMyStoreQrPoster({ target, format: "svg", download: false });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, "_blank", "noopener");
+    if (win) {
+      win.addEventListener("load", () => {
+        win.print();
+      });
+    } else {
+      showToast("Yazdırma penceresi açılamadı. Tarayıcı engelini kontrol edin.", { type: "warning" });
+    }
+  } catch (err) {
+    showToast(err.message || "Yazdırma önizlemesi açılamadı.", { type: "danger" });
+  }
+}
+
 function setTab(tab) {
   tabProductsBtn?.setAttribute("aria-selected", String(tab === "products"));
   tabOrdersBtn?.setAttribute("aria-selected", String(tab === "orders"));
   tabQuestionsBtn?.setAttribute("aria-selected", String(tab === "questions"));
+  tabQrBtn?.setAttribute("aria-selected", String(tab === "qr"));
 
   sectionProducts.hidden = tab !== "products";
   sectionOrders.hidden = tab !== "orders";
   sectionQuestions.hidden = tab !== "questions";
+  if (sectionQr) sectionQr.hidden = tab !== "qr";
 
   if (tab === "products") loadProducts();
   else if (tab === "orders") loadOrders();
-  else loadQuestions();
+  else if (tab === "questions") loadQuestions();
+  else if (tab === "qr") loadQrPreviews();
 }
 
 npImageInput?.addEventListener("change", () => {
@@ -492,6 +569,14 @@ createStoreForm?.addEventListener("submit", async (e) => {
 tabProductsBtn?.addEventListener("click", () => setTab("products"));
 tabOrdersBtn?.addEventListener("click", () => setTab("orders"));
 tabQuestionsBtn?.addEventListener("click", () => setTab("questions"));
+tabQrBtn?.addEventListener("click", () => setTab("qr"));
+
+document.getElementById("qr-dl-vitrin-png")?.addEventListener("click", () => downloadQrPoster("vitrin", "png"));
+document.getElementById("qr-dl-vitrin-svg")?.addEventListener("click", () => downloadQrPoster("vitrin", "svg"));
+document.getElementById("qr-print-vitrin")?.addEventListener("click", () => printQrPoster("vitrin"));
+document.getElementById("qr-dl-arka-png")?.addEventListener("click", () => downloadQrPoster("arka_raf", "png"));
+document.getElementById("qr-dl-arka-svg")?.addEventListener("click", () => downloadQrPoster("arka_raf", "svg"));
+document.getElementById("qr-print-arka")?.addEventListener("click", () => printQrPoster("arka_raf"));
 
 requireRoleGuard(["esnaf"]).then(async (user) => {
   if (!user) return;

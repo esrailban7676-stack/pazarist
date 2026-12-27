@@ -1,8 +1,10 @@
 /**
  * Pazarist Modüler Ürün Kartı Bileşeni (XSS-Güvenli)
  */
-import { createEl, formatCurrency, resolveMediaUrl } from "../api/client.js";
+import { createEl, formatCurrency, getCurrentUser, resolveMediaUrl } from "../api/client.js";
 import { buildResponsiveImageProps } from "../api/catalog.js";
+import { addFavoriteProduct, removeFavoriteProduct, requestStockAlert } from "../api/engagement.js";
+import { showToast } from "./toast.js";
 
 /**
  * Ürün nesnesinden erişilebilir, responsive ürün kartı DOM öğesi üretir.
@@ -142,6 +144,75 @@ export function createProductCard(product, handlers = {}) {
     });
     addBtn.addEventListener("click", () => handlers.onAddToCart(product));
     actions.appendChild(addBtn);
+  }
+
+  const productId = Number(product.product_id ?? product.id);
+
+  if (!inStock && productId) {
+    const alertBtn = createEl("button", {
+      className: "btn btn-outline btn-sm",
+      text: "Tekrar Stokta Haber Ver",
+      attrs: { type: "button" },
+    });
+    alertBtn.addEventListener("click", async () => {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast("Stok bildirimi almak için giriş yapmalısınız.", { type: "warning" });
+        return;
+      }
+      alertBtn.disabled = true;
+      try {
+        const res = await requestStockAlert(productId);
+        showToast(res.message || "Stok bildirimi talebiniz alındı.", { type: "success" });
+        alertBtn.textContent = "Bildirim Talebi Alındı";
+      } catch (err) {
+        showToast(err.message || "Stok bildirimi oluşturulamadı.", { type: "danger" });
+        alertBtn.disabled = false;
+      }
+    });
+    actions.appendChild(alertBtn);
+  }
+
+  if (productId) {
+    let isFavorited = Boolean(handlers.isFavorited ?? product.is_favorited);
+    const favBtn = createEl("button", {
+      className: "btn-favorite",
+      text: isFavorited ? "♥ Favoride" : "♡ Favorile",
+      attrs: {
+        type: "button",
+        "aria-pressed": isFavorited ? "true" : "false",
+        "aria-label": `${product.name || "Ürün"} favorilere ekle/çıkar`,
+      },
+    });
+    favBtn.addEventListener("click", async () => {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast("Ürünleri favorilere eklemek için giriş yapmalısınız.", { type: "warning" });
+        return;
+      }
+      favBtn.disabled = true;
+      try {
+        if (isFavorited) {
+          const res = await removeFavoriteProduct(productId);
+          isFavorited = false;
+          showToast(res.message || "Ürün favorilerinizden çıkarıldı.", { type: "info" });
+        } else {
+          const res = await addFavoriteProduct(productId);
+          isFavorited = true;
+          showToast(res.message || "Ürün favorilerinize eklendi.", { type: "success" });
+        }
+        favBtn.setAttribute("aria-pressed", isFavorited ? "true" : "false");
+        favBtn.textContent = isFavorited ? "♥ Favoride" : "♡ Favorile";
+        if (typeof handlers.onFavoriteChange === "function") {
+          handlers.onFavoriteChange(productId, isFavorited);
+        }
+      } catch (err) {
+        showToast(err.message || "Favori işlemi tamamlanamadı.", { type: "danger" });
+      } finally {
+        favBtn.disabled = false;
+      }
+    });
+    actions.appendChild(favBtn);
   }
 
   if (typeof handlers.onSmartFilter === "function") {

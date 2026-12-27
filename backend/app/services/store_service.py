@@ -19,12 +19,17 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Order, OrderItem
+from app.models.engagement import QrScanEvent
 from app.models.store import Store, StoreVerification
 from app.models.user import User
 from app.services.notification_service import notify_store_verification
+from app.utils.qr_generator import render_qr_poster_png, render_qr_poster_svg
 from app.schemas.common import PaginationMeta, PaginationParams
 from app.schemas.store import (
     PendingStoreItemResponse,
+    QrPosterFormat,
+    QrPosterTarget,
+    QrSourceType,
     StoreAnalyticsResponse,
     StoreCreateRequest,
     StoreDetailResponse,
@@ -626,7 +631,12 @@ def verify_store_by_admin(
     return _to_detail_response(db, store)
 
 
-def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
+def get_public_store_by_slug(
+    db: Session,
+    *,
+    slug: str,
+    qr_source: QrSourceType | None = None,
+) -> StorePublicResponse:
     """Herkese açık mağaza vitrinini TTL önbellekleme ve açık kolon seçimiyle döndürür."""
     normalized_slug = slug.strip().lower()
     cache_key = store_slug_cache_key(normalized_slug)
@@ -638,6 +648,10 @@ def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
             .where(Store.slug == normalized_slug, Store.is_published.is_(True))
             .values(view_count=Store.view_count + 1)
         )
+        if qr_source is not None:
+            cached_store_id = cached_data.get("id")
+            if isinstance(cached_store_id, int):
+                db.add(QrScanEvent(store_id=cached_store_id, source=qr_source))
         db.commit()
         return StorePublicResponse.model_validate(cached_data)
 
@@ -664,6 +678,8 @@ def get_public_store_by_slug(db: Session, *, slug: str) -> StorePublicResponse:
         .where(Store.id == store.id)
         .values(view_count=Store.view_count + 1)
     )
+    if qr_source is not None:
+        db.add(QrScanEvent(store_id=store.id, source=qr_source))
     db.commit()
 
     raw_counts = _fetch_product_counts_by_store(db, [store.id]).get(store.id)
@@ -843,6 +859,15 @@ def get_merchant_store_analytics(
         else Decimal("0.00")
     )
 
+    qr_stats = db.execute(
+        select(
+            func.coalesce(func.sum(case((QrScanEvent.source == "qr_vitrin", 1), else_=0)), 0),
+            func.coalesce(func.sum(case((QrScanEvent.source == "qr_arka_raf", 1), else_=0)), 0),
+        ).where(QrScanEvent.store_id == store.id)
+    ).first()
+    qr_vitrin_scan_count = int(qr_stats[0] or 0) if qr_stats else 0
+    qr_arka_raf_scan_count = int(qr_stats[1] or 0) if qr_stats else 0
+
     return StoreAnalyticsResponse(
         store_id=store.id,
         store_name=store.name,
@@ -871,4 +896,46 @@ def get_merchant_store_analytics(
         back_shelf_order_item_count=back_shelf_order_item_count,
         back_shelf_order_share_percent=back_shelf_order_share_percent,
         back_shelf_completed_revenue=back_shelf_completed_revenue,
+        qr_vitrin_scan_count=qr_vitrin_scan_count,
+        qr_arka_raf_scan_count=qr_arka_raf_scan_count,
+        total_qr_scan_count=qr_vitrin_scan_count + qr_arka_raf_scan_count,
     )
+
+
+def get_merchant_qr_poster(
+    db: Session,
+    *,
+    current_user: User,
+    target: QrPosterTarget = "vitrin",
+    fmt: QrPosterFormat = "png",
+    base_url: str = "https://pazarist.local",
+) -> tuple[bytes, str, str]:
+    """Esnafın mağazası için yazdırılabilir PNG veya SVG vitrin QR afişi üretir."""
+    store = _get_owned_store_or_404(db, current_user=current_user)
+    clean_base = base_url.rstrip("/")
+    if target == "arka_raf":
+        display_path = f"/magaza/{store.slug}?tab=arka_raf"
+        qr_url = f"{clean_base}/magaza/{store.slug}?tab=arka_raf&src=qr_arka_raf"
+    else:
+        display_path = f"/magaza/{store.slug}"
+        qr_url = f"{clean_base}/magaza/{store.slug}?src=qr_vitrin"
+
+    if fmt == "svg":
+        content = render_qr_poster_svg(
+            qr_url=qr_url,
+            display_path=display_path,
+            store_name=store.name,
+            target=target,
+        )
+        media_type = "image/svg+xml"
+    else:
+        content = render_qr_poster_png(
+            qr_url=qr_url,
+            display_path=display_path,
+            store_name=store.name,
+            target=target,
+        )
+        media_type = "image/png"
+
+    filename = f"pazarist-qr-{store.slug}-{target}.{fmt}"
+    return content, media_type, filename

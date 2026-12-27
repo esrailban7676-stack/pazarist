@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select, update
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session, load_only
 
 from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
-from app.models.engagement import Notification
+from app.models.engagement import FavoriteProduct, Notification, StockAlert
 from app.models.smart_filter import WaitlistItem
 from app.models.user import User
 from app.schemas.common import PaginationMeta, PaginationParams
@@ -27,6 +28,8 @@ NOTIFICATION_META: dict[str, tuple[str, str]] = {
     "store_verified": ("store", "shield-check"),
     "store_verification_rejected": ("store", "shield-alert"),
     "waitlist_unlocked": ("waitlist", "clock"),
+    "product_restocked": ("stock", "package-check"),
+    "price_dropped": ("price", "tag"),
 }
 
 
@@ -295,6 +298,99 @@ def notify_waitlist_unlocked(
         ),
         target_url=f"/bekleme-listesi/{waitlist_item_id}",
     )
+
+
+def trigger_product_restock_notifications(
+    db: Session,
+    *,
+    product_id: int,
+    product_slug: str,
+    product_name: str,
+    store_name: str,
+    merchant_user_id: int,
+) -> int:
+    """Tükenen ürün tekrar stoğa girdiğinde stok uyarısı ve favori müşterilerine bildirim üretir."""
+    alert_user_ids = list(
+        db.scalars(
+            select(StockAlert.user_id).where(
+                StockAlert.product_id == product_id,
+                StockAlert.is_active.is_(True),
+            )
+        ).all()
+    )
+    fav_user_ids = list(
+        db.scalars(
+            select(FavoriteProduct.user_id).where(
+                FavoriteProduct.product_id == product_id,
+            )
+        ).all()
+    )
+
+    recipient_ids = sorted(
+        {uid for uid in (*alert_user_ids, *fav_user_ids) if uid != merchant_user_id}
+    )
+    for uid in recipient_ids:
+        create_notification(
+            db,
+            user_id=uid,
+            notification_type="product_restocked",
+            title="Takip ettiğiniz ürün tekrar stokta!",
+            message=(
+                f"'{store_name}' mağazasındaki '{product_name}' ürünü yeniden stoğa girdi. "
+                "Tükenmeden inceleyebilirsiniz."
+            ),
+            target_url=f"/urun/{product_slug}?product_id={product_id}",
+        )
+
+    if alert_user_ids:
+        db.execute(
+            update(StockAlert)
+            .where(
+                StockAlert.product_id == product_id,
+                StockAlert.is_active.is_(True),
+            )
+            .values(is_active=False, notified_at=utc_now())
+        )
+
+    return len(recipient_ids)
+
+
+def trigger_price_drop_notifications(
+    db: Session,
+    *,
+    product_id: int,
+    product_slug: str,
+    product_name: str,
+    old_price: Decimal,
+    new_price: Decimal,
+    merchant_user_id: int,
+) -> int:
+    """Ürün fiyatı en az %5 düştüğünde favori müşterilerine bildirim üretir."""
+    if old_price <= Decimal("0") or new_price > old_price * Decimal("0.95"):
+        return 0
+
+    discount_pct = int(((old_price - new_price) / old_price * Decimal("100")).quantize(Decimal("1")))
+    fav_user_ids = list(
+        db.scalars(
+            select(FavoriteProduct.user_id).where(
+                FavoriteProduct.product_id == product_id,
+            )
+        ).all()
+    )
+    recipient_ids = sorted({uid for uid in fav_user_ids if uid != merchant_user_id})
+    for uid in recipient_ids:
+        create_notification(
+            db,
+            user_id=uid,
+            notification_type="price_dropped",
+            title=f"Favori ürününüzde %{discount_pct} fiyat düşüşü!",
+            message=(
+                f"'{product_name}' ürününün fiyatı {old_price:.2f} TL'den "
+                f"{new_price:.2f} TL'ye düştü."
+            ),
+            target_url=f"/urun/{product_slug}?product_id={product_id}",
+        )
+    return len(recipient_ids)
 
 
 def sync_expired_waitlist_notifications(db: Session, *, user_id: int) -> int:

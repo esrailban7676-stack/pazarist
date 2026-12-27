@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_roles
@@ -11,6 +11,9 @@ from app.models.user import User
 from app.schemas.commerce import OrderResponse, OrderStatus, OrderStatusUpdateRequest
 from app.schemas.common import ApiResponse, PaginatedResponse, PaginationParams
 from app.schemas.store import (
+    QrPosterFormat,
+    QrPosterTarget,
+    QrSourceType,
     StoreAnalyticsResponse,
     StoreCreateRequest,
     StoreDetailResponse,
@@ -21,6 +24,7 @@ from app.schemas.store import (
 from app.services.order_service import list_merchant_orders, update_merchant_order_status
 from app.services.store_service import (
     create_store_for_merchant,
+    get_merchant_qr_poster,
     get_merchant_store,
     get_merchant_store_analytics,
     get_public_store_by_slug,
@@ -165,6 +169,46 @@ def update_my_store_visibility_endpoint(
         success=True,
         message=message,
         data=store,
+    )
+
+
+@router.get(
+    "/me/qr-poster",
+    summary="Esnafın mağaza veya arka raf vitrini için yazdırılabilir PNG/SVG QR afişi üretir",
+)
+def get_my_store_qr_poster_endpoint(
+    request: Request,
+    target: QrPosterTarget = Query(
+        default="vitrin",
+        description="QR hedefi: vitrin (/magaza/{slug}) veya arka_raf (/magaza/{slug}?tab=arka_raf)",
+    ),
+    format: QrPosterFormat = Query(
+        default="png",
+        description="Çıktı formatı: png veya svg",
+    ),
+    download: bool = Query(
+        default=True,
+        description="True ise dosya indirme (attachment), False ise tarayıcı içi önizleme (inline)",
+    ),
+    current_user: User = Depends(require_roles("esnaf")),
+    db: Session = Depends(get_db),
+) -> Response:
+    base_url = str(request.base_url).rstrip("/")
+    content, media_type, filename = get_merchant_qr_poster(
+        db,
+        current_user=current_user,
+        target=target,
+        fmt=format,
+        base_url=base_url,
+    )
+    disposition = "attachment" if download else "inline"
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'{disposition}; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
     )
 
 
@@ -316,9 +360,13 @@ def get_public_store_by_slug_endpoint(
         pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
         description="Mağaza URL slug değeri",
     ),
+    src: QrSourceType | None = Query(
+        default=None,
+        description="QR ziyaret kaynağı (qr_vitrin veya qr_arka_raf)",
+    ),
     db: Session = Depends(get_db),
 ) -> ApiResponse[StorePublicResponse]:
-    store = get_public_store_by_slug(db, slug=slug)
+    store = get_public_store_by_slug(db, slug=slug, qr_source=src)
     return ApiResponse[StorePublicResponse](
         success=True,
         message="Mağaza vitrin bilgileri başarıyla getirildi.",

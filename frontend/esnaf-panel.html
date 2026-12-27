@@ -138,6 +138,15 @@
           >
             Soru-Cevap Yönetimi
           </button>
+          <button
+            id="mp-tab-qr"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Vitrin QR Afişi
+          </button>
         </div>
 
         <section id="mp-section-products" class="stack">
@@ -200,6 +209,54 @@
         <section id="mp-section-questions" class="stack" hidden>
           <div id="mp-questions-list" class="stack"></div>
           <div id="mp-questions-pagination"></div>
+        </section>
+
+        <section id="mp-section-qr" class="stack" hidden>
+          <div class="card card-lg stack">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="font-size: var(--text-lg)">
+                  Vitrin QR Afişini İndir / Yazdır
+                </h2>
+                <p class="section-subtitle">
+                  Fiziksel mağaza camınıza veya tezgâhınıza asarak müşterilerinizi doğrudan dijital vitrininize ve arka rafınıza yönlendirin.
+                </p>
+              </div>
+              <span id="qr-scan-summary-badge" class="badge badge-info">Toplam QR Tarama: 0</span>
+            </div>
+
+            <div class="qr-poster-grid">
+              <article class="qr-poster-card">
+                <h3 style="margin: 0; font-size: var(--text-base)">Ana Vitrin QR Afişi</h3>
+                <p class="meta-text" style="margin: 0">
+                  Müşterileri doğrudan mağazanızın ana vitrinine yönlendirir.
+                </p>
+                <div id="qr-preview-vitrin" class="qr-preview-box">
+                  <span class="meta-text">Önizleme yükleniyor...</span>
+                </div>
+                <div class="cluster">
+                  <button id="qr-dl-vitrin-png" class="btn btn-sm" type="button">PNG İndir</button>
+                  <button id="qr-dl-vitrin-svg" class="btn btn-outline btn-sm" type="button">SVG İndir</button>
+                  <button id="qr-print-vitrin" class="btn btn-secondary btn-sm" type="button">Yazdır</button>
+                </div>
+              </article>
+
+              <article class="qr-poster-card">
+                <h3 style="margin: 0; font-size: var(--text-base)">Arka Raftaki Ürünlerimizi Keşfet QR</h3>
+                <p class="meta-text" style="margin: 0">
+                  Müşterileri doğrudan arka rafta sergilenen özel ürünlerinize yönlendirir.
+                </p>
+                <div id="qr-preview-arka-raf" class="qr-preview-box">
+                  <span class="meta-text">Önizleme yükleniyor...</span>
+                </div>
+                <div class="cluster">
+                  <button id="qr-dl-arka-png" class="btn btn-sm" type="button">PNG İndir</button>
+                  <button id="qr-dl-arka-svg" class="btn btn-outline btn-sm" type="button">SVG İndir</button>
+                  <button id="qr-print-arka" class="btn btn-secondary btn-sm" type="button">Yazdır</button>
+                </div>
+              </article>
+            </div>
+          </div>
         </section>
       </div>
     </main>

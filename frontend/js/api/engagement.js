@@ -5,11 +5,13 @@
 
 import {
   CART_ENDPOINTS,
+  FAVORITE_ENDPOINTS,
   NOTIFICATION_ENDPOINTS,
   ORDER_ENDPOINTS,
   PRODUCT_ENDPOINTS,
   QUESTION_ENDPOINTS,
   SMART_FILTER_ENDPOINTS,
+  STOCK_ALERT_ENDPOINTS,
   STORE_ENDPOINTS,
   WAITLIST_ENDPOINTS,
 } from "../config.js";
@@ -193,4 +195,38 @@ export async function markNotificationRead(notificationId) {
 export async function markAllNotificationsRead() {
   const res = await apiPatch(NOTIFICATION_ENDPOINTS.readAll, {}, { auth: true });
   return res;
+}
+
+/* --- Faz 11: Favori Mağazalar, Favori Ürünler ve Tekrar Stokta Uyarısı --- */
+
+export async function addFavoriteStore(storeId) {
+  return apiPost(FAVORITE_ENDPOINTS.storeById(storeId), {}, { auth: true });
+}
+
+export async function removeFavoriteStore(storeId) {
+  return apiDelete(FAVORITE_ENDPOINTS.storeById(storeId), { auth: true });
+}
+
+export async function listFavoriteStores({ page = 1, limit = 20 } = {}) {
+  return apiGet(`${FAVORITE_ENDPOINTS.stores}${buildQueryString({ page, limit })}`, {
+    auth: true,
+  });
+}
+
+export async function addFavoriteProduct(productId) {
+  return apiPost(FAVORITE_ENDPOINTS.productById(productId), {}, { auth: true });
+}
+
+export async function removeFavoriteProduct(productId) {
+  return apiDelete(FAVORITE_ENDPOINTS.productById(productId), { auth: true });
+}
+
+export async function listFavoriteProducts({ page = 1, limit = 20 } = {}) {
+  return apiGet(`${FAVORITE_ENDPOINTS.products}${buildQueryString({ page, limit })}`, {
+    auth: true,
+  });
+}
+
+export async function requestStockAlert(productId) {
+  return apiPost(STOCK_ALERT_ENDPOINTS.create(productId), {}, { auth: true });
 }

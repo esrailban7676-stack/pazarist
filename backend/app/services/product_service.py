@@ -32,7 +32,11 @@ from app.services.media_service import (
     delete_product_image_files,
     validate_and_save_product_image,
 )
-from app.services.notification_service import notify_low_stock
+from app.services.notification_service import (
+    notify_low_stock,
+    trigger_price_drop_notifications,
+    trigger_product_restock_notifications,
+)
 from app.utils.sanitize import sanitize_plain_text
 from app.utils.slug import generate_unique_product_slug
 
@@ -398,6 +402,8 @@ def update_merchant_product(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_price = Decimal(product.price)
+    old_stock = int(product.stock_quantity)
     fields_set = payload.model_fields_set
 
     if "category_id" in fields_set:
@@ -462,6 +468,34 @@ def update_merchant_product(
     if "shelf_note" in fields_set:
         product.shelf_note = payload.shelf_note
 
+    is_publicly_visible = (
+        not product.is_deleted
+        and product.visibility_status in ("vitrin", "arka_raf")
+        and product.store is not None
+        and product.store.is_published
+    )
+    if is_publicly_visible:
+        if old_stock == 0 and int(product.stock_quantity) > 0:
+            trigger_product_restock_notifications(
+                db,
+                product_id=product.id,
+                product_slug=product.slug,
+                product_name=product.name,
+                store_name=product.store.name,
+                merchant_user_id=product.store.owner_id,
+            )
+        new_price = Decimal(product.price)
+        if new_price <= old_price * Decimal("0.95"):
+            trigger_price_drop_notifications(
+                db,
+                product_id=product.id,
+                product_slug=product.slug,
+                product_name=product.name,
+                old_price=old_price,
+                new_price=new_price,
+                merchant_user_id=product.store.owner_id,
+            )
+
     store_slug = product.store.slug
     db.commit()
     invalidate_store_cache(store_slug)
@@ -506,6 +540,7 @@ def update_merchant_product_stock(
     product = _get_owned_product_or_error(
         db, product_id=product_id, current_user=current_user
     )
+    old_stock = int(product.stock_quantity)
 
     if payload.delta is not None:
         next_stock = int(product.stock_quantity) + int(payload.delta)
@@ -537,6 +572,23 @@ def update_merchant_product_stock(
             product_name=product.name,
             stock_quantity=int(product.stock_quantity),
             low_stock_threshold=int(product.low_stock_threshold),
+        )
+
+    if (
+        old_stock == 0
+        and int(product.stock_quantity) > 0
+        and not product.is_deleted
+        and product.visibility_status in ("vitrin", "arka_raf")
+        and product.store is not None
+        and product.store.is_published
+    ):
+        trigger_product_restock_notifications(
+            db,
+            product_id=product.id,
+            product_slug=product.slug,
+            product_name=product.name,
+            store_name=product.store.name,
+            merchant_user_id=product.store.owner_id,
         )
 
     store_slug = product.store.slug
