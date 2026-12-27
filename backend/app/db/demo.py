@@ -96,9 +96,91 @@ STORES = [
         ("Masa lambası", "510.00", 5, "vitrin", "Üç kademeli LED."),
         ("Örgülü şarj kablosu 2 m", "160.00", 28, "vitrin", "Kopmaya dayanıklı."),
      ]),
+    ("Koza Tuhafiye", "tuhafiye-ve-tekstil", ("Bursa", "Osmangazi", "Çekirge"), "Çekirge Caddesi 54", "09:30", "19:00", "1111110", True,
+     "İpeğin memleketinden", "İpek iplik, eşarp ve nakış malzemesi. Renk tutturmak istersen kumaşını yanında getir.", [
+        ("İpek nakış ipliği", "85.00", 40, "vitrin", "8 metre, 60 renk seçeneği."),
+        ("İpek eşarp", "980.00", 6, "vitrin", "90 x 90 cm, elde kıvrılmış kenar."),
+        ("Nakış kasnağı", "120.00", 13, "vitrin", "Kayın ağacı, 20 cm."),
+     ]),
+    ("Portakal Oyuncak", "oyuncak-ve-hobi", ("Antalya", "Muratpaşa", "Kılınçarslan"), "Hesapçı Sokak 19", "10:00", "21:00", "1111111", False,
+     "Oyun hiç bitmesin", "Kutu oyunları, uçurtma ve boyama setleri. Cumartesileri dükkânın önünde oyun masası kuruyoruz.", [
+        ("Mangala", "360.00", 8, "vitrin", "Ceviz görünümlü, taşları içinde."),
+        ("Uçurtma", "190.00", 15, "vitrin", "Bez gövdeli, 100 metre ipli."),
+        ("Ahşap boyama seti", "240.00", 10, "vitrin", "Altı figür, 12 renk boya."),
+     ]),
+    ("Yayla Kitabevi", "kirtasiye-ve-kitap", ("Trabzon", "Ortahisar", "Kemerkaya"), "Kahramanmaraş Caddesi 37", "09:00", "20:00", "1111110", True,
+     "Yağmurlu günlerin durağı", "Karadeniz üzerine kitaplar, defterler ve harita. Aradığın baskı yoksa senin için soruştururuz.", [
+        ("Karadeniz gezi defteri", "130.00", 20, "vitrin", "Kraft kapak, 120 yaprak."),
+        ("Çocuk masalları seçkisi", "175.00", 9, "vitrin", "Resimli, sert kapak."),
+        ("Eski Trabzon kartpostalları", "90.00", 4, "arka_raf", "On adet, tıpkıbasım."),
+     ]),
+    ("Beyaz Taş", "butik-ve-aksesuar", ("Eskişehir", "Odunpazarı", "Paşa"), "Türkmen Hoca Sokak 11", "10:00", "19:00", "0111111", True,
+     "Lületaşından takılar", "Lületaşını atölyede ıslakken oyuyor, kuruyunca parlatıyoruz. Her parça elde yapıldığı için tek.", [
+        ("Lületaşı kolye", "480.00", 7, "vitrin", "Gümüş zincirli, damla biçimli."),
+        ("Lületaşı küpe", "340.00", 9, "vitrin", "Hafif, günlük kullanıma uygun."),
+        ("Lületaşı tespih", "890.00", 2, "arka_raf", "33 taneli, elde tornalanmış."),
+     ]),
+    ("Volt Tamir", "elektronik-ve-aksesuar", ("Konya", "Selçuklu", "Nişantaş"), "Nişantaş Sokak 8", "09:00", "19:30", "1111110", True,
+     "Küçük parça, uzun ömür", "Pil, kumanda, kulaklık ve küçük ev aletlerinin yedek parçası. Bozulanı atmadan önce bir uğra.", [
+        ("Kablolu kulaklık", "290.00", 18, "vitrin", "Mikrofonlu, örgü kablolu."),
+        ("Şarjlı pil (4 adet)", "320.00", 21, "vitrin", "AA boy, 2000 mAh."),
+        ("Masa radyosu", "760.00", 3, "arka_raf", "FM, pille ve fişle çalışır."),
+     ]),
+    ("Telkâri Dilek", "butik-ve-aksesuar", ("Mardin", "Artuklu", "Ulucami"), "1. Cadde 126", "09:30", "19:30", "1111111", True,
+     "Gümüşü ip gibi örenler", "Telkâri yüzük, kolye ve bileklikleri tezgâhta kendimiz örüyoruz. Ölçüne göre yapmak bir hafta sürer.", [
+        ("Telkâri kolye", "1250.00", 4, "vitrin", "925 ayar gümüş, elde örülmüş."),
+        ("Telkâri bileklik", "980.00", 5, "vitrin", "Ayarlanabilir kilitli."),
+        ("Telkâri yüzük", "640.00", 8, "vitrin", "Ölçüne göre büyütülür."),
+     ]),
+    ("Sur Hırdavat", "hirdavat-ve-nalbur", ("Diyarbakır", "Sur", "Cami Kebir"), "Gazi Caddesi 73", "08:00", "18:30", "1111110", False,
+     "Ustaların uğradığı yer", "El aleti, menteşe, kilit ve boya. Yaptığın işi anlat, doğru malzemeyi birlikte seçelim.", [
+        ("Dövme demir kapı kolu", "350.00", 9, "vitrin", "Siyah, vidaları içinde."),
+        ("Çekiç", "230.00", 14, "vitrin", "500 gram, ahşap saplı."),
+        ("Şerit metre 5 m", "110.00", 26, "vitrin", "Kilitli, kemer klipsli."),
+     ]),
+    ("Bostanlı Kitabevi", "kirtasiye-ve-kitap", ("İzmir", "Karşıyaka", "Bostanlı"), "Cemal Gürsel Caddesi 210", "10:00", "21:00", "1111111", True,
+     "Kahveni al, rafı karıştır", "Yeni ve ikinci el kitap, dergi, defter. Okuduğun kitabı getir, yenisinden düşelim.", [
+        ("Ciltli not defteri", "165.00", 17, "vitrin", "Lastikli, 160 yaprak."),
+        ("Kitap ayracı seti", "70.00", 33, "vitrin", "Beş farklı desen."),
+        ("İkinci el polisiye paketi", "180.00", 2, "arka_raf", "Üç kitap, temiz durumda."),
+     ]),
+    ("Boğaz Seramik", "zuccaciye-ve-ev-esyasi", ("Çanakkale", "Merkez", "Kemalpaşa"), "Çarşı Caddesi 28", "09:30", "19:00", "1111110", True,
+     "Çamurdan sofraya", "Geleneksel Çanakkale seramiğinden kâse, sürahi ve tabak. Hepsi dükkânın fırınından çıkıyor.", [
+        ("Seramik kâse", "280.00", 16, "vitrin", "El boyaması, 14 cm."),
+        ("Seramik sürahi", "620.00", 5, "vitrin", "1 litre, sırlı."),
+        ("Servis tabağı", "450.00", 7, "vitrin", "28 cm, mavi çiçekli."),
+     ]),
+    ("Antep Baharat", "aktar-ve-dogal-urunler", ("Gaziantep", "Şahinbey", "Bey"), "Eski Saray Caddesi 45", "08:30", "19:30", "1111110", True,
+     "Güneşte kuruyan lezzet", "Kurutmalık, salça ve baharat. Hepsini Antep köylerinden, tanıdığımız üreticiden alıyoruz.", [
+        ("Antep fıstığı 250 g", "390.00", 24, "vitrin", "Kavrulmuş, az tuzlu."),
+        ("Biber salçası 700 g", "210.00", 19, "vitrin", "Güneşte kurutulmuş, orta acı."),
+        ("Kurutmalık patlıcan", "150.00", 12, "vitrin", "50 adet, ipe dizili."),
+     ]),
 ]
-OWNERS = ["Hasan Demir", "Nane Yıldız", "Defne Aksoy", "Sevgi Kurt", "Rıza Çelik", "Ece Tunç", "Murat Ege", "Oya Şahin"]
+OWNERS = ["Hasan Demir", "Nane Yıldız", "Defne Aksoy", "Sevgi Kurt", "Rıza Çelik", "Ece Tunç", "Murat Ege", "Oya Şahin",
+          "İpek Uysal", "Kerem Aydın", "Temel Uzun", "Gül Sezer", "Halil Koçak", "Dilek Aslan", "Baran Toprak",
+          "Nehir Özkan", "Suna Er", "Mehmet Polat"]
 CUSTOMERS = ["Ayşe Kaya", "Can Yılmaz", "Zeynep Arslan", "Emre Doğan"]
+
+# (müşteri, dükkân, kaç gün önce, durum, [(ürün sırası, adet)])
+ORDERS = [
+    (0, 0, 13, "tamamlandi", [(0, 1)]), (1, 0, 11, "tamamlandi", [(1, 1)]),
+    (2, 0, 9, "tamamlandi", [(0, 2)]), (3, 0, 7, "tamamlandi", [(2, 1), (4, 1)]),
+    (1, 0, 5, "tamamlandi", [(0, 1)]), (2, 0, 4, "tamamlandi", [(4, 2)]),
+    (3, 0, 2, "tamamlandi", [(0, 1), (2, 1)]), (1, 0, 1, "hazirlaniyor", [(1, 1)]),
+    (0, 0, 0, "beklemede", [(2, 1)]), (2, 0, 0, "beklemede", [(0, 1)]),
+    (0, 1, 6, "tamamlandi", [(0, 1), (1, 2)]), (3, 1, 3, "tamamlandi", [(2, 1)]),
+    (0, 2, 1, "teslime_hazir", [(0, 3)]), (1, 2, 8, "tamamlandi", [(1, 1)]),
+    (2, 3, 6, "tamamlandi", [(0, 4)]), (3, 5, 5, "tamamlandi", [(0, 1)]),
+    (1, 6, 10, "tamamlandi", [(0, 1)]), (2, 7, 4, "tamamlandi", [(0, 1)]),
+    (1, 8, 9, "tamamlandi", [(0, 3)]), (2, 9, 12, "tamamlandi", [(0, 1)]),
+    (3, 10, 7, "tamamlandi", [(0, 1)]), (2, 11, 15, "tamamlandi", [(1, 1)]),
+    (1, 12, 6, "tamamlandi", [(1, 2)]), (3, 13, 14, "tamamlandi", [(0, 1)]),
+    (1, 13, 8, "tamamlandi", [(2, 1)]), (3, 14, 5, "tamamlandi", [(1, 1)]),
+    (2, 15, 3, "tamamlandi", [(0, 1), (1, 2)]), (1, 16, 11, "tamamlandi", [(0, 2)]),
+    (2, 17, 4, "tamamlandi", [(0, 1)]), (3, 17, 2, "tamamlandi", [(1, 2)]),
+]
+
 REVIEWS = [
     (5, "Cezve harika, kahvenin köpüğü bile değişti."),
     (5, "Çok ilgiliydi, aradığımı hemen buldu."),
@@ -110,14 +192,14 @@ REVIEWS = [
 
 
 def seed_demo(db: Session) -> bool:
-    """Örnek içeriği bir kez ekler; daha önce eklendiyse hiçbir şeye dokunmaz."""
+    """Örnek içeriği bir kez ekler; daha önce eklendiyse yalnızca sonradan yazılan örnek dükkânları tamamlar."""
     if get_settings().app_env == "production":
         raise RuntimeError("Örnek veriler canlı ortama yüklenemez: parolaları herkes bilir.")
+    now = utc_now()
     if db.scalar(select(User.id).where(User.email.in_((DEMO_CUSTOMER, DEMO_MERCHANT)))) is not None:
-        return False
+        return _add_later_stores(db, now)
 
     seed_database(db)
-    now = utc_now()
     joined = now - timedelta(days=60)
     password_hash = hash_password(DEMO_PASSWORD)
 
@@ -127,18 +209,18 @@ def seed_demo(db: Session) -> bool:
         return row
 
     customers = [
-        user(DEMO_CUSTOMER if i == 0 else f"musteri{i + 1}@pazarist.com", name, "musteri")
+        user(_customer_email(i), name, "musteri")
         for i, name in enumerate(CUSTOMERS)
     ]
     owners = [
-        user(DEMO_MERCHANT if i == 0 else f"esnaf{i + 1}@pazarist.com", name, "esnaf")
+        user(_owner_email(i), name, "esnaf")
         for i, name in enumerate(OWNERS)
     ]
     applicant = user("basvuru@pazarist.com", "Selin Koç", "esnaf")
     db.flush()
 
     categories = {slug: cid for slug, cid in db.execute(select(Category.slug, Category.id))}
-    stores, shelves = _add_stores(db, owners, categories, now)
+    stores, shelves = _add_stores(db, dict(enumerate(owners)), categories, now)
     ayse = customers[0]
     _add_orders(db, customers, stores, shelves, now)
     _add_extras(db, customers, stores, shelves, categories, now)
@@ -171,6 +253,47 @@ def seed_demo(db: Session) -> bool:
     return True
 
 
+def _customer_email(index: int) -> str:
+    return DEMO_CUSTOMER if index == 0 else f"musteri{index + 1}@pazarist.com"
+
+
+def _owner_email(index: int) -> str:
+    return DEMO_MERCHANT if index == 0 else f"esnaf{index + 1}@pazarist.com"
+
+
+def _add_later_stores(db: Session, now: datetime) -> bool:
+    """Veritabanı eski bir sürümle hazırlandıysa listeye sonradan giren dükkânları ekler."""
+    known = {
+        user.email: user
+        for user in db.scalars(select(User).where(User.email.like("%@pazarist.com")))
+    }
+    customers = [known.get(_customer_email(i)) for i in range(len(CUSTOMERS))]
+    missing = [i for i in range(len(OWNERS)) if _owner_email(i) not in known]
+    if not missing or None in customers:
+        return False
+    joined = now - timedelta(days=60)
+    password_hash = hash_password(DEMO_PASSWORD)
+    owners = {
+        i: User(
+            email=_owner_email(i), password_hash=password_hash, full_name=OWNERS[i], role="esnaf",
+            terms_accepted_at=joined, created_at=joined,
+        )
+        for i in missing
+    }
+    db.add_all(owners.values())
+    db.flush()
+    categories = {slug: cid for slug, cid in db.execute(select(Category.slug, Category.id))}
+    stores, shelves = _add_stores(db, owners, categories, now)
+    _add_orders(db, customers, stores, shelves, now)
+    db.add_all(
+        PriceHistory(product_id=product.id, price=product.price, changed_at=product.created_at)
+        for shelf in shelves.values()
+        for product in shelf
+    )
+    db.commit()
+    return True
+
+
 def _free_slug(db: Session, name: str) -> str:
     base = slugify_tr(name)
     slug, n = base, 2
@@ -180,18 +303,20 @@ def _free_slug(db: Session, name: str) -> str:
 
 
 def _add_stores(
-    db: Session, owners: list[User], categories: dict[str, int], now: datetime
-) -> tuple[list[Store], list[list[Product]]]:
-    stores: list[Store] = []
-    shelves: list[list[Product]] = []
-    for i, (owner, row) in enumerate(zip(owners, STORES, strict=True)):
+    db: Session, owners: dict[int, User], categories: dict[str, int], now: datetime
+) -> tuple[dict[int, Store], dict[int, list[Product]]]:
+    """Sahibi verilen örnek dükkânları açar; anahtarlar STORES sırasıdır."""
+    stores: dict[int, Store] = {}
+    shelves: dict[int, list[Product]] = {}
+    for i, owner in owners.items():
+        row = STORES[i]
         name, category, (city, district, neighborhood), address, opens, closes, days, delivers, tagline, about, goods = row
         store = Store(
             owner_id=owner.id, name=name, slug=_free_slug(db, name), tagline=tagline, description=about,
             city=city, district=district, neighborhood=neighborhood, address=address,
             primary_category_id=categories[category], sale_highlights=[g[0] for g in goods[:3]], opens_at=opens, closes_at=closes, open_days=days,
             offers_pickup=True, offers_local_delivery=delivers,
-            verification_status="onaylandi", is_published=True, view_count=180 - i * 17,
+            verification_status="onaylandi", is_published=True, view_count=max(180 - i * 17, 24 + i),
             created_at=now - timedelta(days=58 - i),
         )
         db.add(store)
@@ -208,29 +333,19 @@ def _add_stores(
             for n, (title, price, stock, place, text) in enumerate(goods)
         ]
         db.add_all(shelf)
-        stores.append(store)
-        shelves.append(shelf)
+        stores[i] = store
+        shelves[i] = shelf
     db.flush()
     return stores, shelves
 
 
 def _add_orders(
-    db: Session, customers: list[User], stores: list[Store], shelves: list[list[Product]], now: datetime
+    db: Session, customers: list[User], stores: dict[int, Store], shelves: dict[int, list[Product]], now: datetime
 ) -> None:
-    # (müşteri, dükkân, kaç gün önce, durum, [(ürün sırası, adet)])
-    plan = [
-        (0, 0, 13, "tamamlandi", [(0, 1)]), (1, 0, 11, "tamamlandi", [(1, 1)]),
-        (2, 0, 9, "tamamlandi", [(0, 2)]), (3, 0, 7, "tamamlandi", [(2, 1), (4, 1)]),
-        (1, 0, 5, "tamamlandi", [(0, 1)]), (2, 0, 4, "tamamlandi", [(4, 2)]),
-        (3, 0, 2, "tamamlandi", [(0, 1), (2, 1)]), (1, 0, 1, "hazirlaniyor", [(1, 1)]),
-        (0, 0, 0, "beklemede", [(2, 1)]), (2, 0, 0, "beklemede", [(0, 1)]),
-        (0, 1, 6, "tamamlandi", [(0, 1), (1, 2)]), (3, 1, 3, "tamamlandi", [(2, 1)]),
-        (0, 2, 1, "teslime_hazir", [(0, 3)]), (1, 2, 8, "tamamlandi", [(1, 1)]),
-        (2, 3, 6, "tamamlandi", [(0, 4)]), (3, 5, 5, "tamamlandi", [(0, 1)]),
-        (1, 6, 10, "tamamlandi", [(0, 1)]), (2, 7, 4, "tamamlandi", [(0, 1)]),
-    ]
     ratings: dict[int, list[int]] = {}
-    for n, (who, where, days_ago, state, lines) in enumerate(plan):
+    for n, (who, where, days_ago, state, lines) in enumerate(ORDERS):
+        if where not in stores:
+            continue
         store = stores[where]
         placed = now - timedelta(days=days_ago, minutes=17 * (n % 5) + 5)
         items = [
@@ -267,7 +382,7 @@ def _add_orders(
 
 
 def _add_extras(
-    db: Session, customers: list[User], stores: list[Store], shelves: list[list[Product]],
+    db: Session, customers: list[User], stores: dict[int, Store], shelves: dict[int, list[Product]],
     categories: dict[str, int], now: datetime,
 ) -> None:
     ayse, can, zeynep, emre = customers
@@ -334,7 +449,7 @@ def _add_extras(
 
 
 def _add_neighborhood(
-    db: Session, customers: list[User], stores: list[Store], shelves: list[list[Product]],
+    db: Session, customers: list[User], stores: dict[int, Store], shelves: dict[int, list[Product]],
     categories: dict[str, int], now: datetime,
 ) -> None:
     """Faz 12-20 bölümleri boş görünmesin: tamir, askıda ürün, usta hikâyesi, kupon, paket, seçki."""
@@ -385,7 +500,7 @@ def _add_neighborhood(
     )
     # Gerçek indirim örneği: fiyat geçmişi son 30 günde düşüşü gösterir
     tray = shelves[0][1]
-    for shelf in shelves:
+    for shelf in shelves.values():
         for product in shelf:
             first_price = Decimal("990.00") if product is tray else product.price
             db.add(PriceHistory(product_id=product.id, price=first_price, changed_at=product.created_at))

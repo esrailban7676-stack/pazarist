@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token
 from app.db import demo
+from app.db.seed_locations import TURKEY_DISTRICTS
 from app.db.base import utc_now
 from app.models.commerce import Order
 from app.models.store import Store
@@ -206,3 +207,27 @@ def test_search_handles_turkish_letters(client: TestClient, demo_db: Session) ->
         assert expected in [item["name"] for item in items], term
     assert client.get("/api/v1/search/products", params={"q": "%"}).json()["items"] == []
     assert client.get("/api/v1/discover/stores", params={"q": "tık tık"}).json()["total_count"] == 1
+
+
+def test_all_provinces_and_districts_are_listed(client: TestClient, demo_db: Session) -> None:
+    cities = client.get("/api/v1/locations/cities").json()["data"]
+    assert len(cities) == 81
+    assert sum(len(districts) for districts in TURKEY_DISTRICTS.values()) == 973
+    assert next(c for c in cities if c["city"] == "İstanbul")["district_count"] == 39
+    districts = client.get("/api/v1/locations/districts", params={"city": "Rize"}).json()["data"]
+    assert "Çamlıhemşin" in [d["district"] for d in districts]
+    # Mahallesi bilinmeyen ilçe boş satır göstermez
+    empty = client.get("/api/v1/locations/neighborhoods", params={"city": "Rize", "district": "Pazar"})
+    assert empty.json()["data"] == []
+
+
+def test_older_demo_database_gets_later_stores(client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    all_stores, all_owners = demo.STORES, demo.OWNERS
+    monkeypatch.setattr(demo, "STORES", all_stores[:8])
+    monkeypatch.setattr(demo, "OWNERS", all_owners[:8])
+    assert demo.seed_demo(db_session) is True
+    monkeypatch.setattr(demo, "STORES", all_stores)
+    monkeypatch.setattr(demo, "OWNERS", all_owners)
+    assert demo.seed_demo(db_session) is True
+    assert demo.seed_demo(db_session) is False
+    assert client.get("/api/v1/discover/stores").json()["total_count"] == len(all_stores)
