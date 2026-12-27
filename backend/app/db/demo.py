@@ -197,7 +197,9 @@ def seed_demo(db: Session) -> bool:
         raise RuntimeError("Örnek veriler canlı ortama yüklenemez: parolaları herkes bilir.")
     now = utc_now()
     if db.scalar(select(User.id).where(User.email.in_((DEMO_CUSTOMER, DEMO_MERCHANT)))) is not None:
-        return _add_later_stores(db, now)
+        # `or` kullanılmaz: ikinci iş, ilki bir şey eklese de çalışmalı
+        changes = [_add_later_stores(db, now), _add_store_life(db, now), _refresh_demands(db, now)]
+        return any(changes[:2])
 
     seed_database(db)
     joined = now - timedelta(days=60)
@@ -250,6 +252,7 @@ def seed_demo(db: Session) -> bool:
         )
     )
     db.commit()
+    _add_store_life(db, now)
     return True
 
 
@@ -261,15 +264,22 @@ def _owner_email(index: int) -> str:
     return DEMO_MERCHANT if index == 0 else f"esnaf{index + 1}@pazarist.com"
 
 
+def _demo_customers(users: dict[str, User]) -> list[User]:
+    """Örnek müşteriler sırasıyla; hesabı silinmiş olanın yerine kalanlardan biri geçer."""
+    found = [users.get(_customer_email(i)) for i in range(len(CUSTOMERS))]
+    spare = next((user for user in found if user is not None), None)
+    return [user or spare for user in found] if spare is not None else []
+
+
 def _add_later_stores(db: Session, now: datetime) -> bool:
     """Veritabanı eski bir sürümle hazırlandıysa listeye sonradan giren dükkânları ekler."""
     known = {
         user.email: user
         for user in db.scalars(select(User).where(User.email.like("%@pazarist.com")))
     }
-    customers = [known.get(_customer_email(i)) for i in range(len(CUSTOMERS))]
+    customers = _demo_customers(known)
     missing = [i for i in range(len(OWNERS)) if _owner_email(i) not in known]
-    if not missing or None in customers:
+    if not missing or not customers:
         return False
     joined = now - timedelta(days=60)
     password_hash = hash_password(DEMO_PASSWORD)
@@ -292,6 +302,115 @@ def _add_later_stores(db: Session, now: datetime) -> bool:
     )
     db.commit()
     return True
+
+
+# Diğer illerdeki dükkânların tamir işleri, hikâyeleri, askıdaki ürünleri ve soruları (ürün adıyla bağlanır)
+LATER_REPAIRS = [
+    (8, "tuhafiye-ve-tekstil", "Kumaş ve nakış onarımı", "180", "500", 4, "Sökülen nakışı ve yırtılan ipeği aynı renkle örüyoruz."),
+    (11, "butik-ve-aksesuar", "Takı temizliği ve kilit değişimi", "100", "300", 2, "Kararan gümüşü parlatır, kopan zinciri ekleriz."),
+    (12, "elektronik-ve-aksesuar", "Radyo ve kulaklık tamiri", "150", "600", 3, "Önce ücretsiz bakarız, değmezse söyleriz."),
+    (14, "hirdavat-ve-nalbur", "Kilit ve menteşe tamiri", "120", "400", 1, "Zorlanan kilidi yağlar, gerekirse göbeğini değiştiririz."),
+    (16, "zuccaciye-ve-ev-esyasi", "Kırık seramik yapıştırma", "150", "450", 5, "Parçaları topla getir, izi görünmeyecek kadar ince birleştiririz."),
+]
+LATER_STORIES = [
+    (8, "İpek nakış ipliği", "Kozadan ipliğe", 26, "Bursa'da çocukken kozaların kaynayan suda çözülüşünü izlerdim. İpliği hâlâ aynı ustadan alıyorum, rengini ışığa tutup seçiyorum.", "Işıkta solmasın, kapalı kutuda sakla."),
+    (11, "Lületaşı kolye", "Islakken yumuşak, kuruyunca taş", 18, "Lületaşı topraktan ıslak çıkar, sabun gibi oyulur. Acele edersen çatlar. Bir kolye üç gün gölgede bekler.", "Parfümden uzak tut, kuru bezle sil."),
+    (13, "Telkâri kolye", "Gümüşü ip gibi örmek", 31, "Dedemden kalan tezgâhta teli saç inceliğine çekiyoruz. Bir çiçeğin yaprağı on beş dakika, bütün kolye iki gün sürer.", "Kararırsa karbonatlı suyla ov."),
+    (16, "Seramik kâse", "Çamur acele sevmez", 22, "Çark dönerken elini bir an kaçırırsan kâse yamulur. Yamulanları atmam, dükkânda çay içtiğim kâseler onlardır.", "Mikrodalgaya koyma, elde yıka."),
+    (17, "Kurutmalık patlıcan", "Ağustosta kurur, kışın pişer", 35, "Patlıcanı ağustos güneşinde ipe diziyoruz. Üç gün rüzgâr alırsa rengi kararmaz, kışın dolması mis gibi olur.", "Bez torbada, serin yerde sakla."),
+]
+LATER_SUSPENDED = [(10, "Çocuk masalları seçkisi", 1, 4, False), (17, "Biber salçası 700 g", 2, 3, True), (15, "Kitap ayracı seti", 3, 6, False)]
+LATER_QUESTIONS = [
+    (13, "Telkâri yüzük", 1, "Parmak ölçümü nasıl alacağım?", "Bir ipi parmağına dola, boyunu cetvelle ölç, bize yaz. Olmazsa ücretsiz büyütürüz."),
+    (12, "Masa radyosu", 3, "Yanında pil geliyor mu?", "Evet, dört pili içinde veriyoruz."),
+    (17, "Antep fıstığı 250 g", 2, "Bu yılın ürünü mü?", "Evet, eylül hasadı."),
+    (9, "Mangala", 1, "Kaç yaşından itibaren oynanır?", "Altı yaşından büyük çocuklar kolayca öğreniyor. Kuralları kutunun içinde yazılı."),
+]
+LATER_DEMANDS = [
+    (3, 13, "butik-ve-aksesuar", "Kopan gümüş kolyeye zincir", "50 cm, ince örgü olsun.", "400.00", 7),
+    (2, 17, "aktar-ve-dogal-urunler", "Ev yapımı biber salçası", "Üç kavanoz lazım, az tuzlu.", "700.00", 14),
+]
+
+
+def _add_store_life(db: Session, now: datetime) -> bool:
+    """Sonradan eklenen dükkânların bölümlerini bir kez doldurur; silinen ürün ya da dükkân atlanır."""
+    first_later = LATER_REPAIRS[0][0]
+    people = {user.email: user for user in db.scalars(select(User).where(User.email.like("%@pazarist.com")))}
+    customers = _demo_customers(people)
+    owners = {people[_owner_email(i)].id: i for i in range(first_later, len(OWNERS)) if _owner_email(i) in people}
+    stores = {owners[s.owner_id]: s for s in db.scalars(select(Store).where(Store.owner_id.in_(owners)))}
+    ids = [store.id for store in stores.values()]
+    if not stores or not customers or db.scalar(select(CraftStory.id).where(CraftStory.store_id.in_(ids)).limit(1)):
+        return False
+    products = {(p.store_id, p.name): p for p in db.scalars(select(Product).where(Product.store_id.in_(ids)))}
+    categories = {slug: cid for slug, cid in db.execute(select(Category.slug, Category.id))}
+
+    def product_of(where: int, name: str) -> Product | None:
+        return products.get((stores[where].id, name)) if where in stores else None
+
+    for where, category, title, low, high, days, text in LATER_REPAIRS:
+        if where in stores:
+            db.add(
+                RepairService(
+                    store_id=stores[where].id, category_id=categories[category], title=title, description=text,
+                    estimated_min_price=Decimal(low), estimated_max_price=Decimal(high), turnaround_days=days,
+                )
+            )
+    for where, name, title, years, text, tip in LATER_STORIES:
+        if (product := product_of(where, name)) is not None:
+            db.add(
+                CraftStory(
+                    store_id=product.store_id, product_id=product.id, title=title, story_text=text,
+                    care_tip=tip, years_of_craft=years, is_published=True,
+                )
+            )
+    for where, name, donor, count, hidden in LATER_SUSPENDED:
+        if (product := product_of(where, name)) is not None:
+            db.add(
+                SuspendedItem(
+                    store_id=product.store_id, product_id=product.id, donor_user_id=customers[donor].id,
+                    is_anonymous=hidden, quantity_total=count, quantity_remaining=count,
+                )
+            )
+    for n, (where, name, who, question, answer) in enumerate(LATER_QUESTIONS):
+        if (product := product_of(where, name)) is not None:
+            asked = now - timedelta(days=n + 2)
+            db.add(
+                Question(
+                    product_id=product.id, store_id=product.store_id, user_id=customers[who].id, status="yanitlandi",
+                    is_public=True, question_text=question, answer_text=answer,
+                    answered_at=asked + timedelta(hours=5), created_at=asked,
+                )
+            )
+    for who, where, category, title, text, budget, hours in LATER_DEMANDS:
+        if (store := stores.get(where)) is not None:
+            db.add(
+                DemandRequest(
+                    user_id=customers[who].id, category_id=categories[category], title=title, description=text,
+                    max_budget=Decimal(budget), created_at=now - timedelta(hours=hours), expires_at=now + timedelta(hours=60),
+                    city=store.city, district=store.district, neighborhood=store.neighborhood,
+                )
+            )
+    db.commit()
+    return True
+
+
+def _refresh_demands(db: Session, now: datetime) -> bool:
+    """Panodaki örnek istekler üç günde kapanır; sunum günü pano boş kalmasın diye yeniden açar."""
+    emails = [_customer_email(i) for i in range(len(CUSTOMERS))]
+    demands = db.scalars(
+        select(DemandRequest).where(
+            DemandRequest.user_id.in_(select(User.id).where(User.email.in_(emails))),
+            DemandRequest.status.in_(("acik", "suresi_doldu")),
+            DemandRequest.expires_at < now,
+        )
+    ).all()
+    for n, demand in enumerate(demands):
+        demand.status = "acik"
+        demand.created_at = now - timedelta(hours=3 + n * 4)
+        demand.expires_at = now + timedelta(hours=60)
+    db.commit()
+    return bool(demands)
 
 
 def _free_slug(db: Session, name: str) -> str:
