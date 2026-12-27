@@ -5,6 +5,7 @@
 | Proje Bilgisi | Açıklama |
 | :--- | :--- |
 | **Proje Adı** | Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu |
+| **Canlı Adres** | https://pazarist.onrender.com |
 | **Platform Kapsamı** | Responsive Web Dijital Vitrin, Esnaf Yönetim & Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
 | **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
 | **Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |

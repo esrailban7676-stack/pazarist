@@ -1,7 +1,6 @@
 # Pazarist güvenlik taraması raporu
 
-Tarih: 27 Aralık 2026. Tarama, projenin kendi bilgisayarda çalışan kopyasında yapıldı. Sunucuya kurulduktan sonra
-`scripts/guvenlik_tara.sh` ile tekrarlanmalı; sonuçları bu dosyanın sonuna eklenir.
+Tarih: 27 Aralık 2026. Tarama, projenin kendi bilgisayarda çalışan kopyasında yapıldı. Yayındaki sitenin denetimi en alttadır.
 
 ## Nasıl tarandı?
 
@@ -60,5 +59,20 @@ Nmap, OWASP ZAP, Lynis ve pip-audit henüz çalıştırılmadı: ilk üçü yay�
 - Kayıt sayfası "bu e-posta kayıtlı" der. Kullanım kolaylığı için; hız sınırı toplu denemeyi yavaşlatır.
 - E-posta adresi doğrulanmaz. İki aşamalı giriş yalnızca yönetici içindir ve kurulumda açılması gerekir.
 - Hız sınırı bellekte tutulur; bu yüzden sunucuda tek işçi (`--workers 1`) çalışır.
+
+## Yayındaki sitenin denetimi
+
+https://pazarist.onrender.com, 27 Aralık 2026 akşamı, tarayıcıdan denetlendi.
+
+| Denetim | Sonuç |
+| :--- | :--- |
+| HTTPS, `http://` ile girince yönlendirme | Çalışıyor |
+| CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP, CORP | Hepsi geliyor |
+| `/.env`, `/.git/config`, `/render.yaml`, veritabanı dosyası, `/docs`, `/openapi.json` | 404 |
+| Yönetici ucu ve profil ucu, girişsiz | 401 |
+| Örnek hesaba GitHub'da yazan yerel parolayla giriş | Reddedildi |
+
+Yayındaki kütüphaneler `requirements.txt` sürümleridir; 3, 4, 9 ve 13 numaralı bulgular orada kod önlemiyle karşılanır,
+yeni sürümlere geçiş yapılacak işler arasındadır. Nmap, ZAP ve Lynis çalıştırılmadı.
 
 Kapatılan maddelerin testleri `backend/tests/test_guvenlik.py` dosyasındadır.

@@ -15,8 +15,8 @@ Durum sütunu 27 Aralık 2026 tarihlidir. ✅ hazır, ⏳ yapılacak.
 | **D-a** | Her faz ayrı sohbette | Antigravity sohbetleri. GitHub'da izi: fazların ayrı commit'leri ve `faz_..._calistir` dallarının birleşmeleri | ✅ Sohbetler sunumda gösterilir |
 | **D-b** | Fazlar sırayla, yerelde hatasız | `PAZARIST-BASLAT.bat`, [`KURULUM.md`](./KURULUM.md) | ✅ |
 | **D-c** | Fonksiyonel ve uç durum testleri | `backend/tests` (her fazın kendi test dosyası var), `TESTLERI-CALISTIR.bat` | ✅ |
-| **E** | Yayın hataları giderilmiş, `.env` tamam, veritabanı geçişleri sorunsuz | [`.env.production.example`](../.env.production.example), `backend/alembic/versions`, [`GUVENLIK_RAPORU.md`](./GUVENLIK_RAPORU.md) | ✅ Uygulama canlı ayarla açıldı, 16 geçiş SQLite üzerinde çalıştı. MySQL denemesi sunucuda yapılacak |
-| **F** | Canlı sunucu, SSL, alan adı | [`render.yaml`](../render.yaml), [`UCRETSIZ_YAYIN.md`](./UCRETSIZ_YAYIN.md), [`CANLI_YAYIN_REHBERI.md`](./CANLI_YAYIN_REHBERI.md), [`sunucu_kur.sh`](../scripts/sunucu_kur.sh) | ⏳ Canlı adres buraya yazılacak |
+| **E** | Yayın hataları giderilmiş, `.env` tamam, veritabanı geçişleri sorunsuz | [`.env.production.example`](../.env.production.example), `backend/alembic/versions`, [`GUVENLIK_RAPORU.md`](./GUVENLIK_RAPORU.md) | ✅ Uygulama canlı ayarla açıldı, 16 geçiş SQLite üzerinde çalıştı. Canlı sitede SQLite var, MySQL/MariaDB henüz denenmedi |
+| **F** | Canlı sunucu, SSL, alan adı | [`render.yaml`](../render.yaml), [`UCRETSIZ_YAYIN.md`](./UCRETSIZ_YAYIN.md), [`CANLI_YAYIN_REHBERI.md`](./CANLI_YAYIN_REHBERI.md), [`sunucu_kur.sh`](../scripts/sunucu_kur.sh) | ✅ https://pazarist.onrender.com yayında, HTTPS çalışıyor. Ücretsiz alt alan adı ve SQLite kullanılıyor; yeni kayıtlar servis uyuyunca sıfırlanır |
 
 ## Faz ve test eşleşmesi
 

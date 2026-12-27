@@ -2,11 +2,14 @@
 
 > **"Yerel Esnafa Özgün Dijital Vitrin, Bilinçli Tüketiciye Akıllı Ürün Süzgeci"**
 >
+> **Canlı site:** https://pazarist.onrender.com (ücretsiz sunucu: bir süre girilmediyse ilk açılış yaklaşık 1 dakika sürer)
+>
 > **Hızlı Bağlantılar:** [`PROJE_MAKALESI.md`](./PROJE_MAKALESI.md) · [`docs/KURULUM.md` (Kurulum & Test)](./docs/KURULUM.md) · [Canlıya alma](./docs/CANLI_YAYIN_REHBERI.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [Onay çizelgesi (A–F)](./docs/ONAY_CIZELGESI.md) · [`TODO.md` (20 Faz Dizini)](./TODO.md) · [`docs/roadmap/README.md`](./docs/roadmap/README.md) · [Cursor Kuralları](./.cursor/rules/proje_kurallari.mdc) · [Antigravity Kuralları](./.antigravity/rules.md)
 
 | Proje Bilgisi | Açıklama |
 | :--- | :--- |
 | **Proje Adı** | Pazarist — Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu |
+| **Canlı Adres** | https://pazarist.onrender.com |
 | **Platform Kapsamı** | Responsive Web/PWA Dijital Vitrin, Esnaf Yönetim & BI Analitik Paneli, Konum Bazlı Keşif ve Akıllı Karar Destek Sistemi |
 | **Temel Amaç** | Küçük ve yerel esnafları düşük maliyetle dijital dünyaya taşımak; arka raflarda kalan ürünler dâhil tüm envanteri mahalle bazlı görünür kılarken, tüketicilerin dürtüsel harcamalarını azaltan akıllı ürün süzgeci ve 72 saatlik bekleme mekanizmasıyla bilinçli yerel alışverişi desteklemek |
 | **Sabit Teknoloji Yığını** | `Python 3.11+`, `FastAPI 0.115.6`, `SQLAlchemy 2.0.36`, `Pydantic 2.10.3`, `MySQL 8.0 / MariaDB 10.4.32`, `HTML5`, `CSS3`, `JavaScript ES2023+` |
