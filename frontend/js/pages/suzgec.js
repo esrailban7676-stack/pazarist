@@ -17,6 +17,8 @@ import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
+import { createJarFigure } from "../components/jarFigure.js";
+import { createProductFigure } from "../components/productFigure.js";
 import { showToast } from "../components/toast.js";
 
 const productSelect = document.getElementById("sf-product-select");
@@ -46,58 +48,68 @@ const urlProductId = new URLSearchParams(window.location.search).get("product_id
 let currentUser = null;
 let waitlistPage = 1;
 let countdownTimer = null;
+const MAX_PRODUCT_PAGES = 6;
+/** @type {Map<string, string>} ürün kimliği -> adı */
+const productNames = new Map();
+
+/** Kaydırıcıların 1-5 arası değerleri okunur sözlerle gösterilir. */
+const RANGES = [
+  [needInput, needVal, ["Hiç", "Az", "Biraz", "Çok", "Mutlaka lazım"]],
+  [budgetInput, budgetVal, ["Çok zorlar", "Zorlar", "İdare eder", "Uygun", "Çok rahat"]],
+  [usageInput, usageVal, ["Nadiren", "Yılda birkaç kez", "Ayda birkaç kez", "Her hafta", "Her gün"]],
+];
 
 function bindRangeLabels() {
-  needInput?.addEventListener("input", () => {
-    if (needVal) needVal.textContent = needInput.value;
-  });
-  budgetInput?.addEventListener("input", () => {
-    if (budgetVal) budgetVal.textContent = budgetInput.value;
-  });
-  usageInput?.addEventListener("input", () => {
-    if (usageVal) usageVal.textContent = usageInput.value;
-  });
+  for (const [slider, label, words] of RANGES) {
+    const show = () => {
+      label.textContent = words[Number(slider.value) - 1];
+      slider.setAttribute("aria-valuetext", label.textContent);
+    };
+    slider.addEventListener("input", show);
+    show();
+  }
+}
+
+/** Seçilen ürünün çizimi, puan çıkana kadar sonuç kutusunda durur. */
+function showChosenFigure() {
+  const box = document.getElementById("sf-figure");
+  if (!box) return;
+  const chosen = productNames.get(productSelect.value);
+  box.replaceChildren(chosen ? createProductFigure(chosen) : createJarFigure(0));
+}
+
+function addProductOption(product) {
+  productNames.set(String(product.id), product.name);
+  productSelect.appendChild(
+    createEl("option", {
+      text: `${product.name}, ${formatCurrency(product.price)}${product.store?.name ? ` (${product.store.name})` : ""}`,
+      attrs: { value: String(product.id) },
+    })
+  );
 }
 
 async function loadProductsForSelect() {
   try {
-    const res = await searchProducts({ limit: 30, page: 1 });
-    const items = res.items || [];
-    for (const p of items) {
-      productSelect.appendChild(
-        createEl("option", {
-          text: `${p.name}, ${formatCurrency(p.price)} (${p.store?.name || "Esnaf"})`,
-          attrs: { value: String(p.id) },
-        })
-      );
+    for (let page = 1; page <= MAX_PRODUCT_PAGES; page += 1) {
+      const res = await searchProducts({ limit: 50, page });
+      for (const product of res.items || []) if (!productNames.has(String(product.id))) addProductOption(product);
+      if (!res.pagination?.has_next) break;
     }
-
     if (urlProductId) {
-      const hasOption = Array.from(productSelect.options).some((o) => o.value === urlProductId);
-      if (!hasOption) {
-        try {
-          const p = await getPublicProduct(urlProductId);
-          productSelect.appendChild(
-            createEl("option", {
-              text: `${p.name}, ${formatCurrency(p.price)}`,
-              attrs: { value: String(p.id) },
-            })
-          );
-        } catch {
-          // ignore
-        }
-      }
+      if (!productNames.has(urlProductId)) await getPublicProduct(urlProductId).then(addProductOption, () => {});
       productSelect.value = urlProductId;
     }
   } catch {
-    // ignore
+    // Liste gelmezse form boş kalır; sayfanın kalanı çalışır
   }
+  showChosenFigure();
 }
 
 async function loadSummary() {
   if (!currentUser || currentUser.role !== "musteri") return;
   try {
     const s = await getSmartFilterSummary();
+    document.getElementById("summary-stats").hidden = false;
     if (statSavedTl) statSavedTl.textContent = formatCurrency(s.protected_budget_tl ?? s.prevented_impulse_spend_tl ?? 0);
     if (statEvalCount) statEvalCount.textContent = String(s.total_evaluated_count ?? s.total_evaluations ?? 0);
     if (statWaitActive) statWaitActive.textContent = String(s.active_waitlist_count ?? 0);
@@ -130,7 +142,7 @@ function renderEvaluationResult(data) {
         attrs: { style: "gap:0.25rem;flex:1" },
         children: [
           createEl("span", { className: `badge badge-${tone}`, text: data.recommendation_label }),
-          createEl("strong", { text: `${data.product_name} (${formatCurrency(data.product_price)})` }),
+          createEl("strong", { text: `${data.product_name}, ${formatCurrency(data.product_price)}` }),
           createEl("p", { className: "meta-text", text: data.savings_suggestion }),
           data.budget_context?.has_budget ? createEl("p", { className: "meta-text", text: `Bütçen: ${data.budget_context.advisory_message}` }) : null,
         ],
@@ -146,7 +158,7 @@ function renderEvaluationResult(data) {
   const actions = createEl("div", { className: "cluster" });
   const waitBtn = createEl("button", {
     className: "btn btn-secondary",
-    text: "72 Saat Bekleme Listesine Ekle",
+    text: "72 saat beklet",
     attrs: { type: "button" },
   });
   waitBtn.addEventListener("click", async () => {
@@ -157,7 +169,7 @@ function renderEvaluationResult(data) {
         score_id: data.score_id,
         note: data.user_note || null,
       });
-      showToast("Ürün 72 Saat Bekleme Listenize kilitlendi.", { type: "success" });
+      showToast("Ürün 72 saat bekleyecek, sonra karar senin.", { type: "success" });
       await Promise.all([loadWaitlist(), loadSummary()]);
     } catch (err) {
       showToast(err.message || "Bekleme listesine eklenemedi.", { type: "danger" });
@@ -167,12 +179,12 @@ function renderEvaluationResult(data) {
 
   const cartBtn = createEl("button", {
     className: "btn btn-outline",
-    text: "Yine de Sepete Ekle",
+    text: "Yine de sepete ekle",
     attrs: { type: "button" },
   });
   cartBtn.addEventListener("click", async () => {
     try {
-      const res = await addCartItem(data.product_id, 1);
+      await addCartItem(data.product_id, 1);
       showToast("Ürün sepete eklendi.", { type: "info" });
     } catch (err) {
       showToast(err.message || "Sepete eklenemedi.", { type: "danger" });
@@ -183,7 +195,7 @@ function renderEvaluationResult(data) {
   actions.appendChild(cartBtn);
 
   resultBox.appendChild(scoreBox);
-  resultBox.appendChild(createEl("h3", { text: "Skorlama Gerekçeleri", attrs: { style: "margin:0;font-size:1rem" } }));
+  resultBox.appendChild(createEl("h3", { text: "Neden bu puan?", attrs: { style: "margin:0;font-size:1rem" } }));
   resultBox.appendChild(reasonList);
   if (data.waitlist_action_hint) {
     resultBox.appendChild(
@@ -242,7 +254,7 @@ async function loadWaitlist() {
       title: "Müşteri girişi gerekli",
       description:
         "Bekleme listeni görmek için müşteri hesabınla giriş yap.",
-      actionLabel: "Giriş Yap",
+      actionLabel: "Giriş yap",
       actionHref: "./giris.html?next=/suzgec.html",
     });
     return;
@@ -264,7 +276,7 @@ async function loadWaitlist() {
         title: "Bekleme listen boş",
         description:
           "Kararsız kaldığın ürünü süzgeçten geçir, 72 saat burada beklesin.",
-        actionLabel: "Ürünleri Keşfet",
+        actionLabel: "Ürünlere bak",
         actionHref: "./kesif.html",
       });
       return;
@@ -272,10 +284,10 @@ async function loadWaitlist() {
 
     for (const item of items) {
       const statusBadgeMap = {
-        beklemede: { cls: "badge-warning", label: "72 Saat Beklemede" },
-        sure_doldu: { cls: "badge-info", label: "Süre Doldu — Karar Bekliyor" },
-        vazgecildi: { cls: "badge-success", label: "Vazgeçildi (Tasarruf)" },
-        satin_alindi: { cls: "badge-vitrin", label: "Satın Alındı" },
+        beklemede: { cls: "badge-warning", label: "Bekliyor" },
+        sure_doldu: { cls: "badge-info", label: "Süre doldu, karar senin" },
+        vazgecildi: { cls: "badge-success", label: "Vazgeçtin" },
+        satin_alindi: { cls: "badge-vitrin", label: "Aldın" },
       };
       const badgeInfo = statusBadgeMap[item.status] || { cls: "badge", label: item.status };
 
@@ -285,7 +297,7 @@ async function loadWaitlist() {
           children: [
             createEl("span", { className: `badge ${badgeInfo.cls}`, text: badgeInfo.label }),
             item.score !== null && item.score !== undefined
-              ? createEl("span", { className: "badge", text: `Skor: ${item.score}/100` })
+              ? createEl("span", { className: "badge", text: `${item.score} puan` })
               : null,
           ],
         }),
@@ -313,7 +325,7 @@ async function loadWaitlist() {
       if (item.status === "beklemede" || item.status === "sure_doldu") {
         const abandonBtn = createEl("button", {
           className: "btn btn-secondary btn-sm",
-          text: "Vazgeçtim (Tasarruf Et)",
+          text: "Vazgeçtim",
           attrs: { type: "button" },
         });
         abandonBtn.addEventListener("click", async () => {
@@ -331,7 +343,7 @@ async function loadWaitlist() {
 
         const buyBtn = createEl("button", {
           className: "btn btn-outline btn-sm",
-          text: "Satın Almaya Karar Verdim",
+          text: "Alacağım",
           attrs: { type: "button" },
         });
         buyBtn.addEventListener("click", async () => {
@@ -354,7 +366,7 @@ async function loadWaitlist() {
       delBtn.addEventListener("click", async () => {
         try {
           await deleteWaitlistItem(item.id);
-          showToast("Kayıt bekleme listenizden kaldırıldı.", { type: "info" });
+          showToast("Bekleme listenden kaldırıldı.", { type: "info" });
           await Promise.all([loadWaitlist(), loadSummary()]);
         } catch (err) {
           showToast(err.message || "Kaldırılamadı.", { type: "danger" });
@@ -370,7 +382,15 @@ async function loadWaitlist() {
       }
 
       children.push(actions);
-      waitlistGrid.appendChild(createEl("article", { className: "card stack", children }));
+      waitlistGrid.appendChild(
+        createEl("article", {
+          className: "card wait-card",
+          children: [
+            createEl("div", { className: "wait-figure", attrs: { "aria-hidden": "true" }, children: [createProductFigure(item.product_name)] }),
+            createEl("div", { className: "stack", children }),
+          ],
+        })
+      );
     }
 
     if (countdownTimer) clearInterval(countdownTimer);
@@ -393,7 +413,7 @@ form?.addEventListener("submit", async (e) => {
     return;
   }
   if (currentUser.role !== "musteri") {
-    showToast("Akıllı Ürün Süzgeci yalnızca müşteri hesapları içindir.", { type: "warning" });
+    showToast("Süzgeç müşteri hesabıyla çalışır.", { type: "warning" });
     return;
   }
   const productId = Number(productSelect?.value);
@@ -416,7 +436,7 @@ form?.addEventListener("submit", async (e) => {
       user_note: noteInput.value.trim() || null,
     });
     renderEvaluationResult(data);
-    showToast(`Bilinçli Satın Alma Skoru: ${data.score}/100`, { type: "success" });
+    showToast(`Puanın hazır: ${data.score} / 100`, { type: "success" });
     loadSummary();
   } catch (err) {
     showToast(err.message || "Skor hesaplanamadı.", { type: "danger" });
@@ -432,6 +452,7 @@ waitlistFilter?.addEventListener("change", () => {
 });
 
 bindRangeLabels();
+productSelect.addEventListener("change", showChosenFigure);
 
 initNavbar({ activePage: "suzgec" }).then(async (user) => {
   currentUser = user;

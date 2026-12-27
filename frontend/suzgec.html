@@ -27,26 +27,26 @@
         <p class="hero-lead">Birkaç soruyu yanıtla, ürüne ne kadar ihtiyacın olduğunu gör. Kararsızsan 72 saat beklet, vazgeçersen parası kumbarana düşsün.</p>
       </section>
 
-      <section id="summary-stats" class="grid-4" aria-label="Bilinçli Tüketim Özeti">
+      <section id="summary-stats" class="grid-4" aria-label="Süzgeç özetin" hidden>
         <article class="stat-card">
-          <p class="stat-label">Korunan Bütçe</p>
+          <p class="stat-label">Cebinde kalan</p>
           <p id="stat-saved-tl" class="stat-value">0,00 TL</p>
-          <p class="stat-hint">Vazgeçilen dürtüsel harcamalar</p>
+          <p class="stat-hint">Vazgeçtiğin ürünlerin parası</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Toplam Değerlendirme</p>
+          <p class="stat-label">Süzgeçten geçen</p>
           <p id="stat-eval-count" class="stat-value">0</p>
-          <p class="stat-hint">Akıllı Süzgeç analizi</p>
+          <p class="stat-hint">Sorularını yanıtladığın ürün</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">72 Saat Bekleyen</p>
+          <p class="stat-label">Şu an bekleyen</p>
           <p id="stat-wait-active" class="stat-value">0</p>
-          <p class="stat-hint">Aktif soğuma süreci</p>
+          <p class="stat-hint">72 saati dolmamış ürün</p>
         </article>
         <article class="stat-card">
-          <p class="stat-label">Vazgeçilen Ürün</p>
+          <p class="stat-label">Vazgeçtiğin</p>
           <p id="stat-abandoned" class="stat-value">0</p>
-          <p class="stat-hint">Bilinçli tasarruf kararı</p>
+          <p class="stat-hint">Almamaya karar verdiğin ürün</p>
         </article>
       </section>
 
@@ -58,7 +58,7 @@
 
           <form id="smart-filter-form" class="stack">
             <div class="form-group">
-              <label class="form-label" for="sf-product-select">Değerlendirilecek Ürün</label>
+              <label class="form-label" for="sf-product-select">Hangi ürün?</label>
               <select id="sf-product-select" class="select" required>
                 <option value="">Ürün seç</option>
               </select>
@@ -66,42 +66,42 @@
 
             <div class="form-group">
               <label class="form-label" for="sf-need">
-                Ne kadar ihtiyacın var?: <strong id="sf-need-val">3</strong> / 5
+                Ne kadar ihtiyacın var? <strong id="sf-need-val">Biraz</strong>
               </label>
               <input id="sf-need" type="range" min="1" max="5" value="3" />
             </div>
 
             <div class="form-group">
               <label class="form-label" for="sf-budget">
-                Bütçene uygun mu?: <strong id="sf-budget-val">3</strong> / 5
+                Bütçene uygun mu? <strong id="sf-budget-val">İdare eder</strong>
               </label>
               <input id="sf-budget" type="range" min="1" max="5" value="3" />
             </div>
 
             <div class="form-group">
               <label class="form-label" for="sf-usage">
-                Ne sıklıkla kullanırsın?: <strong id="sf-usage-val">3</strong> / 5
+                Ne sıklıkla kullanırsın? <strong id="sf-usage-val">Ayda birkaç kez</strong>
               </label>
               <input id="sf-usage" type="range" min="1" max="5" value="3" />
             </div>
 
             <label class="checkbox-row">
               <input id="sf-similar" type="checkbox" />
-              <span>Evde benzer bir ürüne zaten sahibim</span>
+              <span>Evde benzeri var</span>
             </label>
 
             <label class="checkbox-row">
               <input id="sf-planned" type="checkbox" />
-              <span>Bu alışverişi önceden planlamıştım</span>
+              <span>Bunu almayı önceden planlamıştım</span>
             </label>
 
             <div class="form-group">
-              <label class="form-label" for="sf-note">Kendime Düşünme Notu (İsteğe Bağlı)</label>
+              <label class="form-label" for="sf-note">Kendine not (istersen)</label>
               <textarea
                 id="sf-note"
                 class="textarea"
                 maxlength="300"
-                placeholder="Örn: Bu ayki mutfak bütçemden sonra gerçekten gerekli mi?"
+                placeholder="Eskisi hâlâ çalışıyor, acelesi var mı?"
               ></textarea>
             </div>
 
@@ -116,12 +116,8 @@
             Sonuç
           </h2>
           <div id="sf-result-box" class="stack">
-            <div class="empty-state">
-              <h3 class="empty-state-title">Henüz skor hesaplanmadı</h3>
-              <p class="empty-state-desc">
-                Bir ürün seçip soruları yanıtla, 0-100 arası skorunu burada gör.
-              </p>
-            </div>
+            <div id="sf-figure" class="sf-figure" aria-hidden="true"></div>
+            <p id="sf-hint">Bir ürün seç, soruları yanıtla. 100 üzerinden puanı burada çıkar.</p>
           </div>
         </section>
       </div>
@@ -137,11 +133,11 @@
           <div class="form-group" style="min-width: 200px">
             <label class="sr-only" for="waitlist-status-filter">Durum filtresi</label>
             <select id="waitlist-status-filter" class="select">
-              <option value="">Tümü</option>
-              <option value="beklemede">Beklemede (Kilitli)</option>
-              <option value="sure_doldu">Süresi Doldu</option>
+              <option value="">Hepsi</option>
+              <option value="beklemede">Bekliyor</option>
+              <option value="sure_doldu">Süresi doldu</option>
               <option value="vazgecildi">Vazgeçildi</option>
-              <option value="satin_alindi">Satın Alındı</option>
+              <option value="satin_alindi">Alındı</option>
             </select>
           </div>
         </div>

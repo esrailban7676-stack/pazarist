@@ -35,12 +35,12 @@ PAYMENT_METHOD_LABELS: dict[str, str] = {
 }
 
 ORDER_STATUS_LABELS: dict[str, str] = {
-    "beklemede": "Sipariş Alındı (Onay Bekliyor)",
-    "onaylandi": "Esnaf Tarafından Onaylandı",
-    "hazirlaniyor": "Sipariş Hazırlanıyor",
-    "teslime_hazir": "Teslime Hazır",
+    "beklemede": "Onay bekliyor",
+    "onaylandi": "Onaylandı",
+    "hazirlaniyor": "Hazırlanıyor",
+    "teslime_hazir": "Teslime hazır",
     "tamamlandi": "Tamamlandı",
-    "iptal": "İptal Edildi",
+    "iptal": "İptal edildi",
 }
 
 
@@ -300,6 +300,7 @@ class OrderResponse(BaseModel):
     status: OrderStatus
     status_label: str
     can_customer_cancel: bool
+    has_review: bool = False
     allowed_next_statuses: list[OrderStatus]
     timeline: list[OrderTimelineStep]
     items: list[OrderItemResponse]

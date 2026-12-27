@@ -590,44 +590,6 @@
   color: var(--color-text-muted);
 }
 
-/* Sipariş Zaman Çizelgesi */
-.timeline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  list-style: none;
-  padding: 0;
-  margin: var(--space-2) 0 0;
-}
-
-.timeline-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  background-color: var(--color-surface-muted);
-  color: var(--color-text-muted);
-}
-
-.timeline-step.is-done {
-  background-color: var(--color-success-bg);
-  color: var(--color-success);
-}
-
-.timeline-step.is-current {
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-}
-
-.timeline-step.is-cancelled {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger);
-}
-
 /* Duyarlı Bilgi Kutusu */
 .alert {
   padding: var(--space-2);

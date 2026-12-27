@@ -11,6 +11,7 @@ import {
 import { applyCouponToCart } from "../api/promotions.js";
 import { renderEmptyState } from "../components/emptyState.js";
 import { initNavbar } from "../components/navbar.js";
+import { createProductFigure } from "../components/productFigure.js";
 import { showToast } from "../components/toast.js";
 
 const cartContent = document.getElementById("cart-content");
@@ -166,12 +167,14 @@ function renderCart(cart) {
             className: "cluster",
             attrs: { style: "justify-content:space-between" },
             children: [
+              createEl("div", { className: "cart-figure", attrs: { "aria-hidden": "true" }, children: [createProductFigure(item.product_name)] }),
               createEl("div", {
+                attrs: { style: "flex:1 1 200px" },
                 children: [
                   createEl("strong", { text: item.product_name }),
                   createEl("p", {
                     className: "meta-text",
-                    text: `Birim: ${formatCurrency(item.unit_price)} · Toplam: ${formatCurrency(item.line_total)}`,
+                    text: `${formatCurrency(item.unit_price)} x ${item.quantity} = ${formatCurrency(item.line_total)}`,
                   }),
                   item.availability_message
                     ? createEl("p", { className: "form-error", text: item.availability_message })

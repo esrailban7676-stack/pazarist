@@ -14,6 +14,7 @@ from app.core.dependencies import verify_ownership
 from app.db.base import utc_now
 from app.models.catalog import Product
 from app.models.commerce import Cart, CartItem, Order, OrderItem
+from app.models.engagement import Review
 from app.models.promotions import Coupon, CouponUsage
 from app.models.smart_filter import WaitlistItem
 from app.models.store import Store
@@ -162,7 +163,7 @@ def _to_order_response(order: Order) -> OrderResponse:
             store_name=store.name,
             store_address=store_full_address,
             instructions=(
-                f"Mağazada teslim alırken '{order.pickup_code}' kodunu esnafa göstermeniz yeterlidir."
+                f"Mağazada teslim alırken '{order.pickup_code}' kodunu esnafa göstermen yeterlidir."
             ),
         )
 
@@ -267,7 +268,7 @@ def create_order_from_cart(
         if cart is None:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Sipariş oluşturmak için sepetinizde en az bir ürün bulunmalıdır.",
+                detail="Sipariş oluşturmak için sepetinde en az bir ürün bulunmalıdır.",
             )
 
         cart_rows = db.execute(
@@ -283,7 +284,7 @@ def create_order_from_cart(
         if not cart_rows:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Sepetiniz boş. Sipariş vermek için önce sepete ürün ekleyin.",
+                detail="Sepetin boş. Sipariş vermek için önce sepete ürün ekle.",
             )
 
         distinct_store_ids = sorted({row[1] for row in cart_rows})
@@ -291,7 +292,7 @@ def create_order_from_cart(
             if payload.store_id not in distinct_store_ids:
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="Seçilen mağazaya ait ürün sepetinizde bulunamadı.",
+                    detail="Seçilen mağazaya ait ürün sepetinde bulunamadı.",
                 )
             target_store_id = payload.store_id
         else:
@@ -299,8 +300,8 @@ def create_order_from_cart(
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail=(
-                        "Sepetinizde birden fazla mağazaya ait ürün bulunuyor. "
-                        "Lütfen sipariş vermek istediğiniz mağazayı (`store_id`) seçin."
+                        "Sepetinde birden fazla mağazaya ait ürün bulunuyor. "
+                        "Sipariş vermek istediğin mağazayı (`store_id`) seç."
                     ),
                 )
             target_store_id = distinct_store_ids[0]
@@ -375,7 +376,7 @@ def create_order_from_cart(
             ):
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail="Sepetinizdeki bir ürün artık satışta değil. Lütfen sepetinizi güncelleyin.",
+                    detail="Sepetindeki bir ürün artık satışta değil. Sepetini güncelle.",
                 )
 
             if product.stock_quantity < cart_item.quantity:
@@ -384,7 +385,7 @@ def create_order_from_cart(
                     detail=(
                         f"'{product.name}' ürünü için stok yetersiz "
                         f"(mevcut: {product.stock_quantity} adet, istenen: {cart_item.quantity} adet). "
-                        "Siparişiniz oluşturulmadı."
+                        "Siparişin oluşturulmadı."
                     ),
                 )
 
@@ -403,7 +404,7 @@ def create_order_from_cart(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=(
                         f"'{product.name}' ürünü için stok yetersiz. "
-                        "Siparişiniz oluşturulmadı."
+                        "Siparişin oluşturulmadı."
                     ),
                 )
             db.refresh(product, attribute_names=["stock_quantity"])
@@ -592,7 +593,13 @@ def list_customer_orders(
         .limit(pagination.limit)
     ).all()
 
-    items = [_to_order_response(order) for order in orders]
+    reviewed = set(
+        db.scalars(select(Review.order_id).where(Review.order_id.in_([order.id for order in orders])))
+    )
+    items = [
+        _to_order_response(order).model_copy(update={"has_review": order.id in reviewed})
+        for order in orders
+    ]
     meta = PaginationMeta.from_query(
         page=pagination.page,
         limit=pagination.limit,
@@ -616,7 +623,7 @@ def get_customer_order_detail(
     if order is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aradığınız sipariş kaydı bulunamadı.",
+            detail="Aradığın sipariş kaydı bulunamadı.",
         )
 
     verify_ownership(
@@ -659,7 +666,7 @@ def cancel_customer_order(
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=(
-                    f"Siparişiniz '{current_label}' aşamasında olduğu için iptal edilemez. "
+                    f"Siparişin '{current_label}' aşamasında olduğu için iptal edilemez. "
                     "Yalnızca onay bekleyen siparişler müşteri tarafından iptal edilebilir."
                 ),
             )
@@ -693,7 +700,7 @@ def _get_owned_store_id(db: Session, *, current_user: User) -> int:
     if store_id is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Henüz bir mağaza profiliniz bulunmuyor.",
+            detail="Henüz bir mağaza profilin bulunmuyor.",
         )
     return int(store_id)
 
@@ -757,7 +764,7 @@ def update_merchant_order_status(
         if order.store_id != store_id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Başka bir mağazaya ait siparişi yönetme yetkiniz bulunmuyor.",
+                detail="Başka bir mağazaya ait siparişi yönetme yetkin bulunmuyor.",
             )
 
         allowed = ORDER_STATUS_TRANSITIONS.get(order.status, ())

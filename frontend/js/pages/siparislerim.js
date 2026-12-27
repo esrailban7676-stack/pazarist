@@ -14,7 +14,9 @@ import { openModal } from "../components/modal.js";
 import { initNavbar } from "../components/navbar.js";
 import { renderPagination } from "../components/pagination.js";
 import { renderSkeletonCards } from "../components/skeleton.js";
+import { createProductFigure } from "../components/productFigure.js";
 import { showToast } from "../components/toast.js";
+import { confirmButton } from "../utils/ui.js";
 
 const listEl = document.getElementById("orders-list");
 const paginationEl = document.getElementById("orders-pagination");
@@ -22,31 +24,108 @@ const statusFilter = document.getElementById("orders-status-filter");
 
 let page = 1;
 
-const TIMELINE_STEPS = [
-  { key: "beklemede", label: "Sipariş Alındı" },
-  { key: "onaylandi", label: "Onaylandı" },
-  { key: "hazirlaniyor", label: "Hazırlanıyor" },
-  { key: "teslime_hazir", label: "Teslime Hazır" },
-  { key: "tamamlandi", label: "Tamamlandı" },
+const STEPS = [
+  ["beklemede", "Alındı"],
+  ["onaylandi", "Onaylandı"],
+  ["hazirlaniyor", "Hazırlanıyor"],
+  ["teslime_hazir", "Hazır"],
+  ["tamamlandi", "Teslim edildi"],
 ];
 
-function buildTimeline(currentStatus) {
-  const ul = createEl("ul", { className: "timeline", attrs: { "aria-label": "Sipariş süreci" } });
-  if (currentStatus === "iptal") {
-    ul.appendChild(
-      createEl("li", { className: "timeline-step is-cancelled", text: "Sipariş İptal Edildi" })
+/** Süren siparişin nerede olduğunu gösteren yol çizgisi. */
+function buildProgress(status) {
+  const current = STEPS.findIndex(([key]) => key === status);
+  return createEl("ol", {
+    className: "order-steps",
+    attrs: { "aria-label": "Sipariş nerede?" },
+    children: STEPS.map(([, label], i) =>
+      createEl("li", {
+        className: i < current ? "is-done" : i === current ? "is-current" : "",
+        text: label,
+        attrs: { "aria-current": i === current ? "step" : null },
+      })
+    ),
+  });
+}
+
+/** Siparişteki ürünlerin çizimleri; dörtten fazlası sayıyla yazılır. */
+function buildPictures(items) {
+  const extra = items.length - 3;
+  return createEl("div", {
+    className: "order-pictures",
+    attrs: { "aria-hidden": "true" },
+    children: [
+      ...items.slice(0, 3).map((item) => createProductFigure(item.product_name_snapshot)),
+      extra > 0 ? createEl("span", { text: `+${extra}` }) : null,
+    ],
+  });
+}
+
+function orderCard(order) {
+  const items = order.items || [];
+  const isOpen = !["tamamlandi", "iptal"].includes(order.status);
+  const actions = [];
+  if (order.can_customer_cancel) {
+    actions.push(
+      confirmButton("Siparişi iptal et", "Evet, iptal et", async (el) => {
+        el.disabled = true;
+        try {
+          await cancelMyOrder(order.id);
+          showToast("Sipariş iptal edildi.", { type: "info" });
+          loadOrders();
+        } catch (err) {
+          showToast(err.message || "Sipariş iptal edilemedi.", { type: "danger" });
+          el.disabled = false;
+        }
+      })
     );
-    return ul;
+  }
+  if (order.status === "tamamlandi" && !order.has_review) {
+    const review = createEl("button", { className: "btn", text: "Değerlendir", attrs: { type: "button" } });
+    review.addEventListener("click", () => openReviewModal(order));
+    actions.push(review);
   }
 
-  const currentIndex = TIMELINE_STEPS.findIndex((s) => s.key === currentStatus);
-  TIMELINE_STEPS.forEach((step, idx) => {
-    let cls = "timeline-step";
-    if (idx < currentIndex) cls += " is-done";
-    else if (idx === currentIndex) cls += " is-current";
-    ul.appendChild(createEl("li", { className: cls, text: step.label }));
+  return createEl("article", {
+    className: isOpen ? "order-card is-open" : "order-card",
+    children: [
+      buildPictures(items),
+      createEl("div", {
+        className: "order-main",
+        children: [
+          createEl("h2", {
+            children: [
+              createEl("a", { text: order.store_name, attrs: { href: `./magaza.html?slug=${encodeURIComponent(order.store_slug)}` } }),
+            ],
+          }),
+          createEl("p", { text: items.map((it) => (it.quantity > 1 ? `${it.quantity} ${it.product_name_snapshot}` : it.product_name_snapshot)).join(", ") }),
+          createEl("p", {
+            className: "meta-text",
+            text: [formatDateTime(order.created_at), order.status !== "iptal" && order.payment_method_label, order.order_number].filter(Boolean).join(", "),
+          }),
+          order.delivery_address ? createEl("p", { className: "meta-text", text: `Teslimat adresi: ${order.delivery_address}` }) : null,
+        ],
+      }),
+      createEl("div", {
+        className: "order-side",
+        children: [
+          createEl("strong", { className: "order-total", text: formatCurrency(order.total_amount) }),
+          createEl("span", {
+            className: `badge ${order.status === "iptal" ? "badge-danger" : order.status === "tamamlandi" ? "badge-success" : "badge-info"}`,
+            text: order.has_review ? "Değerlendirdin" : order.status_label || order.status,
+          }),
+        ],
+      }),
+      isOpen ? buildProgress(order.status) : null,
+      isOpen && order.pickup_code
+        ? createEl("p", {
+            className: "order-code",
+            children: [createEl("span", { text: "Dükkânda bu kodu göster" }), createEl("strong", { text: order.pickup_code })],
+          })
+        : null,
+      actions.length ? createEl("div", { className: "cluster order-actions", children: actions }) : null,
+    ],
   });
-  return ul;
 }
 
 function openReviewModal(order) {
@@ -141,99 +220,15 @@ async function loadOrders() {
     if (items.length === 0) {
       clearElement(paginationEl);
       renderEmptyState(listEl, {
-        title: "Sipariş bulunamadı",
-        description: "Bu listede henüz siparişin yok.",
+        title: statusFilter?.value ? "Bu durumda siparişin yok" : "Henüz siparişin yok",
+        description: "Beğendiğini sepete at, hazır olunca dükkândan al.",
         actionLabel: "Dükkânları gez",
         actionHref: "./kesif.html",
       });
       return;
     }
 
-    for (const order of items) {
-      const itemsSummary = (order.items || [])
-        .map((it) => `${it.product_name_snapshot} × ${it.quantity}`)
-        .join(", ");
-
-      const actions = createEl("div", { className: "cluster" });
-      if (order.status === "beklemede") {
-        const cancelBtn = createEl("button", {
-          className: "btn btn-danger btn-sm",
-          text: "Siparişi iptal et",
-          attrs: { type: "button" },
-        });
-        cancelBtn.addEventListener("click", async () => {
-          cancelBtn.disabled = true;
-          try {
-            const cRes = await cancelMyOrder(order.id);
-            showToast("Sipariş iptal edildi.", { type: "info" });
-            loadOrders();
-          } catch (err) {
-            showToast(err.message || "Sipariş iptal edilemedi.", { type: "danger" });
-            cancelBtn.disabled = false;
-          }
-        });
-        actions.appendChild(cancelBtn);
-      }
-
-      if (order.status === "tamamlandi") {
-        const reviewBtn = createEl("button", {
-          className: "btn btn-secondary btn-sm",
-          text: "Değerlendir",
-          attrs: { type: "button" },
-        });
-        reviewBtn.addEventListener("click", () => openReviewModal(order));
-        actions.appendChild(reviewBtn);
-      }
-
-      const cardChildren = [
-        createEl("div", {
-          className: "cluster",
-          attrs: { style: "justify-content:space-between" },
-          children: [
-            createEl("div", {
-              className: "cluster",
-              children: [
-                createEl("strong", { text: `${order.store_name}, sipariş ${order.id}` }),
-                createEl("span", { className: "badge badge-info", text: order.status_label || order.status }),
-              ],
-            }),
-            createEl("strong", {
-              className: "product-price",
-              text: formatCurrency(order.total_amount),
-            }),
-          ],
-        }),
-        createEl("p", { className: "meta-text", text: `Tarih: ${formatDateTime(order.created_at)}` }),
-        itemsSummary ? createEl("p", { text: `Ürünler: ${itemsSummary}`, attrs: { style: "margin:0" } }) : null,
-      ];
-
-      if (order.payment_method_label && order.status !== "iptal") {
-        cardChildren.push(createEl("p", { className: "meta-text", text: `Ödeme: ${order.payment_method_label}` }));
-      }
-
-      if (order.pickup_code && order.status !== "tamamlandi" && order.status !== "iptal") {
-        cardChildren.push(
-          createEl("div", {
-            className: "alert alert-success",
-            text: `Teslim alırken bu kodu göster: ${order.pickup_code}`,
-          })
-        );
-      } else if (order.delivery_address) {
-        cardChildren.push(
-          createEl("p", {
-            className: "meta-text",
-            text: `Teslimat Adresi: ${order.delivery_address}`,
-          })
-        );
-      }
-
-      cardChildren.push(buildTimeline(order.status));
-      if (actions.childNodes.length > 0) {
-        cardChildren.push(actions);
-      }
-
-      listEl.appendChild(createEl("article", { className: "card card-lg stack", children: cardChildren }));
-    }
+    listEl.append(...items.map(orderCard));
 
     renderPagination(paginationEl, res.pagination, (nextPage) => {
       page = nextPage;
