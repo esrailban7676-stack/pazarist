@@ -1,4 +1,4 @@
-"""Temel kategori ve örnek il/ilçe/mahalle verileri için idempotent seed betiği.
+"""Temel kategoriler, 81 il ve 973 ilçe için idempotent seed betiği.
 
 Kullanım:
     cd backend
@@ -10,9 +10,9 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.db.seed_locations import DISTRICT_LOCATIONS, add_missing_locations
 from app.db.session import get_session_factory
 from app.models.catalog import Category
-from app.models.location import Location
 
 DEFAULT_CATEGORIES: list[dict[str, object]] = [
     {
@@ -78,6 +78,7 @@ DEFAULT_LOCATIONS: list[tuple[str, str, str]] = [
     ("İzmir", "Karşıyaka", "Bostanlı"),
     ("Bursa", "Nilüfer", "Görükle"),
     ("Bursa", "Osmangazi", "Heykel"),
+    *DISTRICT_LOCATIONS,
 ]
 
 
@@ -90,23 +91,7 @@ def seed_database(db: Session) -> dict[str, int]:
             db.add(Category(**cat_data))
             added_categories += 1
 
-    existing_locations = set(
-        db.execute(
-            select(Location.city, Location.district, Location.neighborhood)
-        ).all()
-    )
-    added_locations = 0
-    for city, district, neighborhood in DEFAULT_LOCATIONS:
-        if (city, district, neighborhood) not in existing_locations:
-            db.add(
-                Location(
-                    city=city,
-                    district=district,
-                    neighborhood=neighborhood,
-                    is_active=True,
-                )
-            )
-            added_locations += 1
+    added_locations = add_missing_locations(db, DEFAULT_LOCATIONS)
 
     db.commit()
     return {

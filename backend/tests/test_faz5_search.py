@@ -168,9 +168,9 @@ def _seed_marketplace_fixture(client: TestClient, db_session: Session) -> dict[s
     # Pasif bir konum ekleyerek API tarafından filtrelendiğini doğrula
     db_session.add(
         Location(
-            city="Antalya",
-            district="Muratpaşa",
-            neighborhood="Lara",
+            city="Kapalı İl",
+            district="Deneme",
+            neighborhood="Deneme",
             is_active=False,
         )
     )
@@ -440,7 +440,8 @@ def test_locations_cities_districts_neighborhoods_and_ttl_cache(
     city_map = {item["city"]: item for item in body["data"]}
     assert "İstanbul" in city_map
     assert "Ankara" in city_map
-    assert "Antalya" not in city_map  # is_active=False
+    assert "Kapalı İl" not in city_map  # is_active=False
+    assert len(city_map) == 81
     assert city_map["İstanbul"]["active_store_count"] == 2
     assert city_map["Ankara"]["active_store_count"] == 1
 

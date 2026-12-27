@@ -191,7 +191,9 @@ def list_districts(db: Session, *, city: str) -> list[LocationDistrictItem]:
         .distinct()
     ).all()
     for district_name, neighborhood_name in loc_rows:
-        neighborhoods_by_district[str(district_name)].add(str(neighborhood_name))
+        names = neighborhoods_by_district[str(district_name)]
+        if neighborhood_name:  # boş mahalle ilçenin kendisidir
+            names.add(str(neighborhood_name))
 
     store_rows = db.execute(
         select(Store.district, Store.neighborhood, func.count(Store.id))
@@ -244,6 +246,7 @@ def list_neighborhoods(
         .where(
             Location.city == cleaned_city,
             Location.district == cleaned_district,
+            Location.neighborhood != "",
             Location.is_active.is_(True),
         )
         .distinct()
