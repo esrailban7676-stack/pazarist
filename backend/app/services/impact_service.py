@@ -221,7 +221,7 @@ def get_merchant_impact(db: Session, *, current_user: User) -> MerchantImpactRes
     )
     summary_message = (
         f"Mağazanız {rescued_back_shelf_units} adet arka raf ürününü ekonomiye kazandırdı, "
-        f"{completed_repairs_count} tamir işlemi tamamladı ve %{pickup_ratio_percent:.1f} Gel-Al oranıyla "
+        f"{completed_repairs_count} tamir işlemi tamamladı ve %{pickup_ratio_percent:.0f} Gel-Al oranıyla "
         f"yaklaşık {prevented_cargo_co2_kg:.2f} kg CO₂ salımını önledi."
     )
 

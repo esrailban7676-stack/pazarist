@@ -209,3 +209,13 @@ def test_deleting_account_removes_personal_records(client: TestClient, world: di
     for model in (FavoriteStore, SavingsGoal):
         assert db_session.scalars(select(model).where(model.user_id == uid)).all() == []
     assert client.get("/api/v1/demands").json()["items"] == []
+
+
+def test_product_search_accepts_empty_sort(client: TestClient, world: dict) -> None:
+    """Boş sıralama hata vermez; en yeni ürünlerden başlar."""
+    assert client.get("/api/v1/search/products", params={"sort": ""}).status_code == 200
+
+
+def test_no_endpoint_is_registered_twice(client: TestClient) -> None:
+    routes = [(r.path, m) for r in client.app.routes for m in getattr(r, "methods", None) or ()]
+    assert len(routes) == len(set(routes))

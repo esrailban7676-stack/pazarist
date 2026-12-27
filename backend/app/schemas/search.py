@@ -346,15 +346,6 @@ class ProductSearchQuery(StrictSchema):
     def normalize_delivery_type(cls, value: Any) -> Any:
         return _normalize_optional_literal(value)
 
-    @field_validator("sort", mode="before")
-    @classmethod
-    def normalize_sort(cls, value: Any) -> Any:
-        if value is None or (isinstance(value, str) and not value.strip()):
-            return "rating"
-        if isinstance(value, str):
-            return value.strip().lower()
-        return value
-
     @model_validator(mode="after")
     def validate_price_range(self) -> "ProductSearchQuery":
         if (
