@@ -6,7 +6,7 @@
 **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Platformu)** projesinin geliştirme süreci, token (bağlam) verimliliği ve yüksek yazılım kalitesi için **20 bağımsız faz dosyasına** (Faz 1–10 Çekirdek Platform + Faz 11–16 İleri Değer & PWA + Faz 17–20 Mahalle Kültürü & Sosyal Etki) bölünmüştür.
 
 > **Token Dostu ve İzole Çalışma Kuralı:**
-> Her faz (`faz-1.md` – `faz-20.md`) **mutlaka ayrı bir sohbet (chat) oturumunda** çalıştırılır. Tek seferde birden fazla faz okunmaz veya başlatılmaz; yalnızca aktif faz dosyası yüklenir, tüm `[ ]` maddeleri `[x]` olarak doğrulanıp GitHub'a push edildikten sonra yeni bir sohbette bir sonraki faza geçilir.
+> Her faz geliştirilirken **ayrı bir sohbet (chat) oturumunda** çalıştırıldı. 20 fazın hepsi tamamlandı ve `main` dalında birleşti; bundan sonraki değişiklikler yalnızca bu proje klasöründe ve `main` üzerinde yapılır.
 
 ---
 

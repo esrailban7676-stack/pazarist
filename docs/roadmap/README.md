@@ -39,16 +39,16 @@ Her faz ayrı bir dosyada tutulur ve **mutlaka ayrı bir sohbet (chat) oturumund
 | **Faz 8** | Esnaf-Müşteri Soru/Mesajlaşma Sistemi, Değerlendirme/Yorumlar ve Bildirim Mekanizması | [`faz-8.md`](./faz-8.md) | ✅ Tamamlandı |
 | **Faz 9** | Responsive Ön Yüz Tasarım Sistemi, Esnaf Yönetim Paneli ve Müşteri Vitrin Arayüzü (UX & Tasarım Kalitesi) | [`faz-9.md`](./faz-9.md) | ✅ Tamamlandı |
 | **Faz 10** | Uçtan Uca Fonksiyonel Testler, Uç Durum (Edge-Case) Doğrulamaları, Performans Optimizasyonu ve Dokümantasyon Finali | [`faz-10.md`](./faz-10.md) | ✅ Tamamlandı |
-| **Faz 11** | QR Kodlu Fiziksel-Dijital Mağaza Köprüsü, Favori Mağazalar ve Arka Raf Fırsat Takibi | [`faz-11.md`](./faz-11.md) | ⬜ Planlandı |
-| **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Şeffaf Fiyat Geçmişi | [`faz-12.md`](./faz-12.md) | ⬜ Planlandı |
-| **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`faz-13.md`](./faz-13.md) | ⬜ Planlandı |
-| **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve CSV/PDF Raporlama Modülü | [`faz-14.md`](./faz-14.md) | ⬜ Planlandı |
-| **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), Moderasyon ve Veri Gizliliği (KVKK) | [`faz-15.md`](./faz-15.md) | ⬜ Planlandı |
+| **Faz 11** | QR Kodlu Fiziksel-Dijital Mağaza Köprüsü, Favori Mağazalar ve Arka Raf Fırsat Takibi | [`faz-11.md`](./faz-11.md) | ✅ Tamamlandı |
+| **Faz 12** | Esnaf Kampanya, Arka Raf Stok Çevirme Paketleri ve Şeffaf Fiyat Geçmişi | [`faz-12.md`](./faz-12.md) | ✅ Tamamlandı |
+| **Faz 13** | Kişisel Bütçe Limiti, Aylık Harcama Özeti ve Dürtüsel Alışveriş Tasarruf Raporu | [`faz-13.md`](./faz-13.md) | ✅ Tamamlandı |
+| **Faz 14** | Esnaf Gelişmiş İş Zekâsı (BI) Analitiği, Stok Devir Hızı ve CSV/PDF Raporlama Modülü | [`faz-14.md`](./faz-14.md) | ✅ Tamamlandı |
+| **Faz 15** | Güvenlik Sertleştirme, Denetim Kayıtları (`audit_logs`), Moderasyon ve Veri Gizliliği (KVKK) | [`faz-15.md`](./faz-15.md) | ✅ Tamamlandı |
 | **Faz 16** | PWA (Ana Ekrana Ekleme / Çevrimdışı Önbellek), Erişilebilirlik Denetimi ve Canlı Yayın (Deployment) Hazırlığı | [`faz-16.md`](./faz-16.md) | ✅ Tamamlandı |
-| **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`faz-17.md`](./faz-17.md) | ⬜ Planlandı |
-| **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`faz-18.md`](./faz-18.md) | ⬜ Planlandı |
-| **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`faz-19.md`](./faz-19.md) | ⬜ Planlandı |
-| **Faz 20** | "Ustanın Hikâyesi" Zanaat Kartları, Bilinçli Komşu Profili ve 20 Fazlık Tam Sistem Finali | [`faz-20.md`](./faz-20.md) | ⬜ Planlandı |
+| **Faz 17** | "Mahallede Var mı?" Ters Talep (İhtiyaç Panosu) ve Esnaf Teklif Eşleştirme Sistemi | [`faz-17.md`](./faz-17.md) | ✅ Tamamlandı |
+| **Faz 18** | "Önce Tamir Et / Yenile" Yerel Usta Rehberi ve Sürdürülebilirlik Etki Kartı (`CO₂` & Mahalle Ekonomisi) | [`faz-18.md`](./faz-18.md) | ✅ Tamamlandı |
+| **Faz 19** | "Askıda Mahalle" Şeffaf Sosyal Dayanışma Modülü ve Yerel Topluluk Koleksiyonları | [`faz-19.md`](./faz-19.md) | ✅ Tamamlandı |
+| **Faz 20** | "Ustanın Hikâyesi" Zanaat Kartları, Bilinçli Komşu Profili ve 20 Fazlık Tam Sistem Finali | [`faz-20.md`](./faz-20.md) | ✅ Tamamlandı |
 
 ---
 

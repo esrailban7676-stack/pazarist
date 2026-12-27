@@ -24,7 +24,8 @@ Bu belge **Pazarist (Yerel Esnaf Dijital Vitrin ve Akıllı Ürün Süzgeci Plat
 ## 2. Token Dostu Faz Yönetimi ve Sohbet İzolasyon Kuralı
 
 - **20 Ayrı Faz Dosyası:** Yol haritası bağlam (token) verimliliğini en üst düzeye çıkarmak için `docs/roadmap/` klasöründe **20 ayrı dosyaya** (`faz-1.md` – `faz-20.md`) bölünmüştür. Kök dizindeki `TODO.md` bu 20 fazın genel dizinidir.
-- **Her Faz Mutlaka Ayrı Bir Sohbet (Chat) Oturumunda Çalıştırılır:** Bir sohbette yalnızca tek bir faz yürütülür. Kullanıcı yeni bir sohbet açıp ilgili fazı başlatma talimatı vermeden bir sonraki faza geçilmez.
+- **Tek Proje, Tek Dal Kuralı:** Bütün değişiklikler yalnızca bu proje klasöründe ve `main` dalında yapılır. Yeni klasör, kopya, `git worktree` ya da dal açılmaz. Geçmiş değiştirilmez, `git push --force` kullanılmaz.
+- **Fazlar Tamamlandı:** 20 fazın hepsi `main` dalında birleşmiştir; fazlar baştan yapılmaz. Yeni iş, mevcut kodun üzerine küçük ve açıklaması net commit'lerle eklenir.
 - **Tek Aktif Faz Okuma Kuralı:** Tek seferde tüm faz dosyaları okunmaz; yalnızca aktif faz dosyası (`docs/roadmap/faz-X.md`) ve o adıma doğrudan ilgili kaynak dosyalar bağlama alınır.
 - **Adım Adım TODO İşaretleme ve GitHub Disiplini:** Aktif fazdaki her görev tamamlanıp doğrulandığında `- [ ]` → `- [x]` olarak güncellenir. Faz kapanışında `.env` gizliliği kontrol edilir ve Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) ile GitHub'a commit/push yapılır.
 

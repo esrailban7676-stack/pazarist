@@ -1,86 +1,55 @@
-# Pazarist — Kurulum ve Demo Verisi Kılavuzu (`docs/KURULUM.md`)
+# Pazarist Kurulum Rehberi
 
-## 0. Hızlı Başlangıç (sunum için)
+## 1. Hızlı Başlangıç (önerilen)
 
-MySQL ve `.env` gerekmez, `backend/.venv` kurulu olsun yeter.
+MySQL ve `.env` gerekmez. Yalnızca **Python 3.11, 3.12 ya da 3.13** kurulu olmalı ([python.org](https://www.python.org/downloads/)).
 
-- **Çift tıklayarak:** `PAZARIST-BASLAT.bat` siteyi, `TESTLERI-CALISTIR.bat` testleri çalıştırır.
-- **Antigravity içinden:** Proje klasörünü aç, `Ctrl+Shift+B` ile siteyi başlat. Testler için *Terminal → Run Task → Testleri çalıştır*.
-
-Site `http://127.0.0.1:5500/index.html` adresinde açılır. İlk açılışta örnek dükkânlar, ürünler ve siparişler eklenir.
+1. `PAZARIST-BASLAT.bat` dosyasına çift tıkla. İlk açılışta gereken paketler kurulur, bu birkaç dakika sürebilir ve internet ister.
+2. Site `http://127.0.0.1:5500/index.html` adresinde kendiliğinden açılır. Örnek dükkânlar, ürünler ve siparişler ilk açılışta eklenir.
 
 | Rol | E-posta | Parola |
 | :--- | :--- | :--- |
 | Müşteri | `musteri@pazarist.com` | `Pazarist123` |
+| İkinci müşteri | `musteri2@pazarist.com` | `Pazarist123` |
 | Esnaf | `esnaf@pazarist.com` | `Pazarist123` |
 | Yönetici | `yonetici@pazarist.com` | Başlatma penceresinde yazar |
 
+- **Testler:** `TESTLERI-CALISTIR.bat` dosyasına çift tıkla.
+- **Antigravity ya da VS Code:** Proje klasörünü aç, terminale `.\PAZARIST-BASLAT.bat` yaz.
 - "Parolamı unuttum" kodu, e-posta ayarı (`SMTP_*`) yapılmadıysa başlatma penceresinde görünür.
-- Örnek veri istemezsen: `python yerel_baslat.py --ornek-yok`
+- Örnek veri istemezsen `backend` klasöründe: `.\.venv\Scripts\python.exe yerel_baslat.py --ornek-yok`
 - Baştan başlamak için `%LOCALAPPDATA%\Pazarist` klasöründeki `pazarist-20faz.db` dosyasını sil.
-- Örnek hesapların parolası herkesçe bilinir. Bu yüzden örnek veri canlı ortama (`APP_ENV=production`) yüklenmez.
+- Örnek hesapların parolasını herkes bilir. Bu yüzden örnek veri canlı ortama (`APP_ENV=production`) yüklenmez.
+
+Hızlı başlangıç verileri bir SQLite dosyasında tutar. Canlı yayında MySQL ya da MariaDB kullanılır.
 
 ---
 
-## 1. Ortam Değişkenleri (`.env`)
+## 2. MySQL / MariaDB ile Kurulum
 
-1. Kök dizindeki `.env.example` şablonunu `.env` olarak kopyalayın.
-2. `JWT_SECRET_KEY` (en az 32 karakter), veritabanı bağlantısı (`DATABASE_URL` veya `DB_*`) ve `DEMO_PASSWORD` değerlerini tanımlayın.
-3. `.env` dosyası `.gitignore` koruması altındadır ve **asla** GitHub'a gönderilmez.
+Gerekenler: Python 3.11+, `MySQL 8.0` ya da `MariaDB 10.4.32`.
 
----
-
-## 2. Veritabanı Göçleri ve Sunucu Başlatma
+1. Kök dizindeki `.env.example` dosyasını `.env` adıyla kopyala. Veritabanı bilgilerini (`DATABASE_URL` ya da `DB_*`) ve en az 32 karakterlik `JWT_SECRET_KEY` değerini yaz. `.env` GitHub'a gönderilmez.
+2. Paketleri kur, tabloları oluştur, sunucuyu başlat:
 
 ```powershell
 cd backend
-.\.venv\Scripts\alembic.exe upgrade head
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.db.seed
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Ön yüz için ayrı bir terminalde:
+3. İkinci bir terminalde, proje klasöründe siteyi aç:
 
 ```powershell
-# Alembic ile tabloları ve indeksleri oluştur
-.\.venv\Scripts\python.exe -m alembic upgrade head
-
-# Kategori ve il/ilçe/mahalle verisi
-.\.venv\Scripts\python.exe -m app.db.seed
-
-# (Opsiyonel) Sunum için örnek dükkân, ürün, sipariş ve hesaplar
-.\.venv\Scripts\python.exe -m app.db.demo
 python -m http.server 5500 -d frontend --bind 127.0.0.1
 ```
 
----
+Örnek dükkân ve hesaplar istersen `backend` klasöründe `.\.venv\Scripts\python.exe -m app.db.demo` komutunu çalıştır. Hesaplar 1. bölümdekilerle aynıdır.
 
-## 3. Demo Verisi Tohumlama (`demo_seed`)
+- **API belgeleri:** `http://127.0.0.1:8000/docs`
+- **Sağlık kontrolü:** `http://127.0.0.1:8000/api/v1/health`
 
-Sunum ve test amacıyla 8 doğrulanmış mağaza, 64 ürün (güncel/eski fiyat ve stok çeşitliliğiyle), fiyat geçmişi, örnek siparişler ve yorumları tek seferde yüklemek için:
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m app.db.demo_seed
-```
-
-> **Not:** `demo_seed` yalnızca `APP_ENV != "production"` ortamında çalışır ve tekrar çalıştırmaya güvenlidir (idempotent).
-
----
-
-## Demo Hesapları
-
-Tüm demo hesaplarının parolası `.env` dosyasındaki `DEMO_PASSWORD` değişkeninden okunur (varsayılan şablon değeri `.env.example` içindedir):
-
-| Rol | E-posta | Açıklama |
-| :--- | :--- | :--- |
-| **Admin** | `admin@pazarist.demo` | Mağaza onay ve moderasyon yöneticisi |
-| **Müşteri 1** | `musteri1@pazarist.demo` | Örnek sipariş ve yorum sahibi komşu |
-| **Müşteri 2** | `musteri2@pazarist.demo` | Örnek mahalle müşterisi |
-| **Esnaf (Kırtasiye)** | `esnaf.kirtasiye@pazarist.demo` | Kadıköy Kalem & Defter Evi |
-| **Esnaf (Züccaciye)** | `esnaf.zuccaciye@pazarist.demo` | Ahmet Usta Bakır & Züccaciye |
-| **Esnaf (Tuhafiye)** | `esnaf.tuhafiye@pazarist.demo` | Nevin Hanım Tuhafiye & Tekstil |
-| **Esnaf (Hırdavat)** | `esnaf.hirdavat@pazarist.demo` | Hasan Usta Hırdavat & Tamir |
-| **Esnaf (Aktar)** | `esnaf.aktar@pazarist.demo` | Ege Aktar & Doğal Mahalle |
-| **Esnaf (Butik)** | `esnaf.butik@pazarist.demo` | Alsancak Deri & Butik Atölye |
-| **Esnaf (Elektronik)** | `esnaf.elektronik@pazarist.demo` | Beşiktaş Kablo & Aksesuar |
-| **Esnaf (Oyuncak)** | `esnaf.oyuncak@pazarist.demo` | Bostanlı Ahşap Oyuncak & Hobi |
+Yayına alma adımları [`CANLI_YAYIN_REHBERI.md`](./CANLI_YAYIN_REHBERI.md) dosyasındadır.

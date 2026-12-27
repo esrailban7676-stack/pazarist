@@ -32,7 +32,7 @@
 ## 3. Bilinçli Tüketim ve Tasarruf Raporu Paneli
 
 - [x] `GET /api/v1/budget/me/savings-report?months=6` uç noktasını yaz: son 6 ayın aylık harcama vs. 72 Saat Bekleme Listesi'nde vazgeçilerek **önlenen dürtüsel harcama (tasarruf)** karşılaştırmasını döndür.
-- [x] `frontend/pages/butcem.html` sayfasını oluştur: aylık bütçe hedefi düzenleme formu, renk kodlu bütçe ilerleme çubuğu (`success` / `warning` / `danger`), kategori harcama dağılımı ve aylık tasarruf özet kartları (harici ağır grafik kütüphanesi gerektirmeden temiz SVG/CSS görselleştirme).
+- [x] `frontend/butcem.html` sayfasını oluştur: aylık bütçe hedefi düzenleme formu, renk kodlu bütçe ilerleme çubuğu (`success` / `warning` / `danger`), kategori harcama dağılımı ve aylık tasarruf özet kartları (harici ağır grafik kütüphanesi gerektirmeden temiz SVG/CSS görselleştirme).
 
 ## 4. 4 Temel İlke Doğrulaması ve Faz 13 Kapanışı
 
