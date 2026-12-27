@@ -20,8 +20,8 @@ def test_pwa_manifest_and_icons_valid() -> None:
     assert manifest["short_name"] == "Pazarist"
     assert manifest["display"] == "standalone"
     assert manifest["lang"] == "tr"
-    assert manifest["theme_color"] == "#9e3d1e"
-    assert manifest["background_color"] == "#faf7f2"
+    assert manifest["theme_color"] == "#4b25c9"
+    assert manifest["background_color"] == "#ffffff"
 
     sizes = {icon["sizes"]: icon["src"] for icon in manifest.get("icons", [])}
     assert "192x192" in sizes
