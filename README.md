@@ -10,7 +10,7 @@
 [![Testler](https://img.shields.io/badge/test-158_ge%C3%A7ti-1F9D6B?style=for-the-badge)](./backend/tests)
 [![Fazlar](https://img.shields.io/badge/faz-20_%2F_20-FFD23F?style=for-the-badge)](./TODO.md)
 
-[Makale](./PROJE_MAKALESI.md) · [Kurulum](./docs/KURULUM.md) · [Sunum senaryosu](./docs/DEMO_SENARYOSU.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [Onay çizelgesi](./docs/ONAY_CIZELGESI.md) · [Yol haritası](./docs/roadmap/README.md)
+**[Kullanım kılavuzu](./docs/KULLANIM_KILAVUZU.md)** · [Makale](./PROJE_MAKALESI.md) · [Kurulum](./docs/KURULUM.md) · [Sunum senaryosu](./docs/DEMO_SENARYOSU.md) · [Güvenlik raporu](./docs/GUVENLIK_RAPORU.md) · [Onay çizelgesi](./docs/ONAY_CIZELGESI.md) · [Yol haritası](./docs/roadmap/README.md)
 
 </div>
 
@@ -20,6 +20,7 @@
 | **Okul** | Bartın Üniversitesi |
 | **Danışman** | Öğr. Gör. Celal Demir |
 | **Canlı adres** | https://pazarist.onrender.com |
+| **İlk kez mi bakıyorsun?** | [Kullanım kılavuzu](./docs/KULLANIM_KILAVUZU.md): giriş, 10 dakikalık inceleme ve ekranlar |
 
 > Site ücretsiz sunucuda çalışır. Bir süre kimse girmediyse ilk açılış yaklaşık 1 dakika sürer.
 
